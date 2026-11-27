@@ -46,6 +46,12 @@ function appendRow(parent, row) {
     return row;
 }
 
+export function hostPage(window, host, title, icon) {
+    const page = host ?? new Adw.PreferencesPage({ title, icon_name: icon });
+    if (!host) window.add(page);
+    return page;
+}
+
 export function addGroup(page, title = '', description = '') {
     const group = new Adw.PreferencesGroup({
         title: title ?? '',

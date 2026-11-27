@@ -65,13 +65,13 @@ export class AllAppsView {
         this._isGrid = this._settings.get_boolean(GRID_KEY);
 
         const header = hbox(`spacing: 8px; padding: 0 4px; margin-right: ${EDGE_PADDING}px;`, { x_expand: true });
-        header.add_child(label(_('All apps'), 'pad2ps-start-title', { x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
-        this._viewToggle = iconButton('', _('Switch between list and grid'), () => this._toggleLayout(), this);
+        header.add_child(label(_('Todos os apps'), 'pad2ps-start-title', { x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
+        this._viewToggle = iconButton('', _('Alternar entre lista e grade'), () => this._toggleLayout(), this);
         header.add_child(this._viewToggle);
         this.actor.add_child(header);
 
         const body = new St.Widget({ layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true });
-        this._list = vbox('spacing: 2px;', { x_expand: true });
+        this._list = vbox('spacing: 2px; padding-bottom: 16px;', { x_expand: true });
         this._scroll = edgeScrollView(this._list, RAIL_RESERVE + EDGE_PADDING);
         this._scrollbar = new AutoHideScrollbar(this._scroll);
         const revealChild = this._scroll._revealChild;
@@ -180,12 +180,12 @@ export class AllAppsView {
     }
 
     _buildRail() {
-        const rail = vbox(`spacing: 0; margin-right: ${RAIL_EDGE_MARGIN}px;`, {
+        const rail = vbox(`spacing: 1px; margin-right: ${RAIL_EDGE_MARGIN}px;`, {
             style_class: 'pad2ps-start-rail',
-            x_expand: true,
+            x_expand: false,
             x_align: Clutter.ActorAlign.END,
-            y_align: Clutter.ActorAlign.FILL,
-            y_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            y_expand: false,
         });
         RAIL_KEYS.forEach(key => {
             const hasApps = this._headers.has(key);
@@ -193,7 +193,7 @@ export class AllAppsView {
                 reactive: hasApps,
                 can_focus: hasApps,
                 opacity: hasApps ? 255 : 90,
-                y_expand: true,
+                y_expand: false,
             });
             this._railKeys.set(key, railKey);
             rail.add_child(railKey);

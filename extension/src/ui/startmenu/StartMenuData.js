@@ -206,7 +206,7 @@ export class StartMenuData {
     }
 
     hibernate() {
-        Gio.DBus.system.call(LOGIN_BUS, LOGIN_PATH, LOGIN_IFACE, 'Hibernate', new GLib.Variant('(b)', [true]), null,
+        Gio.DBus.system.call(LOGIN_BUS, LOGIN_PATH, LOGIN_IFACE, 'Hibernar', new GLib.Variant('(b)', [true]), null,
             Gio.DBusCallFlags.NONE, -1, null, null);
     }
 
@@ -518,7 +518,7 @@ export class StartMenuData {
     }
 
     _uniqueFolderName() {
-        const base = _('New Folder');
+        const base = _('Nova pasta');
         const names = new Set(this._startFolders().map(folder => folder.name));
         if (!names.has(base)) return base;
         let counter = 2;

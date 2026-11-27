@@ -201,7 +201,7 @@ export function setupDragAndDrop(btn, app, dockUI) {
                     } else {
                         const targetAppId = (app && app.get_id) ? app.get_id() : null;
                         if (targetAppId && targetAppId !== draggedId) {
-                            const folderId = dockUI.folderManager.createFolder(_('New Folder'), 'folder', targetAppId);
+                            const folderId = dockUI.folderManager.createFolder(_('Nova pasta'), 'folder', targetAppId);
                             dockUI.folderManager.addAppToFolder(folderId, targetAppId);
                             dockUI.folderManager.addAppToFolder(folderId, draggedId);
                         }

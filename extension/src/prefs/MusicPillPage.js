@@ -25,7 +25,7 @@ import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import { addGroup, addGroupReset, addChoiceCards, addComboRow, addSwitchRow, showWhen } from './PrefsWidgets.js';
+import { hostPage, addGroup, addGroupReset, addChoiceCards, addComboRow, addSwitchRow, showWhen } from './PrefsWidgets.js';
 
 
 const MOUSE_KEYS = [
@@ -34,60 +34,57 @@ const MOUSE_KEYS = [
 ];
 
 const CLICK_ACTIONS = () => [
-    { name: _('Nothing'), value: 'none' },
-    { name: _('Play or Pause'), value: 'play-pause' },
-    { name: _('Next Track'), value: 'next' },
-    { name: _('Previous Track'), value: 'previous' },
-    { name: _('Open Big Player'), value: 'player' },
-    { name: _('Show or Hide Player'), value: 'window' },
+    { name: _('Nada'), value: 'none' },
+    { name: _('Reproduzir ou pausar'), value: 'play-pause' },
+    { name: _('Próxima faixa'), value: 'next' },
+    { name: _('Faixa anterior'), value: 'previous' },
+    { name: _('Abrir player completo'), value: 'player' },
+    { name: _('Mostrar ou ocultar player'), value: 'window' },
 ];
 
 
-export function buildMusicPillPage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Music Pill'),
-        icon_name: 'audio-x-generic-symbolic',
-    });
+export function buildMusicPillPage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Pílula de música'), 'audio-x-generic-symbolic');
 
-    const pillGroup = addGroup(page, _('Music Pill'),
-        _('Now playing on the dock: artwork, controls and live lyrics. Works with Spotify, browsers and other music players'));
+    const pillGroup = addGroup(page, _('Pílula de música'),
+        _('Tocando agora na dock: capa, controles e letras ao vivo. Funciona com Spotify, navegadores e outros tocadores'));
     const enableSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('show-music-pill', enableSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     pillGroup.set_header_suffix(enableSwitch);
 
-    const placeGroup = addGroup(page, _('Placement'));
+    const placeGroup = addGroup(page, _('Posição'));
     addChoiceCards(placeGroup, settings, 'music-pill-position', [
-        { value: 'START', icon: 'format-justify-left-symbolic', title: _('Before Apps'), description: _('At the start of the dock') },
-        { value: 'END', icon: 'format-justify-right-symbolic', title: _('After Apps'), description: _('At the end of the dock') },
+        { value: 'START', icon: 'format-justify-left-symbolic', title: _('Antes dos apps'), description: _('No início da dock') },
+        { value: 'END', icon: 'format-justify-right-symbolic', title: _('Depois dos apps'), description: _('No fim da dock') },
     ]);
     showWhen(placeGroup, settings, ['show-music-pill'], () => settings.get_boolean('show-music-pill'));
 
-    const lookGroup = addGroup(page, _('Look'));
-    addComboRow(lookGroup, settings, 'music-pill-progress', _('Track Progress'), _('Where the progress line is drawn'), [
-        { name: _('Around the Pill'), value: 'pill' },
-        { name: _('Around the Artwork'), value: 'art' },
-        { name: _('Hidden'), value: 'none' },
+    const lookGroup = addGroup(page, _('Aparência'));
+    addComboRow(lookGroup, settings, 'music-pill-progress', _('Progresso da faixa'), _('Onde a linha de progresso é desenhada'), [
+        { name: _('Ao redor da pílula'), value: 'pill' },
+        { name: _('Ao redor da capa'), value: 'art' },
+        { name: _('Oculto'), value: 'none' },
     ]);
-    addSwitchRow(lookGroup, settings, 'music-pill-show-prev', _('Previous Button'), _('Appears when hovering the pill'));
-    addSwitchRow(lookGroup, settings, 'music-pill-show-next', _('Next Button'), _('Appears when hovering the pill'));
-    addSwitchRow(lookGroup, settings, 'music-pill-lyrics', _('Live Lyrics'), _('Show the song’s lyrics on the pill as it plays. Lyrics come from lrclib.net'));
+    addSwitchRow(lookGroup, settings, 'music-pill-show-prev', _('Anterior'), _('Aparece ao passar o ponteiro na pílula'));
+    addSwitchRow(lookGroup, settings, 'music-pill-show-next', _('Próximo'), _('Aparece ao passar o ponteiro na pílula'));
+    addSwitchRow(lookGroup, settings, 'music-pill-lyrics', _('Letras ao vivo'), _('Mostrar a letra da música na pílula enquanto toca. As letras vêm do lrclib.net'));
 
-    const mouseGroup = addGroup(page, _('Mouse'), _('What the pill does when you click or scroll on it'));
+    const mouseGroup = addGroup(page, _('Mouse'), _('O que a pílula faz ao clicar ou rolar sobre ela'));
     addGroupReset(mouseGroup, settings, MOUSE_KEYS);
-    addComboRow(mouseGroup, settings, 'music-pill-click-action', _('Click'),
-        _('Waits a moment to tell it apart from a double click, unless Double Click does nothing'), CLICK_ACTIONS());
-    addComboRow(mouseGroup, settings, 'music-pill-double-click-action', _('Double Click'), null, CLICK_ACTIONS());
-    addComboRow(mouseGroup, settings, 'music-pill-middle-click-action', _('Middle Click'), null, CLICK_ACTIONS());
-    addComboRow(mouseGroup, settings, 'music-pill-right-click-action', _('Right Click'), null, CLICK_ACTIONS());
-    addComboRow(mouseGroup, settings, 'music-pill-scroll-action', _('Scroll'), null, [
-        { name: _('Change Volume'), value: 'volume' },
-        { name: _('Seek 5 Seconds'), value: 'seek' },
-        { name: _('Next or Previous Track'), value: 'track' },
-        { name: _('Nothing'), value: 'none' },
+    addComboRow(mouseGroup, settings, 'music-pill-click-action', _('Clique'),
+        _('Espera um instante para diferenciar do clique duplo, a menos que o clique duplo não faça nada'), CLICK_ACTIONS());
+    addComboRow(mouseGroup, settings, 'music-pill-double-click-action', _('Clique duplo'), null, CLICK_ACTIONS());
+    addComboRow(mouseGroup, settings, 'music-pill-middle-click-action', _('Clique do meio'), null, CLICK_ACTIONS());
+    addComboRow(mouseGroup, settings, 'music-pill-right-click-action', _('Clique direito'), null, CLICK_ACTIONS());
+    addComboRow(mouseGroup, settings, 'music-pill-scroll-action', _('Rolar'), null, [
+        { name: _('Alterar volume'), value: 'volume' },
+        { name: _('Avançar 5 segundos'), value: 'seek' },
+        { name: _('Próxima ou faixa anterior'), value: 'track' },
+        { name: _('Nada'), value: 'none' },
     ]);
 
     for (const group of [lookGroup, mouseGroup])
         showWhen(group, settings, ['show-music-pill'], () => settings.get_boolean('show-music-pill'));
 
-    window.add(page);
+    if (!host) window.add(page);
 }

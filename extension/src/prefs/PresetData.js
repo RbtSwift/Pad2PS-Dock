@@ -60,14 +60,23 @@ export const PRESET_BASE = {
 export const presetList = (translate = s => s) => [
     {
         id: 'fresh',
-        name: translate('Fresh Start'),
-        description: translate('A plain dock with only running dots. Set it up your own way'),
-        values: {},
+        name: translate('Pad2PS Barra Completa (Padrão)'),
+        description: translate('Barra completa na borda inferior, com menu Iniciar, bandeja e relógio no estilo Pad2PS'),
+        values: {
+            'hybrid-panel-mode': true,
+            'full-width': true,
+            'icon-size': 28,
+            'dock-theme': 'carbon',
+            'background-opacity': 95,
+            'indicator-style': 'windows',
+            'show-apps-preview': true,
+            'start-menu-style': 'windows11',
+        },
     },
     {
         id: 'gnome',
-        name: translate('GNOME Classic+'),
-        description: translate('Looks like the GNOME dash, with nothing extra'),
+        name: translate('GNOME Clássico+'),
+        description: translate('Parece o dash do GNOME, sem nada extra'),
         values: {
             'icon-size': 44,
             'dock-margin': 8,
@@ -77,8 +86,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'macos',
-        name: translate('macOS Dock'),
-        description: translate('A light dock that magnifies under the pointer and bounces on click'),
+        name: translate('Dock macOS'),
+        description: translate('Dock leve que amplia sob o ponteiro e quica ao clicar'),
         values: {
             'icon-size': 48,
             'dock-margin': 6,
@@ -95,8 +104,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'windows11',
-        name: translate('Windows 11 Taskbar'),
-        description: translate('One dark bar with centered apps, start menu, tray and clock'),
+        name: translate('Barra Windows 11'),
+        description: translate('Uma barra escura com apps centralizados, menu Iniciar, bandeja e relógio'),
         values: {
             'hybrid-panel-mode': true,
             'icon-size': 28,
@@ -110,8 +119,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'classic',
-        name: translate('Classic Taskbar'),
-        description: translate('A solid edge-to-edge bar with apps starting on the left'),
+        name: translate('Barra Clássica'),
+        description: translate('Barra sólida de ponta a ponta com apps começando à esquerda'),
         values: {
             'full-width': true,
             'icon-alignment': 'START',
@@ -125,8 +134,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'island',
-        name: translate('Floating Island'),
-        description: translate('A compact panel that floats in the middle above your windows'),
+        name: translate('Pad2PS Deepin Flutuante'),
+        description: translate('Painel compacto que flutua no centro, acima das janelas'),
         values: {
             'hybrid-panel-mode': true,
             'dynamic-panel': true,
@@ -140,8 +149,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'ubuntu',
-        name: translate('Ubuntu Dock'),
-        description: translate('A full-height dock fixed to the left side of the screen'),
+        name: translate('Dock Lateral Ubuntu'),
+        description: translate('Dock de altura total fixa no lado esquerdo da tela'),
         values: {
             'dock-position': 'LEFT',
             'full-width': true,
@@ -154,8 +163,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'minimal',
-        name: translate('Minimal'),
-        description: translate('Small icons and nothing else'),
+        name: translate('Painel Minimalista'),
+        description: translate('Ícones pequenos e nada mais'),
         values: {
             'icon-size': 28,
             'icon-spacing': 4,
@@ -167,8 +176,8 @@ export const presetList = (translate = s => s) => [
     },
     {
         id: 'showcase',
-        name: translate('Showcase'),
-        description: translate('Every effect turned up, with colours from your wallpaper'),
+        name: translate('Vitrine de Efeitos'),
+        description: translate('Todos os efeitos no máximo, com cores do seu papel de parede'),
         values: {
             'icon-size': 46,
             'dock-margin': 10,

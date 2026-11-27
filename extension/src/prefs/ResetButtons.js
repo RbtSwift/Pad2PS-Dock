@@ -45,7 +45,7 @@ export function makeGroupResetBtn(settings) {
             icon_name: 'edit-undo-symbolic',
             valign: Gtk.Align.CENTER,
             css_classes: ['flat', 'circular'],
-            tooltip_text: _('Reset all in this group')
+            tooltip_text: _('Restaurar tudo neste grupo')
         });
 
         const update = () => {

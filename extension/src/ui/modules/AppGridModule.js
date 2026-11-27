@@ -271,7 +271,7 @@ export function buildAppGridModule(dockUI, iconSize, actualMaxZoom) {
         app: {
             is_module: true,
             get_id: () => 'pad2ps-grid-button',
-            get_name: () => _('Applications'),
+            get_name: () => _('Aplicativos'),
             get_state: () => 0,
             get_windows: () => []
         }

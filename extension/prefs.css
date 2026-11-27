@@ -1,0 +1,59 @@
+/* Pad2PS Dock — identity for the settings window */
+
+@define-color accent_bg_color #ec4899;
+@define-color accent_color #f472b6;
+@define-color accent_fg_color #ffffff;
+
+window {
+    background-color: #12121a;
+}
+
+headerbar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+.pad2ps-prefs-title {
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.pad2ps-prefs-badge {
+    color: #ec4899;
+    font-weight: 800;
+    font-size: 0.72em;
+    letter-spacing: 1.6px;
+}
+
+.pad2ps-slider-value {
+    color: #f472b6;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+preferencesgroup > box > label {
+    letter-spacing: 0.3px;
+}
+
+button.suggested-action {
+    background-image: linear-gradient(90deg, #ec4899, #a855f7);
+    background-color: #ec4899;
+    color: #ffffff;
+    border: none;
+}
+
+button.suggested-action:hover {
+    background-image: linear-gradient(90deg, #f472b6, #c084fc);
+}
+
+switch:checked {
+    background-color: #ec4899;
+}
+
+switch:checked > slider {
+    background-color: #ffffff;
+}
+
+card:focus-within {
+    outline-color: rgba(236, 72, 153, 0.6);
+}

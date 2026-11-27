@@ -1,0 +1,1837 @@
+# English translations for Pad2PS Dock
+# Generated from scripts/i18n/pt_BR.tsv — do not edit by hand.
+msgid ""
+msgstr ""
+"Project-Id-Version: Pad2PS Dock\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%d dia atrás"
+msgstr "%d day ago"
+
+msgid "%d hora atrás"
+msgstr "%d hour ago"
+
+msgid "%d janela"
+msgstr "%d window"
+
+msgid "%d min atrás"
+msgstr "%d min ago"
+
+msgid "0% acompanha o conteúdo automaticamente; valores maiores definem um comprimento mínimo"
+msgstr "0% automatically hugs contents; higher values set a custom minimum length"
+
+msgid "A dock agora é de vidro. O visual é definido na página Desfoque"
+msgstr "The dock is made of glass now. Its look is set on the Blur page"
+
+msgid "A dock está sempre visível"
+msgstr "The dock is always visible"
+
+msgid "A faixa fina no fim da barra"
+msgstr "The thin strip at the end of the bar"
+
+msgid "A forma da onda"
+msgstr "The shape of the wave"
+
+msgid "A imagem de origem do desfoque estático"
+msgstr "The image that static blur is made from"
+
+msgid "A lixeira está vazia"
+msgstr "Trash is Empty"
+
+msgid "Abra a bandeja pela seta para fixar, reordenar ou mover applets largos para ela"
+msgstr "Open the tray from the arrow to pin, reorder, or move wide applets into it"
+
+msgid "Abre em %s"
+msgstr "Opens in %s"
+
+msgid "Abre no seu navegador"
+msgstr "Opens in your browser"
+
+msgid "Abre sua lista de aplicativos"
+msgstr "Opens your list of applications"
+
+msgid "Abrir"
+msgstr "Open"
+
+msgid "Abrir %s"
+msgstr "Open %s"
+
+msgid "Abrir com a placa de vídeo dedicada"
+msgstr "Launch Using Discrete Graphics Card"
+
+msgid "Abrir com a placa de vídeo integrada"
+msgstr "Launch Using Integrated Graphics Card"
+
+msgid "Abrir espaço"
+msgstr "Make Room"
+
+msgid "Abrir na calculadora"
+msgstr "Open in Calculator"
+
+msgid "Abrir outra janela de um app"
+msgstr "Open another window of an app"
+
+msgid "Abrir player completo"
+msgstr "Open Big Player"
+
+msgid "Achatar"
+msgstr "Squash"
+
+msgid "Acompanha janelas e papel de parede atrás da dock em tempo real"
+msgstr "Follows windows and wallpaper behind the dock in real time"
+
+msgid "Adicionar"
+msgstr "Add"
+
+msgid "Adicionar a %s"
+msgstr "Add to %s"
+
+msgid "Adicionar pasta rápida"
+msgstr "Add Quick Folder"
+
+msgid "Agora mesmo"
+msgstr "Just now"
+
+msgid "Ainda não aplicado"
+msgstr "Not applied yet"
+
+msgid "Aleatório"
+msgstr "Shuffle"
+
+msgid "Alinhamento dos ícones"
+msgstr "Icon Alignment"
+
+msgid "Alterar volume"
+msgstr "Change Volume"
+
+msgid "Alternar entre as janelas desse app"
+msgstr "Cycle through that app’s windows"
+
+msgid "Alternar entre lista e grade"
+msgstr "Switch between list and grid"
+
+msgid "Alternar o modo independente pelo teclado"
+msgstr "Switch independent mode from the keyboard"
+
+msgid "Amassar (queda)"
+msgstr "Squish (Drop)"
+
+msgid "Ambos"
+msgstr "Both"
+
+msgid "Ampliar"
+msgstr "Enlarge"
+
+msgid "Ampliar ao passar o ponteiro"
+msgstr "Magnify on Hover"
+
+msgid "Animais & Natureza"
+msgstr "Animals & Nature"
+
+msgid "Animar o fundo do ícone sob o ponteiro"
+msgstr "Animate the icon background under the pointer"
+
+msgid "Animação ao passar o ponteiro"
+msgstr "Hover Animation"
+
+msgid "Animações"
+msgstr "Animations"
+
+msgid "Anterior"
+msgstr "Previous Button"
+
+msgid "Antes dos apps"
+msgstr "Before Apps"
+
+msgid "Antes dos itens da barra superior"
+msgstr "Before Top Bar Items"
+
+msgid "Antes dos módulos"
+msgstr "Before Modules"
+
+msgid "Ao clicar"
+msgstr "On Click"
+
+msgid "Ao redor da capa"
+msgstr "Around the Artwork"
+
+msgid "Ao redor da pílula"
+msgstr "Around the Pill"
+
+msgid "Aparece ao passar o ponteiro na pílula"
+msgstr "Appears when hovering the pill"
+
+msgid "Aparece na borda da tela como na área de trabalho"
+msgstr "Reveals at the screen edge like on the desktop"
+
+msgid "Aparecer enquanto estiverem conectados"
+msgstr "Appear while they are connected"
+
+msgid "Aparência"
+msgstr "Appearance"
+
+msgid "Aparência e Sobre"
+msgstr "Appearance & About"
+
+msgid "Apenas 1 emoji é permitido. Vários emojis não são suportados."
+msgstr "Only 1 emoji is allowed. Multiple emojis are not supported."
+
+msgid "Apenas esta área de trabalho"
+msgstr "This Workspace Only"
+
+msgid "Aplicar"
+msgstr "Apply"
+
+msgid "Aplicativos"
+msgstr "Applications"
+
+msgid "App"
+msgstr "App"
+
+msgid "Applets largos ganham uma linha própria na bandeja"
+msgstr "Wide applets get their own row in the tray"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Apps abertos"
+msgstr "Running Apps"
+
+msgid "Apps fixados e lançador próprios, separados dos favoritos do GNOME"
+msgstr "Its own pinned apps and launcher, separate from GNOME favourites"
+
+msgid "Apps na dock"
+msgstr "Apps on the Dock"
+
+msgid "Apps por monitor"
+msgstr "Apps per Monitor"
+
+msgid "Apps que ocultam o ponteiro, como a maioria dos jogos e players de vídeo, não trazem a dock. Para jogos com ponteiro próprio, escolha Oculto em Tela cheia"
+msgstr "Apps that hide the pointer, like most games and video players, don’t bring up the dock. For games with their own pointer, choose Hidden under In Fullscreen"
+
+msgid "Apps que você mais usa, abaixo dos fixados"
+msgstr "Apps you use most, under the pinned ones"
+
+msgid "Apps recentes"
+msgstr "Recent apps"
+
+msgid "Ardósia Minimalista"
+msgstr "Minimal Slate"
+
+msgid "Arquivo de imagem personalizado"
+msgstr "Custom Image File"
+
+msgid "Arquivos"
+msgstr "Files"
+
+msgid "Arquivos abertos recentemente. Desativado por padrão"
+msgstr "Recently opened files. Off by default"
+
+msgid "Arquivos recentes"
+msgstr "Recent files"
+
+msgid "As mudanças aparecem aqui conforme você ajusta"
+msgstr "Changes show up here as you make them"
+
+msgid "Atalho \"Todos os apps\""
+msgstr "All apps shortcut"
+
+msgid "Atalho de alternância"
+msgstr "Toggle Shortcut"
+
+msgid "Atalhos que abrem no seu gerenciador de arquivos"
+msgstr "Shortcuts that open in your file manager"
+
+msgid "Atividades"
+msgstr "Activities"
+
+msgid "Atualizar"
+msgstr "Update"
+
+msgid "Aurora"
+msgstr "Aurora"
+
+msgid "Aurora Boreal"
+msgstr "Aurora Borealis"
+
+msgid "Automático"
+msgstr "Auto"
+
+msgid "Avançar 5 segundos"
+msgstr "Seek 5 Seconds"
+
+msgid "Backup"
+msgstr "Backup"
+
+msgid "Balançar"
+msgstr "Swing"
+
+msgid "Bandeiras"
+msgstr "Flags"
+
+msgid "Bandeja"
+msgstr "Tray"
+
+msgid "Batida"
+msgstr "Heartbeat"
+
+msgid "Bloquear"
+msgstr "Lock"
+
+msgid "Borda da tela"
+msgstr "Screen Edge"
+
+msgid "Borda externa"
+msgstr "Far Edge"
+
+msgid "Brilho"
+msgstr "Brightness"
+
+msgid "Brilho do pôr do sol"
+msgstr "Sunset Glow"
+
+msgid "Busca em pílula, grade de fixados e recentes em duas colunas"
+msgstr "Pill search, pinned grid and two-column recent apps"
+
+msgid "Busca na web"
+msgstr "Web search"
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid "Buscar emoji"
+msgstr "Search emoji"
+
+msgid "Buscar no %s por “%s”"
+msgstr "Search %s for “%s”"
+
+msgid "Buscar “%s” na web"
+msgstr "Search the web for “%s”"
+
+msgid "Cada dock mostra apenas os apps abertos na sua própria tela"
+msgstr "Each dock shows only the apps open on its own screen"
+
+msgid "Cada layout mantém as proporções reais do seu sistema, repintadas na paleta Pad2PS"
+msgstr "Each layout keeps the real proportions of its system, repainted in the Pad2PS palette"
+
+msgid "Calculadora"
+msgstr "Calculator"
+
+msgid "Caminho da pasta"
+msgstr "Folder Path"
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Carbono"
+msgstr "Carbon"
+
+msgid "Carinhas & Emoções"
+msgstr "Smileys & Emotion"
+
+msgid "Carregar um arquivo exportado antes"
+msgstr "Load a file you exported before"
+
+msgid "Catppuccin Mocha"
+msgstr "Catppuccin Mocha"
+
+msgid "Centralizado entre os ícones e a área de status da barra superior no modo painel dinâmico"
+msgstr "Centred between icons and the top bar status area in dynamic panel mode"
+
+msgid "Centro"
+msgstr "Center"
+
+msgid "Cilindro"
+msgstr "Cylinder"
+
+msgid "Clicar em um app com várias janelas mostra as prévias para escolher"
+msgstr "Clicking an app with several windows shows their previews to choose from"
+
+msgid "Clique"
+msgstr "Click"
+
+msgid "Clique direito"
+msgstr "Right Click"
+
+msgid "Clique do meio"
+msgstr "Middle Click"
+
+msgid "Clique duplo"
+msgstr "Double Click"
+
+msgid "Com atraso"
+msgstr "Delayed"
+
+msgid "Com que força os ícones se prendem ao ponteiro"
+msgstr "How strongly icons snap to the pointer"
+
+msgid "Comando"
+msgstr "Command"
+
+msgid "Comece por um visual e ajuste depois"
+msgstr "Start from a look, then fine-tune"
+
+msgid "Comida & Bebida"
+msgstr "Food & Drink"
+
+msgid "Como a data abaixo do relógio é escrita"
+msgstr "How the date under the clock is written"
+
+msgid "Como as janelas voam para a dock"
+msgstr "How windows fly into the dock"
+
+msgid "Como o ícone reage ao clique"
+msgstr "How an icon reacts when clicked"
+
+msgid "Comportamento"
+msgstr "Behavior"
+
+msgid "Comprimento"
+msgstr "Length"
+
+msgid "Comprimento do painel"
+msgstr "Panel Length"
+
+msgid "Comprimir"
+msgstr "Squeeze"
+
+msgid "Concluir"
+msgstr "Done"
+
+msgid "Configurações"
+msgstr "Settings"
+
+msgid "Configurações da dock"
+msgstr "Dock Settings"
+
+msgid "Configurações do GNOME"
+msgstr "GNOME Settings"
+
+msgid "Configurações do Pad2PS Dock"
+msgstr "Pad2PS Dock Settings"
+
+msgid "Configurações do Pad2PS Dock (JSON)"
+msgstr "Pad2PS Dock settings (JSON)"
+
+msgid "Contadores de não lidas nos ícones"
+msgstr "Unread counts on app icons"
+
+msgid "Conteúdo"
+msgstr "Content"
+
+msgid "Continuar de onde você parou"
+msgstr "Continue where you left off"
+
+msgid "Contorno"
+msgstr "Outline"
+
+msgid "Cor"
+msgstr "Colour"
+
+msgid "Cor aplicada sobre o vidro"
+msgstr "Colour washed over the glass"
+
+msgid "Cor da faixa"
+msgstr "Strip Colour"
+
+msgid "Cor de fundo"
+msgstr "Background color"
+
+msgid "Cor do contorno"
+msgstr "Outline Colour"
+
+msgid "Cor do papel de parede"
+msgstr "Wallpaper Color"
+
+msgid "Cor do ícone da grade"
+msgstr "Grid Icon Colour"
+
+msgid "Cor personalizada"
+msgstr "Custom Color"
+
+msgid "Cores da dock e do indicador seguem o papel de parede atual"
+msgstr "Dock and indicator colours follow the current wallpaper"
+
+msgid "Coverflow"
+msgstr "Coverflow"
+
+msgid "Cristal"
+msgstr "Crystal"
+
+msgid "Créditos"
+msgstr "Credits"
+
+msgid "Ctrl + clique"
+msgstr "Ctrl + Click"
+
+msgid "Curva"
+msgstr "Curve"
+
+msgid "Dash"
+msgstr "Dash"
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Data e hora"
+msgstr "Date & Time"
+
+msgid "Data e hora na dock. Oculto em docks laterais"
+msgstr "Date and time on the dock. Hidden on side docks"
+
+msgid "De onde a luz vem"
+msgstr "Where the light falls from"
+
+msgid "Definir atalho"
+msgstr "Set Shortcut"
+
+msgid "Depois dos apps"
+msgstr "After Apps"
+
+msgid "Desafixar da dock"
+msgstr "Unpin from Dock"
+
+msgid "Desafixar do Iniciar"
+msgstr "Unpin from Start"
+
+msgid "Desafixar do Pad2PS Dock"
+msgstr "Unpin from Pad2PS Dock"
+
+msgid "Desafixar do painel"
+msgstr "Unpin from Panel"
+
+msgid "Desafixar do painel dinâmico"
+msgstr "Unpin from Dynamic Panel"
+
+msgid "Desative para abrir a grade de apps do GNOME"
+msgstr "Turn off to open the GNOME app grid instead"
+
+msgid "Desbotar as outras janelas ao passar o ponteiro em uma miniatura"
+msgstr "Fade other windows while hovering a thumbnail"
+
+msgid "Desempilhar"
+msgstr "Unpack Stack"
+
+msgid "Desfazer cada movimento e reordenação feitos na bandeja"
+msgstr "Undo every move and reorder made from the tray"
+
+msgid "Desfoca uma imagem fixa uma única vez. Mais leve para a bateria e a GPU"
+msgstr "Blurs a fixed image once. Lightest on battery and GPU"
+
+msgid "Desfoque"
+msgstr "Blur"
+
+msgid "Desfoque ativado"
+msgstr "Blur is on"
+
+msgid "Desfoque desativado"
+msgstr "Blur off"
+
+msgid "Desfoque dinâmico"
+msgstr "Dynamic blur"
+
+msgid "Desfoque estático"
+msgstr "Static blur"
+
+msgid "Design, identidade e manutenção"
+msgstr "Design, identity and maintenance"
+
+msgid "Desligar"
+msgstr "Power Off"
+
+msgid "Desligar / Sair"
+msgstr "Power Off / Log Out"
+
+msgid "Destaque"
+msgstr "Accent"
+
+msgid "Desvanecer ao espiar"
+msgstr "Peek Fade"
+
+msgid "Desvanecer no zoom (fantasma)"
+msgstr "Zoom Fade (Ghost)"
+
+msgid "Desviar das janelas"
+msgstr "Dodge Windows"
+
+msgid "Detalhes do movimento"
+msgstr "Motion Details"
+
+msgid "Digite o emoji (apenas 1 permitido)"
+msgstr "Enter Emoji (Only 1 emoji allowed)"
+
+msgid "Digite um comando para executar"
+msgstr "Type a command to run"
+
+msgid "Dinâmico"
+msgstr "Dynamic"
+
+msgid "Direita"
+msgstr "Right"
+
+msgid "Direção"
+msgstr "Direction"
+
+msgid "Direção da luz"
+msgstr "Light Direction"
+
+msgid "Distância até a borda da tela"
+msgstr "Distance from the screen edge"
+
+msgid "Do ícone"
+msgstr "From Icon"
+
+msgid "Dock e monitores"
+msgstr "Dock & Monitors"
+
+msgid "Dock flutuante ou barra ao longo de toda a borda"
+msgstr "Floating dock or a bar across the whole edge"
+
+msgid "Dock independente"
+msgstr "Independent Dock"
+
+msgid "Documentos"
+msgstr "Documents"
+
+msgid "Dominó"
+msgstr "Domino"
+
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "Dracula"
+msgstr "Dracula"
+
+msgid "Duas colunas, árvore Todos os programas e busca na base"
+msgstr "Two columns, All programs tree and search at the bottom"
+
+msgid "Duração de minimizar"
+msgstr "Minimize Duration"
+
+msgid "Duração do deslize"
+msgstr "Slide Duration"
+
+msgid "Ecossistema e ajustes da dock"
+msgstr "Ecosystem and dock settings"
+
+msgid "Editar pasta"
+msgstr "Edit folder"
+
+msgid "Editar pasta rápida"
+msgstr "Edit Quick Folder"
+
+msgid "Elevar"
+msgstr "Lift"
+
+msgid "Em tela cheia"
+msgstr "In Fullscreen"
+
+msgid "Em todos os monitores"
+msgstr "Every Monitor"
+
+msgid "Emoji personalizado"
+msgstr "Custom Emoji"
+
+msgid "Empurrão na borda"
+msgstr "Edge Push"
+
+msgid "Empurrão na borda em tela cheia"
+msgstr "Fullscreen Edge Push"
+
+msgid "Encolher"
+msgstr "Shrink"
+
+msgid "Encolher o painel para caber no conteúdo, como uma dock flutuante, mantendo todos os applets e controles"
+msgstr "Shrink the panel to fit its contents like a floating dock while keeping all panel applets and controls"
+
+msgid "Endereço de busca personalizado (%s é o texto buscado)"
+msgstr "Custom Search Address (%s is the search text)"
+
+msgid "Energia"
+msgstr "Power"
+
+msgid "Entre fixados e abertos"
+msgstr "Between Pinned and Running"
+
+msgid "Escolha a faixa atrás da dock"
+msgstr "Choose the Strip Behind the Dock"
+
+msgid "Escolha um emoji para usá-lo com frequência"
+msgstr "Pick an emoji to use it often"
+
+msgid "Escolha um estilo para ver aqui e depois aplicar. Você ainda pode mudar qualquer ajuste depois"
+msgstr "Choose a style to see it here, then apply it. You can still change any setting afterwards"
+
+msgid "Escolha uma imagem e qual faixa dela fica atrás da dock"
+msgstr "Pick an image and choose which strip of it sits behind the dock"
+
+msgid "Escolher janela ao clicar"
+msgstr "Pick Window on Click"
+
+msgid "Escolher outra imagem para substituir"
+msgstr "Pick another image to replace it"
+
+msgid "Escolher um ícone do lançador"
+msgstr "Choose a Launcher Icon"
+
+msgid "Escolher uma foto de fundo"
+msgstr "Choose a Background Photo"
+
+msgid "Escolher…"
+msgstr "Choose…"
+
+msgid "Escurecer"
+msgstr "Dim"
+
+msgid "Escuro Abstrato"
+msgstr "Abstract Dark"
+
+msgid "Espalhar"
+msgstr "Spread"
+
+msgid "Espaço entre ícones"
+msgstr "Icon Gap"
+
+msgid "Espaço extra acima e abaixo dos ícones"
+msgstr "Extra room above and below the icons"
+
+msgid "Espaço nas duas pontas da dock"
+msgstr "Room at both ends of the dock"
+
+msgid "Espera um instante para diferenciar do clique duplo, a menos que o clique duplo não faça nada"
+msgstr "Waits a moment to tell it apart from a double click, unless Double Click does nothing"
+
+msgid "Espessura"
+msgstr "Thickness"
+
+msgid "Espiar"
+msgstr "Peek"
+
+msgid "Esquerda"
+msgstr "Left"
+
+msgid "Estes são os ajustes de relógio do próprio GNOME, então a tela de bloqueio também segue"
+msgstr "These are GNOME’s own clock settings, so the lock screen follows too"
+
+msgid "Esticar"
+msgstr "Stretch"
+
+msgid "Esticar a dock de ponta a ponta"
+msgstr "Stretch the dock from edge to edge"
+
+msgid "Estilo"
+msgstr "Style"
+
+msgid "Estilo atual: %s"
+msgstr "Current style: %s"
+
+msgid "Estilo atual: %s, com suas alterações"
+msgstr "Current style: %s, with your own changes"
+
+msgid "Estilo das letras"
+msgstr "Letter style"
+
+msgid "Estilos"
+msgstr "Styles"
+
+msgid "Estilos e Presets"
+msgstr "Styles & Presets"
+
+msgid "Estático"
+msgstr "Static"
+
+msgid "Esvaziar a lixeira?"
+msgstr "Empty Trash?"
+
+msgid "Esvaziar lixeira"
+msgstr "Empty Trash"
+
+msgid "Excluir %s"
+msgstr "Delete %s"
+
+msgid "Executar em segundo plano · Ctrl+Enter"
+msgstr "Run in Background · Ctrl+Enter"
+
+msgid "Executar em segundo plano · Enter"
+msgstr "Run in Background · Enter"
+
+msgid "Executar no terminal · Enter"
+msgstr "Run in Terminal · Enter"
+
+msgid "Exportar"
+msgstr "Export"
+
+msgid "Exportar configurações do Pad2PS Dock"
+msgstr "Export Pad2PS Dock Settings"
+
+msgid "Exportar…"
+msgstr "Export…"
+
+msgid "Extensões"
+msgstr "Extensions"
+
+msgid "Faixa anterior"
+msgstr "Previous Track"
+
+msgid "Fechar pasta"
+msgstr "Close Folder"
+
+msgid "Fechar todas as janelas"
+msgstr "Close All Windows"
+
+msgid "Fechar todos os apps"
+msgstr "Close All Apps"
+
+msgid "Fica oculta até o app sair da tela cheia"
+msgstr "Stays hidden until the app leaves fullscreen"
+
+msgid "Fica oculta até você alcançar a borda da tela"
+msgstr "Stays hidden until you reach the screen edge"
+
+msgid "Fim"
+msgstr "End"
+
+msgid "Fixados"
+msgstr "Pinned"
+
+msgid "Fixar na dock"
+msgstr "Pin to Dock"
+
+msgid "Fixar no Iniciar"
+msgstr "Pin to Start"
+
+msgid "Fixar no Pad2PS Dock"
+msgstr "Pin to Pad2PS Dock"
+
+msgid "Fixar no painel"
+msgstr "Pin to Panel"
+
+msgid "Fixar no painel dinâmico"
+msgstr "Pin to Dynamic Panel"
+
+msgid "Fixar um ícone na barra"
+msgstr "Pin an icon to the bar"
+
+msgid "Fixe apps pela lista Todos os apps"
+msgstr "Pin apps from the All apps list"
+
+msgid "Fluido"
+msgstr "Fluid"
+
+msgid "Forma"
+msgstr "Shape"
+
+msgid "Formato 24 horas"
+msgstr "24-Hour Time"
+
+msgid "Formato PNG, SVG, ICO"
+msgstr "PNG, SVG, ICO format"
+
+msgid "Formato da data"
+msgstr "Date Format"
+
+msgid "Força do empurrão"
+msgstr "Push Strength"
+
+msgid "Fosco"
+msgstr "Frosted"
+
+msgid "Fração da altura da dock"
+msgstr "Share of the dock height"
+
+msgid "Fração da tela para a prévia grande"
+msgstr "Share of the screen for the big preview"
+
+msgid "Fundo"
+msgstr "Background"
+
+msgid "Fundo da prévia ao passar o ponteiro e do destaque do app"
+msgstr "Background of the hover preview and app highlight"
+
+msgid "GNOME · Gaveta de apps"
+msgstr "GNOME · App drawer"
+
+msgid "GNU General Public License v3.0 ou posterior. Esta dock mantém os avisos do motor Dhruva e continua software livre."
+msgstr "GNU General Public License v3.0 or later. This dock keeps the Dhruva engine notices and stays free software."
+
+msgid "Gelatina"
+msgstr "Jelly"
+
+msgid "Gelatina (achatar e esticar)"
+msgstr "Jelly (Squash & Stretch)"
+
+msgid "Gerenciar bandeja"
+msgstr "Manage tray"
+
+msgid "Girar"
+msgstr "Flip"
+
+msgid "Giro 3D (moeda)"
+msgstr "3D Spin (Coin)"
+
+msgid "Grade pontilhada em vez da logo do Pad2PS Dock"
+msgstr "Dotted grid instead of the Pad2PS Dock logo"
+
+msgid "Gradiente"
+msgstr "Gradient"
+
+msgid "Gruvbox Escuro"
+msgstr "Gruvbox Dark"
+
+msgid "Hibernar"
+msgstr "Hibernate"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Igual ao seu papel de parede"
+msgstr "Matching your wallpaper"
+
+msgid "Imagem personalizada"
+msgstr "Custom image"
+
+msgid "Imagem quadrada, 256 ou 512 px (.png, .svg, .ico)"
+msgstr "Square image, 256 or 512 px (.png, .svg, .ico)"
+
+msgid "Imagens"
+msgstr "Images"
+
+msgid "Imagens (.png, .svg, .ico)"
+msgstr "Images (.png, .svg, .ico)"
+
+msgid "Impedir que os ícones sejam arrastados"
+msgstr "Stop icons from being dragged around"
+
+msgid "Importar"
+msgstr "Import"
+
+msgid "Importar configurações do Pad2PS Dock"
+msgstr "Import Pad2PS Dock Settings"
+
+msgid "Importar…"
+msgstr "Import…"
+
+msgid "Inclinar"
+msgstr "Tilt"
+
+msgid "Indicador de área de trabalho"
+msgstr "Workspace Indicator"
+
+msgid "Indicadores"
+msgstr "Indicators"
+
+msgid "Inferior"
+msgstr "Bottom"
+
+msgid "Inteligente"
+msgstr "Smart"
+
+msgid "Intensidade da tonalidade"
+msgstr "Tint Strength"
+
+msgid "Intensidade do realce da borda"
+msgstr "Strength of the rim highlight"
+
+msgid "Início"
+msgstr "Start"
+
+msgid "Janela"
+msgstr "Window"
+
+msgid "Janelas minimizadas ganham prévia ao vivo na dock, ao lado da lixeira"
+msgstr "Minimized windows get their own live preview in the dock, next to the Trash"
+
+msgid "Jogos & Ecossistema Pad2PS"
+msgstr "Games & Pad2PS ecosystem"
+
+msgid "Jogos e ponteiros ocultos"
+msgstr "Games and Hidden Pointers"
+
+msgid "Lançador de apps"
+msgstr "App Launcher"
+
+msgid "Lançamento rápido"
+msgstr "Quick Launch"
+
+msgid "Largura da faixa"
+msgstr "Strip Width"
+
+msgid "Largura das miniaturas"
+msgstr "Thumbnail Width"
+
+msgid "Largura total"
+msgstr "Full Width"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Layout do menu"
+msgstr "Menu layout"
+
+msgid "Layout do painel"
+msgstr "Panel Layout"
+
+msgid "Letras"
+msgstr "Lyrics"
+
+msgid "Letras ao vivo"
+msgstr "Live Lyrics"
+
+msgid "Licença"
+msgstr "License"
+
+msgid "Linha"
+msgstr "Line"
+
+msgid "Linha ao redor da dock, 0 a oculta"
+msgstr "Line around the dock, 0 hides it"
+
+msgid "Links"
+msgstr "Links"
+
+msgid "Lixeira"
+msgstr "Recycle Bin"
+
+msgid "Locais"
+msgstr "Places"
+
+msgid "Luz da borda"
+msgstr "Edge Light"
+
+msgid "Lâmpada mágica"
+msgstr "Magic Lamp"
+
+msgid "Magnético"
+msgstr "Magnetic"
+
+msgid "Manter a dock à esquerda durante a visão geral"
+msgstr "Keep the dock on the left side during the overview"
+
+msgid "Manter a entrada “Todos os apps” ao lado dos apps fixados"
+msgstr "Keep the “All apps” entry next to the pinned apps"
+
+msgid "Marcas sob os apps abertos"
+msgstr "Marks under apps that are open"
+
+msgid "Margem da borda"
+msgstr "Edge Gap"
+
+msgid "Margem final"
+msgstr "End Padding"
+
+msgid "Material de desfoque"
+msgstr "Blur Material"
+
+msgid "Maximizado"
+msgstr "Maximized"
+
+msgid "Mecanismo de busca"
+msgstr "Search Engine"
+
+msgid "Meia-noite"
+msgstr "Midnight"
+
+msgid "Melhor resultado · App"
+msgstr "Best match · App"
+
+msgid "Menu Iniciar Pad2PS"
+msgstr "Pad2PS Start Menu"
+
+msgid "Menu de apps"
+msgstr "App Menu"
+
+msgid "Menu de contexto do clique direito"
+msgstr "Right-Click Context Menu"
+
+msgid "Miniaturas de janelas acima do ícone"
+msgstr "Window thumbnails above the icon"
+
+msgid "Minimizar"
+msgstr "Minimize"
+
+msgid "Minimizar em miniaturas"
+msgstr "Minimize into Thumbnails"
+
+msgid "Misturar com uma segunda cor"
+msgstr "Blend into a second colour"
+
+msgid "Modelos"
+msgstr "Templates"
+
+msgid "Modo"
+msgstr "Mode"
+
+msgid "Modo painel"
+msgstr "Panel Mode"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Monitor principal"
+msgstr "Primary monitor"
+
+msgid "Monitores"
+msgstr "Monitors"
+
+msgid "Mostrar"
+msgstr "Show"
+
+msgid "Mostrar a letra da música na pílula enquanto toca. As letras vêm do lrclib.net"
+msgstr "Show the song’s lyrics on the pill as it plays. Lyrics come from lrclib.net"
+
+msgid "Mostrar apenas apps abertos na área de trabalho atual"
+msgstr "Show only apps open on the current workspace"
+
+msgid "Mostrar as pílulas de áreas de trabalho no início do painel"
+msgstr "Show the workspace pills at the start of the panel"
+
+msgid "Mostrar depois de"
+msgstr "Show After"
+
+msgid "Mostrar letras mais cedo"
+msgstr "Show lyrics earlier"
+
+msgid "Mostrar letras mais tarde"
+msgstr "Show lyrics later"
+
+msgid "Mostrar mais %d"
+msgstr "Show %d more"
+
+msgid "Mostrar na visão geral"
+msgstr "Show in Overview"
+
+msgid "Mostrar no painel"
+msgstr "Show on panel"
+
+msgid "Mostrar nos arquivos"
+msgstr "Show in Files"
+
+msgid "Mostrar o menu de contexto ao clicar com o botão direito nos ícones da dock. O botão da grade de apps sempre mantém o menu"
+msgstr "Show the context menu when right-clicking dock icons. The App Grid button always keeps its menu"
+
+msgid "Mostrar os ícones da bandeja direto na barra em vez de recolhidos atrás da seta"
+msgstr "Display tray icons directly on the bar instead of collapsed behind the arrow"
+
+msgid "Mostrar ou ocultar player"
+msgstr "Show or Hide Player"
+
+msgid "Mostrar também apps abertos que não estão fixados"
+msgstr "Also show open apps that are not pinned"
+
+msgid "Mostrar uma dock em cada tela conectada"
+msgstr "Show a dock on each connected screen"
+
+msgid "Mostrar área de trabalho"
+msgstr "Show Desktop"
+
+msgid "Mostrar ícones da bandeja na barra"
+msgstr "Show Tray Icons Inline"
+
+msgid "Motor Dhruva, a base estrutural desta dock"
+msgstr "Dhruva engine, the structural base of this dock"
+
+msgid "Motor de origem"
+msgstr "Upstream engine"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Mouse e teclado"
+msgstr "Mouse &amp; Keyboard"
+
+msgid "Mover para a bandeja"
+msgstr "Move to tray"
+
+msgid "Mover para a direita"
+msgstr "Move Right"
+
+msgid "Mover para a esquerda"
+msgstr "Move Left"
+
+msgid "Mover para baixo"
+msgstr "Move Down"
+
+msgid "Mover para cima"
+msgstr "Move Up"
+
+msgid "Movimento"
+msgstr "Motion"
+
+msgid "Módulos"
+msgstr "Modules"
+
+msgid "Músicas"
+msgstr "Music"
+
+msgid "Na bandeja"
+msgstr "In tray"
+
+msgid "Nada"
+msgstr "Nothing"
+
+msgid "Nada no painel"
+msgstr "Nothing on the panel"
+
+msgid "Nenhum"
+msgstr "None"
+
+msgid "Nenhum app encontrado"
+msgstr "No apps found"
+
+msgid "Nenhum emoji encontrado"
+msgstr "No emojis found"
+
+msgid "Nenhum resultado para “%s”"
+msgstr "No results for “%s”"
+
+msgid "Nenhum ícone na bandeja"
+msgstr "No icons in the tray"
+
+msgid "Neon Cyberpunk"
+msgstr "Cyberpunk Neon"
+
+msgid "No fim da dock"
+msgstr "At the end of the dock"
+
+msgid "No início da dock"
+msgstr "At the start of the dock"
+
+msgid "No painel"
+msgstr "On panel"
+
+msgid "Noite de Tóquio"
+msgstr "Tokyo Night"
+
+msgid "Nome da pasta"
+msgstr "Folder name"
+
+msgid "Nome da pasta (ex.: Trabalho)"
+msgstr "Folder Name (e.g. Workspace)"
+
+msgid "Nord"
+msgstr "Nord"
+
+msgid "Nova janela"
+msgstr "New Window"
+
+msgid "Nova pasta"
+msgstr "New Folder"
+
+msgid "Nunca"
+msgstr "Never"
+
+msgid "Nunca menor que o empurrão normal da borda"
+msgstr "Never shorter than the normal edge push"
+
+msgid "Nuvem / Remoto"
+msgstr "Cloud / Remote"
+
+msgid "Não foi possível abrir o app"
+msgstr "Unable to launch app"
+
+msgid "O Pad2PS Dock volta a como era no primeiro dia. Isso não pode ser desfeito."
+msgstr "Pad2PS Dock goes back to how it looked on day one. This cannot be undone."
+
+msgid "O quanto os ícones sobem em direção ao ponteiro"
+msgstr "How far icons rise towards the pointer"
+
+msgid "O que a pílula faz ao clicar ou rolar sobre ela"
+msgstr "What the pill does when you click or scroll on it"
+
+msgid "O que o menu mostra além da lista de apps"
+msgstr "What the menu shows besides the app list"
+
+msgid "O zenity é necessário para os diálogos de seleção de arquivos."
+msgstr "zenity is required for file selection dialogs."
+
+msgid "Objetos"
+msgstr "Objects"
+
+msgid "Oceano de Ardósia"
+msgstr "Slate Ocean"
+
+msgid "Oculta quando a janela ativa toca a dock"
+msgstr "Hides when the active window touches the dock"
+
+msgid "Oculta quando qualquer janela toca a dock"
+msgstr "Hides when any window touches the dock"
+
+msgid "Oculta quando uma janela é maximizada"
+msgstr "Hides when a window is maximized"
+
+msgid "Ocultar"
+msgstr "Hide"
+
+msgid "Ocultar automaticamente"
+msgstr "Auto-Hide"
+
+msgid "Ocultar depois de"
+msgstr "Hide After"
+
+msgid "Oculto"
+msgstr "Hidden"
+
+msgid "Oferecer busca na web para o que você digitar"
+msgstr "Offer to search the web for what you type"
+
+msgid "Onde a dock fica"
+msgstr "Where the dock lives"
+
+msgid "Onde a linha de progresso é desenhada"
+msgstr "Where the progress line is drawn"
+
+msgid "Onde ficam os ícones dos apps e o botão do menu"
+msgstr "Where app icons and the start menu button sit"
+
+msgid "Onde os ícones ficam ao longo da barra de largura total"
+msgstr "Where icons sit along the full-width bar"
+
+msgid "Ontem"
+msgstr "Yesterday"
+
+msgid "Opacidade"
+msgstr "Opacity"
+
+msgid "Opacidade da caixa de prévia"
+msgstr "Preview Box Opacity"
+
+msgid "Opacidade da faixa"
+msgstr "Strip Opacity"
+
+msgid "Opacidade de menus e popups"
+msgstr "Menu &amp; Popup Opacity"
+
+msgid "Opacidade do contorno"
+msgstr "Outline Opacity"
+
+msgid "Opacidade do fundo da dock e do painel"
+msgstr "Background opacity of dock and panel"
+
+msgid "Opacidade do fundo de menus de contexto, pastas, bandeja e popups"
+msgstr "Background opacity of context menus, folders, tray and overflow popups"
+
+msgid "Organizar bandeja"
+msgstr "Tidy Up Tray"
+
+msgid "Origami (dobra 3D)"
+msgstr "Origami (3D Fold)"
+
+msgid "Os vizinhos se afastam para o ícone ampliado"
+msgstr "Neighbours slide apart for the zoomed icon"
+
+msgid "Os ícones crescem quando o ponteiro passa sobre eles"
+msgstr "Icons grow as the pointer passes over them"
+
+msgid "Outros"
+msgstr "Other"
+
+msgid "Pad2PS Dock no GitHub"
+msgstr "Pad2PS Dock on GitHub"
+
+msgid "Padrão do sistema"
+msgstr "System Default"
+
+msgid "Painel"
+msgstr "Panel"
+
+msgid "Painel dinâmico"
+msgstr "Dynamic Panel"
+
+msgid "Painel dinâmico (dock + painel)"
+msgstr "Dynamic Panel (Dock + Panel)"
+
+msgid "Parte da dock que fica na tela ao ocultar"
+msgstr "Part of the dock left on screen when it hides"
+
+msgid "Pasta"
+msgstr "Folder"
+
+msgid "Pasta do sistema (padrão)"
+msgstr "System Folder (Default)"
+
+msgid "Pasta personalizada"
+msgstr "Custom Folder"
+
+msgid "Pasta pessoal"
+msgstr "Home"
+
+msgid "Pasta pública"
+msgstr "Public Share"
+
+msgid "Permanece visível"
+msgstr "Stays Visible"
+
+msgid "Personalizado"
+msgstr "Custom"
+
+msgid "Pesquisar aplicativos, arquivos e configurações"
+msgstr "Search apps, files and settings"
+
+msgid "Pesquisar programas e arquivos"
+msgstr "Search programs and files"
+
+msgid "Pessoas & Corpo"
+msgstr "People & Body"
+
+msgid "Pilha"
+msgstr "Stack"
+
+msgid "Ponto"
+msgstr "Dot"
+
+msgid "Posição"
+msgstr "Placement"
+
+msgid "Posição do painel dinâmico ao longo da borda da tela"
+msgstr "Placement of the dynamic panel along the screen edge"
+
+msgid "Precisa de um empurrão mais longo na borda da tela"
+msgstr "Needs a longer push at the screen edge"
+
+msgid "Presets"
+msgstr "Presets"
+
+msgid "Pressione uma combinação, ex.: Super+Alt+I\nEsc cancela, Backspace limpa"
+msgstr "Press a key combination, e.g. Super+Alt+I\nEsc cancels, Backspace clears"
+
+msgid "Procurar pasta..."
+msgstr "Browse folder..."
+
+msgid "Procurar..."
+msgstr "Browse..."
+
+msgid "Produtividade"
+msgstr "Productivity"
+
+msgid "Progresso da faixa"
+msgstr "Track Progress"
+
+msgid "Projetos / Código"
+msgstr "Projects / Code"
+
+msgid "Provedor usado nas buscas na web do Menu Iniciar"
+msgstr "Provider used for web searches in the Start Menu"
+
+msgid "Provedores de busca"
+msgstr "Search providers"
+
+msgid "Prévia ao passar o ponteiro"
+msgstr "Preview on Hover"
+
+msgid "Prévia grande"
+msgstr "Large Preview"
+
+msgid "Prévias de janelas"
+msgstr "Window Previews"
+
+msgid "Próxima faixa"
+msgstr "Next Track"
+
+msgid "Próxima ou faixa anterior"
+msgstr "Next or Previous Track"
+
+msgid "Próximo"
+msgstr "Next Button"
+
+msgid "Pular"
+msgstr "Jump"
+
+msgid "Puxar"
+msgstr "Pull"
+
+msgid "Página %d"
+msgstr "Page %d"
+
+msgid "Pílula de música"
+msgstr "Music Pill"
+
+msgid "Pílulas de categoria e grade paginada de ícones grandes"
+msgstr "Category pills and a paginated grid of large icons"
+
+msgid "Pôr do sol"
+msgstr "Sunset"
+
+msgid "Quadrado"
+msgstr "Square"
+
+msgid "Qualquer pasta, com nome e ícone próprios"
+msgstr "Any folder you like, with its own name and icon"
+
+msgid "Quando a dock sai do caminho"
+msgstr "When the dock steps out of the way"
+
+msgid "Quanto da tonalidade aparece"
+msgstr "How much of the tint shows"
+
+msgid "Quanto tempo manter o ponteiro na borda"
+msgstr "How long to rest the pointer at the edge"
+
+msgid "Quantos arquivos a linha de recentes mostra"
+msgstr "How many files the recent row shows"
+
+msgid "Quantos vizinhos reagem"
+msgstr "How many neighbours react"
+
+msgid "Quicar"
+msgstr "Bounce"
+
+msgid "Quão suave o fundo fica"
+msgstr "How soft the background becomes"
+
+msgid "Quão suavemente os ícones seguem o ponteiro"
+msgstr "How softly icons follow the pointer"
+
+msgid "Rail de navegação, lista A–Z e tiles coloridos"
+msgstr "Navigation rail, A–Z list and coloured tiles"
+
+msgid "Raio dos cantos"
+msgstr "Corner Radius"
+
+msgid "Recomeçar"
+msgstr "Start Over"
+
+msgid "Reiniciar"
+msgstr "Restart"
+
+msgid "Relógio"
+msgstr "Clock"
+
+msgid "Remover atalho"
+msgstr "Remove shortcut"
+
+msgid "Remover da pasta"
+msgstr "Remove from Folder"
+
+msgid "Remover de %s"
+msgstr "Remove from %s"
+
+msgid "Remover foto"
+msgstr "Remove photo"
+
+msgid "Remover pasta"
+msgstr "Remove folder"
+
+msgid "Renomear"
+msgstr "Rename"
+
+msgid "Renomear pasta"
+msgstr "Rename folder"
+
+msgid "Repetir"
+msgstr "Repeat"
+
+msgid "Repositório no GitHub"
+msgstr "GitHub Repository"
+
+msgid "Reproduzir ou pausar"
+msgstr "Play or Pause"
+
+msgid "Restaurar"
+msgstr "Reset"
+
+msgid "Restaurar estilo"
+msgstr "Reset style"
+
+msgid "Restaurar padrões"
+msgstr "Restore Defaults"
+
+msgid "Restaurar preset"
+msgstr "Reset to Preset"
+
+msgid "Restaurar todos os ajustes?"
+msgstr "Reset Every Setting?"
+
+msgid "Restaurar tudo neste grupo"
+msgstr "Reset all in this group"
+
+msgid "Restaurar tudo…"
+msgstr "Reset All…"
+
+msgid "Resultados da busca"
+msgstr "Search results"
+
+msgid "Resultados de apps como Caracteres, Calendário e Calculadora"
+msgstr "Results from apps like Characters, Calendar and Calculator"
+
+msgid "Rolar"
+msgstr "Scroll"
+
+msgid "Rolar (roda)"
+msgstr "Roll (Wheel)"
+
+msgid "Rolar na dock"
+msgstr "Scroll on Dock"
+
+msgid "Rolar no ícone"
+msgstr "Scroll on Icon"
+
+msgid "Sacudir"
+msgstr "Shake"
+
+msgid "Sair"
+msgstr "Log Out"
+
+msgid "Salvar"
+msgstr "Save"
+
+msgid "Salvar tudo em um arquivo"
+msgstr "Save everything to a file"
+
+msgid "Saturação da cor vista através do vidro"
+msgstr "Colour saturation seen through the glass"
+
+msgid "Segunda cor"
+msgstr "Second Colour"
+
+msgid "Segunda linha abaixo da hora"
+msgstr "Second line under the time"
+
+msgid "Segundos"
+msgstr "Seconds"
+
+msgid "Selecionar arquivo de imagem"
+msgstr "Select Image File"
+
+msgid "Selecionar imagem do ícone da pasta"
+msgstr "Select Custom Folder Icon Image"
+
+msgid "Selecionar pasta"
+msgstr "Select Folder"
+
+msgid "Selecionar ícone personalizado da pasta"
+msgstr "Select Custom Folder Icon"
+
+msgid "Selecionar ícone predefinido"
+msgstr "Select Preset Icon"
+
+msgid "Selos de notificação"
+msgstr "Notification Badges"
+
+msgid "Sempre"
+msgstr "Always"
+
+msgid "Separa os apps do relógio, do lançador e das pastas"
+msgstr "Divides apps from clock, launcher and folders"
+
+msgid "Separa seus apps fixados dos outros apps abertos"
+msgstr "Divides your pinned apps from other open apps"
+
+msgid "Separadores"
+msgstr "Separators"
+
+msgid "Serpente"
+msgstr "Snake"
+
+msgid "Seu próprio ícone"
+msgstr "Your Own Icon"
+
+msgid "Seus ajustes, apps fixados e pastas em um arquivo"
+msgstr "Your settings, pinned apps and folders in one file"
+
+msgid "Site do Pad2PS"
+msgstr "Pad2PS Website"
+
+msgid "Sobre"
+msgstr "About"
+
+msgid "Sua dock"
+msgstr "Your Dock"
+
+msgid "Sua foto"
+msgstr "Your Photo"
+
+msgid "Suas pastas"
+msgstr "Your Folders"
+
+msgid "Suavidade"
+msgstr "Smoothness"
+
+msgid "Super + 1–9 abre os nove primeiros apps da dock. Desative para usar essas teclas nos atalhos do GNOME"
+msgstr "Super + 1–9 opens the first nine dock apps. Turn off to use these keys for GNOME shortcuts"
+
+msgid "Superior"
+msgstr "Top"
+
+msgid "Suspender"
+msgstr "Suspend"
+
+msgid "Símbolos"
+msgstr "Symbols"
+
+msgid "Tamanho"
+msgstr "Size"
+
+msgid "Tamanho do texto"
+msgstr "Text Size"
+
+msgid "Tamanho dos ícones"
+msgstr "Icon Size"
+
+msgid "Tamanho e espaçamento"
+msgstr "Size &amp; Spacing"
+
+msgid "Tamanho máximo que um ícone alcança"
+msgstr "Largest size an icon reaches"
+
+msgid "Tcharã"
+msgstr "Tada"
+
+msgid "Tela que mostra a dock"
+msgstr "Screen that shows the dock"
+
+msgid "Tem certeza de que deseja apagar permanentemente todos os itens da lixeira?\nEsta ação não pode ser desfeita."
+msgstr "Are you sure you want to permanently delete all items from the Trash?\nThis action cannot be undone."
+
+msgid "Tema"
+msgstr "Theme"
+
+msgid "Tempo de ocultação"
+msgstr "Auto-Hide Timing"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Tipo de ícone"
+msgstr "Icon Type"
+
+msgid "Tocando agora na dock: capa, controles e letras ao vivo. Funciona com Spotify, navegadores e outros tocadores"
+msgstr "Now playing on the dock: artwork, controls and live lyrics. Works with Spotify, browsers and other music players"
+
+msgid "Todos os ajustes do Pad2PS Dock voltam ao valor padrão. Continuar?"
+msgstr "Every Pad2PS Dock setting goes back to its default value. Continue?"
+
+msgid "Todos os apps"
+msgstr "All apps"
+
+msgid "Todos os programas"
+msgstr "All programs"
+
+msgid "Tonalidade"
+msgstr "Tint"
+
+msgid "Travar ordem"
+msgstr "Lock Order"
+
+msgid "Traz a barra superior do GNOME para a dock: áreas de trabalho, bandeja, Configurações rápidas e relógio em uma só barra"
+msgstr "Moves the GNOME top bar into the dock: workspaces, tray, Quick Settings and the clock in one bar"
+
+msgid "Trocar de usuário"
+msgstr "Switch User"
+
+msgid "Trocar de área de trabalho"
+msgstr "Switch workspaces"
+
+msgid "Tudo"
+msgstr "All"
+
+msgid "USB e outras unidades"
+msgstr "USB &amp; Other Drives"
+
+msgid "Um clique oculta todas as janelas"
+msgstr "One click hides every window"
+
+msgid "Um realce fino na borda do vidro"
+msgstr "A thin highlight along the rim of the glass"
+
+msgid "Uma dock para o ecossistema Pad2PS, com quatro estilos de menu de aplicativos"
+msgstr "A dock for the Pad2PS ecosystem, with four applications-menu styles"
+
+msgid "Uma luz suave ao redor do indicador"
+msgstr "A soft light around the indicator"
+
+msgid "Uma paleta pronta ou suas próprias cores"
+msgstr "A ready palette, or your own colours"
+
+msgid "Usado recentemente"
+msgstr "Recently used"
+
+msgid "Usar este"
+msgstr "Use This"
+
+msgid "Usar fundo compacto estilo dock, cantos arredondados e bordas no painel"
+msgstr "Use dock-style compact background, rounded corners, and borders for the panel"
+
+msgid "Verificando a lixeira..."
+msgstr "Checking Trash..."
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Viagem & Lugares"
+msgstr "Travel & Places"
+
+msgid "Vibração"
+msgstr "Vibrancy"
+
+msgid "Vidro"
+msgstr "Glass"
+
+msgid "Vidro Cinza"
+msgstr "Ash Glass"
+
+msgid "Vidro fosco atrás da dock, dos menus e dos painéis"
+msgstr "Frosted glass behind the dock, menus and panels"
+
+msgid "Vidro mais escuro à esquerda e mais claro à direita"
+msgstr "Darker glass on the left, lighter on the right"
+
+msgid "Voltar"
+msgstr "Back"
+
+msgid "Voltar ao ícone padrão"
+msgstr "Back to the default icon"
+
+msgid "Voltar todos os ajustes do Pad2PS Dock ao padrão"
+msgstr "Put every Pad2PS Dock setting back to its default"
+
+msgid "Vídeos"
+msgstr "Videos"
+
+msgid "Vívido"
+msgstr "Vivid"
+
+msgid "Vórtice (buraco negro)"
+msgstr "Vortex (Black Hole)"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Windows 10 · Live Tiles"
+msgstr "Windows 10 · Live Tiles"
+
+msgid "Windows 11"
+msgstr "Windows 11"
+
+msgid "Windows 7 · Clássico"
+msgstr "Windows 7 · Classic"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Zoom ao passar o ponteiro"
+msgstr "Hover Zoom"
+
+msgid "não instalado"
+msgstr "not installed"
+
+msgid "Área de trabalho"
+msgstr "Desktop"
+
+msgid "Ângulo do cartão"
+msgstr "Card Angle"
+
+msgid "Ícone clássico da grade"
+msgstr "Classic Grid Icon"
+
+msgid "Ícone de emoji"
+msgstr "Emoji icon"
+
+msgid "Ícone do sistema (predefinição)"
+msgstr "Preset System Icon"
+
+msgid "Ícones pequenos de outras extensões ficam atrás da seta. Os largos, como CPU ou velocidade da rede, ficam na barra"
+msgstr "Small icons from other extensions live behind the arrow. Wide ones like CPU or network speed stay on the bar"

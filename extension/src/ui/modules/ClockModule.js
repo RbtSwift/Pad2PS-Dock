@@ -104,7 +104,7 @@ export function buildClockModule(dockUI) {
 
     clockBtn._delegate = {
         app: {
-            get_name: () => _('Date & Time'),
+            get_name: () => _('Data e hora'),
             get_state: () => 0,
             get_windows: () => []
         }

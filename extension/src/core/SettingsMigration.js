@@ -24,6 +24,10 @@ import GLib from 'gi://GLib';
 
 
 const VERSION_KEY = 'settings-version';
+
+// Privacy-facing switches follow the shipped default on upgrade instead of being
+// pinned to their previous value, so turning recent files off stays off.
+const FOLLOW_CURRENT_DEFAULT = ['start-menu-continue'];
 const DEFAULTS_KEY = 'settings-defaults';
 const INTERNAL_KEYS = [VERSION_KEY, DEFAULTS_KEY];
 
@@ -60,6 +64,7 @@ export function migrateSettings(settings, version) {
     const currentDefaults = readCurrentDefaults(settings);
 
     for (const [key, currentValue] of Object.entries(currentDefaults)) {
+        if (FOLLOW_CURRENT_DEFAULT.includes(key)) continue;
         if (!(key in previousDefaults) || previousDefaults[key] === currentValue) continue;
         if (settings.get_user_value(key) !== null) continue;
         restorePreviousDefault(settings, key, previousDefaults[key]);

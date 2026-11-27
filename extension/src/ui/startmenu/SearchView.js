@@ -146,21 +146,21 @@ export class SearchView {
 
     _renderCommand(command) {
         if (!command) {
-            this._results.add_child(label(_('Type a command to run'), 'pad2ps-start-empty', { x_align: Clutter.ActorAlign.CENTER }));
+            this._results.add_child(label(_('Digite um comando para executar'), 'pad2ps-start-empty', { x_align: Clutter.ActorAlign.CENTER }));
             return;
         }
         const group = vbox('spacing: 2px;');
-        group.add_child(sectionHeader(_('Command')));
+        group.add_child(sectionHeader(_('Comando')));
         if (this._menu.hasTerminal) {
             group.add_child(this._row(
-                new St.Icon({ icon_name: 'utilities-terminal-symbolic', icon_size: ROW_ICON_SIZE }), command, _('Run in Terminal · Enter'),
+                new St.Icon({ icon_name: 'utilities-terminal-symbolic', icon_size: ROW_ICON_SIZE }), command, _('Executar no terminal · Enter'),
                 () => this._menu.runInTerminal(command), null, false));
         }
         const runInBackground = () => this._menu.runCommand(command);
         this._alternateAction = runInBackground;
         group.add_child(this._row(
             new St.Icon({ icon_name: 'system-run-symbolic', icon_size: ROW_ICON_SIZE }), command,
-            this._menu.hasTerminal ? _('Run in Background · Ctrl+Enter') : _('Run in Background · Enter'),
+            this._menu.hasTerminal ? _('Executar em segundo plano · Ctrl+Enter') : _('Executar em segundo plano · Enter'),
             runInBackground, null, false));
         this._results.add_child(group);
     }
@@ -181,13 +181,13 @@ export class SearchView {
                 appIcon(app, ROW_ICON_SIZE), app.get_name(), _('App'), () => this._menu.launchApp(app), () => this._menu.appMenuItems(app)));
         }
         if (files.length > 0) {
-            this._addGroup('files', _('Files'), files, entry => this._row(
+            this._addGroup('files', _('Arquivos'), files, entry => this._row(
                 thumbnail(entry, THUMB_WIDTH, THUMB_HEIGHT, 8), entry.name, prettyLocation(entry.location), () => this._menu.openFile(entry),
                 () => this._menu.fileMenuItems(entry)));
         }
         if (panels.length > 0) {
-            this._addGroup('settings', _('Settings'), panels, info => this._row(
-                new St.Icon({ gicon: info.get_icon(), icon_size: ROW_ICON_SIZE }), info.get_name(), info.get_description() || _('Settings'),
+            this._addGroup('settings', _('Configurações'), panels, info => this._row(
+                new St.Icon({ gicon: info.get_icon(), icon_size: ROW_ICON_SIZE }), info.get_name(), info.get_description() || _('Configurações'),
                 () => this._menu.launchAppInfo(info)));
         }
         for (const { provider, metas } of this._remoteGroups) {
@@ -198,7 +198,7 @@ export class SearchView {
         }
         if (this._menu.settings.get_boolean(WEB_SEARCH_KEY)) this._results.add_child(this._webSearchGroup(text));
         if (!this._firstAction) {
-            this._results.add_child(label(_('No results for “%s”').format(text), 'pad2ps-start-empty', { x_align: Clutter.ActorAlign.CENTER }));
+            this._results.add_child(label(_('Nenhum resultado para “%s”').format(text), 'pad2ps-start-empty', { x_align: Clutter.ActorAlign.CENTER }));
         }
     }
 
@@ -209,8 +209,8 @@ export class SearchView {
         const icon = browser
             ? new St.Icon({ gicon: browser.get_icon(), icon_size: ROW_ICON_SIZE })
             : new St.Icon({ icon_name: 'web-browser-symbolic', icon_size: ROW_ICON_SIZE });
-        const title = engine ? _('Search %s for “%s”').format(engine, text) : _('Search the web for “%s”').format(text);
-        const subtitle = browser ? _('Opens in %s').format(browser.get_display_name()) : _('Opens in your browser');
+        const title = engine ? _('Buscar no %s por “%s”').format(engine, text) : _('Buscar “%s” na web').format(text);
+        const subtitle = browser ? _('Abre em %s').format(browser.get_display_name()) : _('Abre no seu navegador');
 
         const group = vbox('spacing: 2px;');
         group.add_child(sectionHeader(_('Web')));
@@ -241,14 +241,14 @@ export class SearchView {
         const expression = this._query.replace(/^=/, '');
         const text = vbox('spacing: 10px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         const heading = vbox('spacing: 2px;');
-        heading.add_child(label(`${_('Calculator')} · ${expression} =`, 'pad2ps-start-meta'));
+        heading.add_child(label(`${_('Calculadora')} · ${expression} =`, 'pad2ps-start-meta'));
         heading.add_child(label(result, 'pad2ps-start-best-title'));
         text.add_child(heading);
 
         if (this._menu.hasCalculator) {
             const open = this._remember(() => this._menu.openCalculator(expression));
             const actions = hbox('spacing: 8px;');
-            actions.add_child(this._track(button('pad2ps-start-pill pad2ps-start-primary', new St.Label({ text: _('Open in Calculator') }), open, this)));
+            actions.add_child(this._track(button('pad2ps-start-pill pad2ps-start-primary', new St.Label({ text: _('Abrir na calculadora') }), open, this)));
             text.add_child(actions);
         }
 
@@ -261,12 +261,12 @@ export class SearchView {
     _bestMatch(app) {
         const open = this._remember(() => this._menu.launchApp(app));
         const actions = hbox('spacing: 8px;');
-        actions.add_child(this._track(button('pad2ps-start-pill pad2ps-start-primary', new St.Label({ text: _('Open') }), open, this)));
+        actions.add_child(this._track(button('pad2ps-start-pill pad2ps-start-primary', new St.Label({ text: _('Abrir') }), open, this)));
         if (app.can_open_new_window()) {
-            actions.add_child(this._track(pillButton(_('New Window'), 'window-new-symbolic', () => this._menu.launchApp(app, true), this)));
+            actions.add_child(this._track(pillButton(_('Nova janela'), 'window-new-symbolic', () => this._menu.launchApp(app, true), this)));
         }
         const isPinned = this._menu.data.isPinned(app);
-        actions.add_child(this._track(pillButton(isPinned ? _('Unpin from Start') : _('Pin to Start'), 'view-pin-symbolic', () => {
+        actions.add_child(this._track(pillButton(isPinned ? _('Desafixar do Iniciar') : _('Fixar no Iniciar'), 'view-pin-symbolic', () => {
             this._menu.data.togglePinned(app);
             this._menu.refreshSearch();
         }, this)));
@@ -278,7 +278,7 @@ export class SearchView {
 
         const text = vbox('spacing: 10px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         const heading = vbox('spacing: 2px;');
-        heading.add_child(label(_('Best match · App'), 'pad2ps-start-meta'));
+        heading.add_child(label(_('Melhor resultado · App'), 'pad2ps-start-meta'));
         heading.add_child(highlightedLabel(app.get_name(), this._query, 'pad2ps-start-best-title'));
         text.add_child(heading);
         text.add_child(actions);
@@ -310,7 +310,7 @@ export class SearchView {
     _moreRow(id, count) {
         const content = rowContent();
         content.add_child(new St.Icon({ icon_name: 'pan-down-symbolic', icon_size: 16, y_align: Clutter.ActorAlign.CENTER }));
-        content.add_child(label(ngettext('Show %d more', 'Show %d more', count).format(count), 'pad2ps-start-meta', { y_align: Clutter.ActorAlign.CENTER }));
+        content.add_child(label(ngettext('Mostrar mais %d', 'Mostrar mais %d', count).format(count), 'pad2ps-start-meta', { y_align: Clutter.ActorAlign.CENTER }));
         return this._track(button('pad2ps-start-row pad2ps-start-more', content, () => {
             this._expanded.add(id);
             this._render();

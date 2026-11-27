@@ -881,7 +881,7 @@ export function applyRealtimeFrame(dockActor, cx, cy, isVertical, settings, now 
 
         if (btn._delegate && btn._delegate.isFolder) appName = btn._delegate.folderData.name;
         else if (btn._delegate && btn._delegate.app) appName = btn._delegate.app.get_name();
-        else if (btn.get_child && btn.get_child() && btn.get_child().has_style_class_name && btn.get_child().has_style_class_name('dock-grid-icon')) appName = _('Applications');
+        else if (btn.get_child && btn.get_child() && btn.get_child().has_style_class_name && btn.get_child().has_style_class_name('dock-grid-icon')) appName = _('Aplicativos');
 
         if (appName) {
             if (dockActor._tooltipHoveredIndex !== closestIndex) {

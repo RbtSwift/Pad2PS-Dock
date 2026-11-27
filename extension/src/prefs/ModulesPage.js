@@ -30,6 +30,7 @@ import { onSettingChanged } from './SettingsSignals.js';
 import { userDataDir } from '../core/DataPaths.js';
 import {
     fmt, addGroup, addGroupReset, showWhen, addSwitchRow, addSliderRow, addSegmentedRow, addColorRow,
+    hostPage,
 } from './PrefsWidgets.js';
 
 
@@ -61,16 +62,16 @@ function replaceGridIcon(settings, sourceFile, iconDir, cancellable = null) {
 
 function addGridIconRow(group, window, settings, iconDir, cancellable = null) {
     const row = new Adw.ActionRow({
-        title: _('Your Own Icon'),
-        subtitle: _('Square image, 256 or 512 px (.png, .svg, .ico)'),
+        title: _('Seu próprio ícone'),
+        subtitle: _('Imagem quadrada, 256 ou 512 px (.png, .svg, .ico)'),
     });
     const thumb = new Gtk.Image({ pixel_size: 32, valign: Gtk.Align.CENTER });
     row.add_prefix(thumb);
 
-    const chooseBtn = new Gtk.Button({ label: _('Choose…'), valign: Gtk.Align.CENTER });
+    const chooseBtn = new Gtk.Button({ label: _('Escolher…'), valign: Gtk.Align.CENTER });
     const clearBtn = new Gtk.Button({
         icon_name: 'edit-clear-symbolic',
-        tooltip_text: _('Back to the default icon'),
+        tooltip_text: _('Voltar ao ícone padrão'),
         valign: Gtk.Align.CENTER,
         css_classes: ['flat', 'circular'],
     });
@@ -80,12 +81,12 @@ function addGridIconRow(group, window, settings, iconDir, cancellable = null) {
     chooseBtn.connect('clicked', () => {
         if (cancellable && cancellable.is_cancelled()) return;
         const filter = new Gtk.FileFilter();
-        filter.set_name(_('Images'));
+        filter.set_name(_('Imagens'));
         for (const mime of ['image/png', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon']) filter.add_mime_type(mime);
         const filters = Gio.ListStore.new(Gtk.FileFilter);
         filters.append(filter);
 
-        new Gtk.FileDialog({ title: _('Choose a Launcher Icon'), filters }).open(window, cancellable, (dlg, res) => {
+        new Gtk.FileDialog({ title: _('Escolher um ícone do lançador'), filters }).open(window, cancellable, (dlg, res) => {
             let file;
             try {
                 file = dlg.open_finish(res);
@@ -118,11 +119,8 @@ function addGridIconRow(group, window, settings, iconDir, cancellable = null) {
 }
 
 
-export function buildModulesPage(prefs, window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Modules'),
-        icon_name: 'application-x-addon-symbolic',
-    });
+export function buildModulesPage(prefs, window, settings, host = null) {
+    const page = hostPage(window, host, _('Módulos'), 'application-x-addon-symbolic');
 
     let cancellable = new Gio.Cancellable();
     window.connect('close-request', () => {
@@ -137,43 +135,43 @@ export function buildModulesPage(prefs, window, settings) {
     const iconDir = userDataDir('icon');
     const isFullBar = () => settings.get_boolean('full-width') || settings.get_boolean('hybrid-panel-mode');
 
-    const gridGroup = addGroup(page, _('App Launcher'), _('Opens your list of applications'));
+    const gridGroup = addGroup(page, _('Lançador de apps'), _('Abre sua lista de aplicativos'));
     const gridSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('show-grid-button', gridSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     gridGroup.set_header_suffix(gridSwitch);
 
     const hasCustomIcon = () => settings.get_string('custom-grid-icon') !== '';
     const gridRows = [
-        addSegmentedRow(gridGroup, settings, 'grid-button-position', _('Position'), null, [
-            { name: _('Far Edge'), value: 'LEFT_EDGE' },
-            { name: _('Start'), value: 'START' },
-            { name: _('End'), value: 'END' },
+        addSegmentedRow(gridGroup, settings, 'grid-button-position', _('Posição'), null, [
+            { name: _('Borda externa'), value: 'LEFT_EDGE' },
+            { name: _('Início'), value: 'START' },
+            { name: _('Fim'), value: 'END' },
         ]),
         addGridIconRow(gridGroup, window, settings, iconDir, cancellable),
     ];
     for (const row of gridRows) showWhen(row, settings, ['show-grid-button'], () => settings.get_boolean('show-grid-button'));
 
     const showGrid = () => settings.get_boolean('show-grid-button');
-    const scaleRow = addSliderRow(gridGroup, settings, 'custom-grid-icon-scale', _('Icon Size'), null,
+    const scaleRow = addSliderRow(gridGroup, settings, 'custom-grid-icon-scale', _('Tamanho dos ícones'), null,
         { lower: 50, upper: 300, step: 5 }, fmt.percent);
-    const oldIconRow = addSwitchRow(gridGroup, settings, 'use-old-grid-icon', _('Classic Grid Icon'),
-        _('Dotted grid instead of the Pad2PS Dock logo'));
-    const gridColorRow = addColorRow(gridGroup, settings, 'grid-icon-color', _('Grid Icon Colour'));
+    const oldIconRow = addSwitchRow(gridGroup, settings, 'use-old-grid-icon', _('Ícone clássico da grade'),
+        _('Grade pontilhada em vez da logo do Pad2PS Dock'));
+    const gridColorRow = addColorRow(gridGroup, settings, 'grid-icon-color', _('Cor do ícone da grade'));
     showWhen(scaleRow, settings, ['show-grid-button', 'custom-grid-icon'], () => showGrid() && hasCustomIcon());
     showWhen(oldIconRow, settings, ['show-grid-button', 'custom-grid-icon'], () => showGrid() && !hasCustomIcon());
     showWhen(gridColorRow, settings, ['show-grid-button', 'custom-grid-icon', 'use-old-grid-icon'],
         () => showGrid() && !hasCustomIcon() && settings.get_boolean('use-old-grid-icon'));
 
-    const desktopGroup = addGroup(page, _('Show Desktop'), _('One click hides every window'));
+    const desktopGroup = addGroup(page, _('Mostrar área de trabalho'), _('Um clique oculta todas as janelas'));
     const desktopSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('show-desktop-button', desktopSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     desktopGroup.set_header_suffix(desktopSwitch);
 
     const stripRows = [
-        addSliderRow(desktopGroup, settings, 'desktop-btn-width', _('Strip Width'), _('The thin strip at the end of the bar'),
+        addSliderRow(desktopGroup, settings, 'desktop-btn-width', _('Largura da faixa'), _('A faixa fina no fim da barra'),
             { lower: 4, upper: 48, step: 1 }, fmt.px),
-        addColorRow(desktopGroup, settings, 'desktop-btn-color', _('Strip Colour')),
-        addSliderRow(desktopGroup, settings, 'desktop-btn-opacity', _('Strip Opacity'), null,
+        addColorRow(desktopGroup, settings, 'desktop-btn-color', _('Cor da faixa')),
+        addSliderRow(desktopGroup, settings, 'desktop-btn-opacity', _('Opacidade da faixa'), null,
             { lower: 0, upper: 100, step: 5 }, fmt.percent),
     ];
     for (const row of stripRows) {
@@ -181,17 +179,17 @@ export function buildModulesPage(prefs, window, settings) {
             () => settings.get_boolean('show-desktop-button') && isFullBar());
     }
 
-    const placesGroup = addGroup(page, _('Places'), _('Shortcuts that open in your file manager'));
-    addSwitchRow(placesGroup, settings, 'show-home', _('Home'));
+    const placesGroup = addGroup(page, _('Locais'), _('Atalhos que abrem no seu gerenciador de arquivos'));
+    addSwitchRow(placesGroup, settings, 'show-home', _('Pasta pessoal'));
     addSwitchRow(placesGroup, settings, 'show-downloads', _('Downloads'));
-    addSwitchRow(placesGroup, settings, 'show-documents', _('Documents'));
-    addSwitchRow(placesGroup, settings, 'show-pictures', _('Pictures'));
-    addSwitchRow(placesGroup, settings, 'show-videos', _('Videos'));
-    addSwitchRow(placesGroup, settings, 'show-music', _('Music'));
-    addSwitchRow(placesGroup, settings, 'show-mounts', _('USB &amp; Other Drives'), _('Appear while they are connected'));
-    addSwitchRow(placesGroup, settings, 'show-trash', _('Recycle Bin'));
+    addSwitchRow(placesGroup, settings, 'show-documents', _('Documentos'));
+    addSwitchRow(placesGroup, settings, 'show-pictures', _('Imagens'));
+    addSwitchRow(placesGroup, settings, 'show-videos', _('Vídeos'));
+    addSwitchRow(placesGroup, settings, 'show-music', _('Músicas'));
+    addSwitchRow(placesGroup, settings, 'show-mounts', _('USB e outras unidades'), _('Aparecer enquanto estiverem conectados'));
+    addSwitchRow(placesGroup, settings, 'show-trash', _('Lixeira'));
 
-    const customFoldersGroup = addGroup(page, _('Your Folders'), _('Any folder you like, with its own name and icon'));
+    const customFoldersGroup = addGroup(page, _('Suas pastas'), _('Qualquer pasta, com nome e ícone próprios'));
 
     const folderListBox = new Gtk.ListBox({
         selection_mode: Gtk.SelectionMode.NONE,
@@ -203,18 +201,18 @@ export function buildModulesPage(prefs, window, settings) {
     customFolders = JSON.parse(settings.get_string('custom-folders') || '[]');
 
     const iconOptions = [
-        { name: _('System Folder (Default)'), value: 'folder' },
-        { name: _('Home'), value: 'user-home' },
+        { name: _('Pasta do sistema (padrão)'), value: 'folder' },
+        { name: _('Pasta pessoal'), value: 'user-home' },
         { name: _('Downloads'), value: 'folder-download' },
-        { name: _('Documents'), value: 'folder-documents' },
-        { name: _('Pictures'), value: 'folder-pictures' },
-        { name: _('Videos'), value: 'folder-videos' },
-        { name: _('Music'), value: 'folder-music' },
-        { name: _('Public Share'), value: 'folder-publicshare' },
-        { name: _('Templates'), value: 'folder-templates' },
-        { name: _('Desktop'), value: 'user-desktop' },
-        { name: _('Projects / Code'), value: 'folder-development' },
-        { name: _('Cloud / Remote'), value: 'folder-remote' }
+        { name: _('Documentos'), value: 'folder-documents' },
+        { name: _('Imagens'), value: 'folder-pictures' },
+        { name: _('Vídeos'), value: 'folder-videos' },
+        { name: _('Músicas'), value: 'folder-music' },
+        { name: _('Pasta pública'), value: 'folder-publicshare' },
+        { name: _('Modelos'), value: 'folder-templates' },
+        { name: _('Área de trabalho'), value: 'user-desktop' },
+        { name: _('Projetos / Código'), value: 'folder-development' },
+        { name: _('Nuvem / Remoto'), value: 'folder-remote' }
     ];
 
     const openFolderDialog = (editIndex) => {
@@ -224,8 +222,8 @@ export function buildModulesPage(prefs, window, settings) {
         const isGnome45 = !Adw.AlertDialog;
         let dialog;
 
-        const headingTitle = isEditing ? _('Edit Quick Folder') : _('Add Quick Folder');
-        const actionLabel = isEditing ? _('Update') : _('Add');
+        const headingTitle = isEditing ? _('Editar pasta rápida') : _('Adicionar pasta rápida');
+        const actionLabel = isEditing ? _('Atualizar') : _('Adicionar');
 
         if (isGnome45) {
             dialog = new Adw.MessageDialog({
@@ -239,7 +237,7 @@ export function buildModulesPage(prefs, window, settings) {
             });
         }
 
-        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('cancel', _('Cancelar'));
         dialog.add_response('confirm', actionLabel);
         dialog.set_response_appearance('confirm', Adw.ResponseAppearance.SUGGESTED);
 
@@ -250,14 +248,14 @@ export function buildModulesPage(prefs, window, settings) {
         const inputGrp = new Adw.PreferencesGroup();
 
         const nameInput = new Adw.EntryRow({
-            title: _('Folder Name (e.g. Workspace)')
+            title: _('Nome da pasta (ex.: Trabalho)')
         });
         if (folderToEdit && folderToEdit.name) {
             nameInput.set_text(folderToEdit.name);
         }
 
         const pathInput = new Adw.EntryRow({
-            title: _('Folder Path')
+            title: _('Caminho da pasta')
         });
         if (folderToEdit && folderToEdit.path) {
             pathInput.set_text(folderToEdit.path);
@@ -267,13 +265,13 @@ export function buildModulesPage(prefs, window, settings) {
             icon_name: 'folder-open-symbolic',
             valign: Gtk.Align.CENTER,
             css_classes: ['flat'],
-            tooltip_text: _('Browse folder...')
+            tooltip_text: _('Procurar pasta...')
         });
 
         browseFolderBtn.connect('clicked', () => {
             if (!cancellable || cancellable.is_cancelled()) return;
             const fileDialog = new Gtk.FileDialog({
-                title: _('Select Folder')
+                title: _('Selecionar pasta')
             });
             fileDialog.select_folder(window, cancellable, (dlg, res) => {
                 let folder;
@@ -296,25 +294,25 @@ export function buildModulesPage(prefs, window, settings) {
         pathInput.add_suffix(browseFolderBtn);
 
         const modeModel = Gtk.StringList.new([
-            _('Preset System Icon'),
-            _('Custom Image File'),
-            _('Custom Emoji')
+            _('Ícone do sistema (predefinição)'),
+            _('Arquivo de imagem personalizado'),
+            _('Emoji personalizado')
         ]);
 
         const modeRow = new Adw.ComboRow({
-            title: _('Icon Type'),
+            title: _('Tipo de ícone'),
             model: modeModel
         });
 
         const iconModel = Gtk.StringList.new(iconOptions.map(opt => opt.name));
         const iconInput = new Adw.ComboRow({
-            title: _('Select Preset Icon'),
+            title: _('Selecionar ícone predefinido'),
             model: iconModel
         });
 
         const customImageRow = new Adw.ActionRow({
-            title: _('Select Image File'),
-            subtitle: _('PNG, SVG, ICO format')
+            title: _('Selecionar arquivo de imagem'),
+            subtitle: _('Formato PNG, SVG, ICO')
         });
 
         let customPickedImagePath = (folderToEdit && folderToEdit.icon && folderToEdit.icon.startsWith('/')) ? folderToEdit.icon : '';
@@ -325,7 +323,7 @@ export function buildModulesPage(prefs, window, settings) {
             valign: Gtk.Align.CENTER
         });
 
-        const initialImgLabel = customPickedImagePath ? customPickedImagePath.split('/').pop() : _('None');
+        const initialImgLabel = customPickedImagePath ? customPickedImagePath.split('/').pop() : _('Nenhum');
         const customImgLabel = new Gtk.Label({
             label: initialImgLabel,
             css_classes: ['dim-label'],
@@ -334,16 +332,16 @@ export function buildModulesPage(prefs, window, settings) {
         });
 
         const browseImgBtn = new Gtk.Button({
-            label: _('Browse...')
+            label: _('Procurar...')
         });
 
         browseImgBtn.connect('clicked', () => {
             if (!cancellable || cancellable.is_cancelled()) return;
             const imgDialog = new Gtk.FileDialog({
-                title: _('Select Custom Folder Icon Image')
+                title: _('Selecionar imagem do ícone da pasta')
             });
             const filter = new Gtk.FileFilter();
-            filter.set_name(_('Images (.png, .svg, .ico)'));
+            filter.set_name(_('Imagens (.png, .svg, .ico)'));
             filter.add_mime_type('image/png');
             filter.add_mime_type('image/svg+xml');
             filter.add_mime_type('image/x-icon');
@@ -390,11 +388,11 @@ export function buildModulesPage(prefs, window, settings) {
         customImageRow.add_suffix(customImgBox);
 
         const emojiInput = new Adw.EntryRow({
-            title: _('Enter Emoji (Only 1 emoji allowed)')
+            title: _('Digite o emoji (apenas 1 permitido)')
         });
 
         const errorLabel = new Gtk.Label({
-            label: _('Only 1 emoji is allowed. Multiple emojis are not supported.'),
+            label: _('Apenas 1 emoji é permitido. Vários emojis não são suportados.'),
             css_classes: ['error'],
             visible: false,
             halign: Gtk.Align.START,
@@ -481,7 +479,7 @@ export function buildModulesPage(prefs, window, settings) {
                 }
 
                 const folderPath = pathInput.get_text().trim() || GLib.get_home_dir();
-                const folderName = nameInput.get_text().trim() || _('Custom Folder');
+                const folderName = nameInput.get_text().trim() || _('Pasta personalizada');
 
                 let finalIcon = 'folder';
 
@@ -567,7 +565,7 @@ export function buildModulesPage(prefs, window, settings) {
                 icon_name: 'document-edit-symbolic',
                 valign: Gtk.Align.CENTER,
                 css_classes: ['flat', 'circular'],
-                tooltip_text: _('Edit folder')
+                tooltip_text: _('Editar pasta')
             });
 
             editBtn.connect('clicked', () => {
@@ -578,7 +576,7 @@ export function buildModulesPage(prefs, window, settings) {
                 icon_name: 'user-trash-symbolic',
                 valign: Gtk.Align.CENTER,
                 css_classes: ['flat', 'circular', 'destructive-action'],
-                tooltip_text: _('Remove folder')
+                tooltip_text: _('Remover pasta')
             });
 
             delBtn.connect('clicked', () => {
@@ -597,7 +595,7 @@ export function buildModulesPage(prefs, window, settings) {
         const addRow = new Adw.ActionRow();
         addRow.set_activatable(true);
         const centerLabel = new Gtk.Label({
-            label: `<b>+ ${_('Add Quick Folder')}</b>`,
+            label: `<b>+ ${_('Adicionar pasta rápida')}</b>`,
             use_markup: true,
             halign: Gtk.Align.CENTER,
             margin_top: 14,
@@ -612,7 +610,7 @@ export function buildModulesPage(prefs, window, settings) {
 
     buildFolderList();
 
-    const clockGroup = addGroup(page, _('Clock'), _('Date and time on the dock. Hidden on side docks'));
+    const clockGroup = addGroup(page, _('Relógio'), _('Data e hora na dock. Oculto em docks laterais'));
     const clockSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('show-clock', clockSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
 
@@ -633,47 +631,47 @@ export function buildModulesPage(prefs, window, settings) {
     syncClockPosition();
 
     const clockRows = [
-        addSegmentedRow(clockGroup, settings, 'clock-position', _('Position'), null, [
-            { name: _('Start'), value: 'START' },
-            { name: _('End'), value: 'END' },
+        addSegmentedRow(clockGroup, settings, 'clock-position', _('Posição'), null, [
+            { name: _('Início'), value: 'START' },
+            { name: _('Fim'), value: 'END' },
         ]),
-        addSwitchRow(clockGroup, settings, 'use-24h-clock', _('24-Hour Time')),
-        addSliderRow(clockGroup, settings, 'clock-font-size', _('Text Size'), null, { lower: 10, upper: 36, step: 1 }, fmt.px),
+        addSwitchRow(clockGroup, settings, 'use-24h-clock', _('Formato 24 horas')),
+        addSliderRow(clockGroup, settings, 'clock-font-size', _('Tamanho do texto'), null, { lower: 10, upper: 36, step: 1 }, fmt.px),
     ];
     showWhen(clockRows[0], settings, ['show-clock', 'full-width'],
         () => settings.get_boolean('show-clock') && !settings.get_boolean('full-width'));
     for (const row of clockRows.slice(1)) showWhen(row, settings, ['show-clock'], () => settings.get_boolean('show-clock'));
 
-    const backupGroup = addGroup(page, _('Backup'), _('Your settings, pinned apps and folders in one file'));
-    const exportRow = new Adw.ActionRow({ title: _('Export'), subtitle: _('Save everything to a file') });
-    const exportBtn = new Gtk.Button({ label: _('Export…'), valign: Gtk.Align.CENTER });
+    const backupGroup = addGroup(page, _('Backup'), _('Seus ajustes, apps fixados e pastas em um arquivo'));
+    const exportRow = new Adw.ActionRow({ title: _('Exportar'), subtitle: _('Salvar tudo em um arquivo') });
+    const exportBtn = new Gtk.Button({ label: _('Exportar…'), valign: Gtk.Align.CENTER });
     exportRow.add_suffix(exportBtn);
     exportBtn.connect('clicked', () => exportConfig(window, settings, uuid, cancellable));
     backupGroup.add(exportRow);
 
-    const importRow = new Adw.ActionRow({ title: _('Import'), subtitle: _('Load a file you exported before') });
-    const importBtn = new Gtk.Button({ label: _('Import…'), valign: Gtk.Align.CENTER });
+    const importRow = new Adw.ActionRow({ title: _('Importar'), subtitle: _('Carregar um arquivo exportado antes') });
+    const importBtn = new Gtk.Button({ label: _('Importar…'), valign: Gtk.Align.CENTER });
     importRow.add_suffix(importBtn);
     importBtn.connect('clicked', () => importConfig(window, settings, uuid, cancellable));
     backupGroup.add(importRow);
 
     const resetGroup = addGroup(page, null);
     const resetRow = new Adw.ActionRow({
-        title: _('Start Over'),
-        subtitle: _('Put every Pad2PS Dock setting back to its default'),
+        title: _('Recomeçar'),
+        subtitle: _('Voltar todos os ajustes do Pad2PS Dock ao padrão'),
     });
-    const resetBtn = new Gtk.Button({ label: _('Reset All…'), valign: Gtk.Align.CENTER, css_classes: ['destructive-action'] });
+    const resetBtn = new Gtk.Button({ label: _('Restaurar tudo…'), valign: Gtk.Align.CENTER, css_classes: ['destructive-action'] });
     resetBtn.connect('clicked', () => confirmResetAll(window, settings));
     resetRow.add_suffix(resetBtn);
     resetGroup.add(resetRow);
 
-    window.add(page);
+    if (!host) window.add(page);
 }
 
 
 function exportConfig(window, settings, uuid, cancellable = null) {
     if (cancellable && cancellable.is_cancelled()) return;
-    const dialog = new Gtk.FileDialog({ title: _('Export Pad2PS Dock Settings'), initial_name: 'pad2ps-dock-config.json' });
+    const dialog = new Gtk.FileDialog({ title: _('Exportar configurações do Pad2PS Dock'), initial_name: 'pad2ps-dock-config.json' });
     dialog.save(window, cancellable, (dlg, res) => {
         let file;
         try {
@@ -716,12 +714,12 @@ function exportConfig(window, settings, uuid, cancellable = null) {
 function importConfig(window, settings, uuid, cancellable = null) {
     if (cancellable && cancellable.is_cancelled()) return;
     const filter = new Gtk.FileFilter();
-    filter.set_name(_('Pad2PS Dock settings (JSON)'));
+    filter.set_name(_('Configurações do Pad2PS Dock (JSON)'));
     filter.add_mime_type('application/json');
     const filters = Gio.ListStore.new(Gtk.FileFilter);
     filters.append(filter);
 
-    new Gtk.FileDialog({ title: _('Import Pad2PS Dock Settings'), filters }).open(window, cancellable, (dlg, res) => {
+    new Gtk.FileDialog({ title: _('Importar configurações do Pad2PS Dock'), filters }).open(window, cancellable, (dlg, res) => {
         let file;
         try {
             file = dlg.open_finish(res);
@@ -764,14 +762,14 @@ function importConfig(window, settings, uuid, cancellable = null) {
 
 function confirmResetAll(window, settings) {
     const isGnome45 = !Adw.AlertDialog;
-    const heading = _('Reset Every Setting?');
-    const body = _('Pad2PS Dock goes back to how it looked on day one. This cannot be undone.');
+    const heading = _('Restaurar todos os ajustes?');
+    const body = _('O Pad2PS Dock volta a como era no primeiro dia. Isso não pode ser desfeito.');
     const dialog = isGnome45
         ? new Adw.MessageDialog({ heading, body, transient_for: window, modal: true })
         : new Adw.AlertDialog({ heading, body });
 
-    dialog.add_response('cancel', _('Cancel'));
-    dialog.add_response('reset', _('Reset'));
+    dialog.add_response('cancel', _('Cancelar'));
+    dialog.add_response('reset', _('Restaurar'));
     dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
     dialog.connect('response', (dlg, response) => {
         if (response === 'reset') settings.list_keys().forEach(key => settings.reset(key));

@@ -59,7 +59,7 @@ function createThumbnailCard(menu, win, customSize, thumbScroll, onWindowClosed)
         thumbBtn.set_child(new St.Bin({ child: clone, style: 'border-radius: 6px; overflow: hidden;' }));
     }
 
-    let winTitleText = win.get_title() || _('Window');
+    let winTitleText = win.get_title() || _('Janela');
     if (winTitleText.length > MAX_TITLE_LEN) {
         winTitleText = `${winTitleText.substring(0, 18)}...`;
     }

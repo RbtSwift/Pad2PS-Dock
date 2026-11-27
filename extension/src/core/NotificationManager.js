@@ -80,7 +80,7 @@ export default class NotificationManager {
         this._launcherSignalId = Gio.DBus.session.signal_subscribe(
             null,
             'com.canonical.Unity.LauncherEntry',
-            'Update',
+            'Atualizar',
             null,
             null,
             Gio.DBusSignalFlags.NONE,

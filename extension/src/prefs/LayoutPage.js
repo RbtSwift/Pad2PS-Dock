@@ -30,6 +30,7 @@ import { onSettingChanged } from './SettingsSignals.js';
 import {
     fmt, addGroup, addGroupReset, showWhen, addSwitchRow, addSliderRow, addSegmentedRow, addChoiceCards,
     roundedRect,
+    hostPage,
 } from './PrefsWidgets.js';
 
 
@@ -71,7 +72,7 @@ function edgeArt(edge) {
 
 function addMonitorRow(group, settings) {
     const monitors = Gdk.Display.get_default().get_monitors();
-    const names = [_('Primary monitor')];
+    const names = [_('Monitor principal')];
     for (let i = 0; i < monitors.get_n_items(); i++) {
         const monitor = monitors.get_item(i);
         names.push(monitor.get_description() || monitor.get_connector() || `${_('Monitor')} ${i + 1}`);
@@ -79,7 +80,7 @@ function addMonitorRow(group, settings) {
 
     const row = new Adw.ComboRow({
         title: _('Monitor'),
-        subtitle: _('Screen that shows the dock'),
+        subtitle: _('Tela que mostra a dock'),
         model: Gtk.StringList.new(names),
     });
     const sync = () => {
@@ -101,7 +102,7 @@ function openShortcutDialog(window, settings) {
     const dialog = new Adw.Window({
         transient_for: window,
         modal: true,
-        title: _('Set Shortcut'),
+        title: _('Definir atalho'),
         default_width: 380,
         default_height: 220,
         resizable: false,
@@ -119,7 +120,7 @@ function openShortcutDialog(window, settings) {
     });
     content.append(new Gtk.Image({ icon_name: 'preferences-desktop-keyboard-shortcuts-symbolic', pixel_size: 48 }));
     content.append(new Gtk.Label({
-        label: _('Press a key combination, e.g. Super+Alt+I\nEsc cancels, Backspace clears'),
+        label: _('Pressione uma combinação, ex.: Super+Alt+I\nEsc cancela, Backspace limpa'),
         justify: Gtk.Justification.CENTER,
     }));
     dialog.set_content(content);
@@ -154,15 +155,15 @@ function openShortcutDialog(window, settings) {
 
 function addShortcutRow(group, window, settings) {
     const row = new Adw.ActionRow({
-        title: _('Toggle Shortcut'),
-        subtitle: _('Switch independent mode from the keyboard'),
+        title: _('Atalho de alternância'),
+        subtitle: _('Alternar o modo independente pelo teclado'),
     });
 
-    const label = new Gtk.ShortcutLabel({ disabled_text: _('None'), valign: Gtk.Align.CENTER });
+    const label = new Gtk.ShortcutLabel({ disabled_text: _('Nenhum'), valign: Gtk.Align.CENTER });
     const setBtn = new Gtk.Button({ child: label, valign: Gtk.Align.CENTER, css_classes: ['flat'] });
     const clearBtn = new Gtk.Button({
         icon_name: 'edit-clear-symbolic',
-        tooltip_text: _('Remove shortcut'),
+        tooltip_text: _('Remover atalho'),
         valign: Gtk.Align.CENTER,
         css_classes: ['flat', 'circular'],
     });
@@ -185,66 +186,63 @@ function addShortcutRow(group, window, settings) {
 }
 
 
-export function buildLayoutPage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Layout'),
-        icon_name: 'view-grid-symbolic',
-    });
+export function buildLayoutPage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Layout'), 'view-grid-symbolic');
 
     const isPanel = () => settings.get_boolean('hybrid-panel-mode');
     const isFullBar = () => settings.get_boolean('full-width') || isPanel();
 
-    const edgeGroup = addGroup(page, _('Screen Edge'), _('Where the dock lives'));
+    const edgeGroup = addGroup(page, _('Borda da tela'), _('Onde a dock fica'));
     addChoiceCards(edgeGroup, settings, 'dock-position', [
-        { value: 'BOTTOM', title: _('Bottom'), art: edgeArt('BOTTOM') },
-        { value: 'LEFT', title: _('Left'), art: edgeArt('LEFT') },
-        { value: 'RIGHT', title: _('Right'), art: edgeArt('RIGHT') },
-        { value: 'TOP', title: _('Top'), art: edgeArt('TOP') },
+        { value: 'BOTTOM', title: _('Inferior'), art: edgeArt('BOTTOM') },
+        { value: 'LEFT', title: _('Esquerda'), art: edgeArt('LEFT') },
+        { value: 'RIGHT', title: _('Direita'), art: edgeArt('RIGHT') },
+        { value: 'TOP', title: _('Superior'), art: edgeArt('TOP') },
     ]);
 
-    const screenGroup = addGroup(page, _('Monitors'));
-    addSwitchRow(screenGroup, settings, 'show-on-all-monitors', _('Every Monitor'), _('Show a dock on each connected screen'));
+    const screenGroup = addGroup(page, _('Monitores'));
+    addSwitchRow(screenGroup, settings, 'show-on-all-monitors', _('Em todos os monitores'), _('Mostrar uma dock em cada tela conectada'));
     const monitorRow = addMonitorRow(screenGroup, settings);
-    const isolateRow = addSwitchRow(screenGroup, settings, 'isolate-monitors', _('Apps per Monitor'),
-        _('Each dock shows only the apps open on its own screen'));
+    const isolateRow = addSwitchRow(screenGroup, settings, 'isolate-monitors', _('Apps por monitor'),
+        _('Cada dock mostra apenas os apps abertos na sua própria tela'));
     const onAll = () => settings.get_boolean('show-on-all-monitors');
     showWhen(monitorRow, settings, ['show-on-all-monitors'], () => !onAll());
     showWhen(isolateRow, settings, ['show-on-all-monitors'], onAll);
 
-    const shapeGroup = addGroup(page, _('Shape'), _('Floating dock or a bar across the whole edge'));
-    addSwitchRow(shapeGroup, settings, 'full-width', _('Full Width'), _('Stretch the dock from edge to edge'));
-    const alignRow = addSegmentedRow(shapeGroup, settings, 'icon-alignment', _('Icon Alignment'),
-        _('Where icons sit along the full-width bar'), [
-            { name: _('Start'), value: 'START' },
-            { name: _('Center'), value: 'CENTER' },
-            { name: _('End'), value: 'END' },
+    const shapeGroup = addGroup(page, _('Forma'), _('Dock flutuante ou barra ao longo de toda a borda'));
+    addSwitchRow(shapeGroup, settings, 'full-width', _('Largura total'), _('Esticar a dock de ponta a ponta'));
+    const alignRow = addSegmentedRow(shapeGroup, settings, 'icon-alignment', _('Alinhamento dos ícones'),
+        _('Onde os ícones ficam ao longo da barra de largura total'), [
+            { name: _('Início'), value: 'START' },
+            { name: _('Centro'), value: 'CENTER' },
+            { name: _('Fim'), value: 'END' },
         ]);
     showWhen(alignRow, settings, ['full-width'], () => settings.get_boolean('full-width'));
     showWhen(shapeGroup, settings, ['hybrid-panel-mode'], () => !isPanel());
 
-    const sizeGroup = addGroup(page, _('Size &amp; Spacing'));
+    const sizeGroup = addGroup(page, _('Tamanho e espaçamento'));
     addGroupReset(sizeGroup, settings, SIZE_KEYS);
-    addSliderRow(sizeGroup, settings, 'icon-size', _('Icon Size'), null, { lower: 16, upper: 128, step: 2 }, fmt.px);
-    addSliderRow(sizeGroup, settings, 'icon-spacing', _('Icon Gap'), null, { lower: 0, upper: 30, step: 1 }, fmt.px);
-    addSliderRow(sizeGroup, settings, 'dock-height', _('Thickness'), _('Extra room above and below the icons'),
+    addSliderRow(sizeGroup, settings, 'icon-size', _('Tamanho dos ícones'), null, { lower: 16, upper: 128, step: 2 }, fmt.px);
+    addSliderRow(sizeGroup, settings, 'icon-spacing', _('Espaço entre ícones'), null, { lower: 0, upper: 30, step: 1 }, fmt.px);
+    addSliderRow(sizeGroup, settings, 'dock-height', _('Espessura'), _('Espaço extra acima e abaixo dos ícones'),
         { lower: 0, upper: 100, step: 2 }, fmt.px);
-    const paddingRow = addSliderRow(sizeGroup, settings, 'dock-padding', _('End Padding'),
-        _('Room at both ends of the dock'), { lower: 0, upper: 150, step: 2 }, fmt.px);
-    const marginRow = addSliderRow(sizeGroup, settings, 'dock-margin', _('Edge Gap'),
-        _('Distance from the screen edge'), { lower: 0, upper: 50, step: 1 }, fmt.px);
+    const paddingRow = addSliderRow(sizeGroup, settings, 'dock-padding', _('Margem final'),
+        _('Espaço nas duas pontas da dock'), { lower: 0, upper: 150, step: 2 }, fmt.px);
+    const marginRow = addSliderRow(sizeGroup, settings, 'dock-margin', _('Margem da borda'),
+        _('Distância até a borda da tela'), { lower: 0, upper: 50, step: 1 }, fmt.px);
     showWhen(paddingRow, settings, ['full-width', 'hybrid-panel-mode'], () => !isFullBar());
     showWhen(marginRow, settings, ['hybrid-panel-mode'], () => !isPanel());
 
-    const indepGroup = addGroup(page, _('Independent Dock'),
-        _('Its own pinned apps and launcher, separate from GNOME favourites'));
+    const indepGroup = addGroup(page, _('Dock independente'),
+        _('Apps fixados e lançador próprios, separados dos favoritos do GNOME'));
     const indepSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('independent-dock', indepSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     indepGroup.set_header_suffix(indepSwitch);
-    const overviewRow = addSwitchRow(indepGroup, settings, 'show-independent-in-overview', _('Show in Overview'),
-        _('Keep the dock on the left side during the overview'));
+    const overviewRow = addSwitchRow(indepGroup, settings, 'show-independent-in-overview', _('Mostrar na visão geral'),
+        _('Manter a dock à esquerda durante a visão geral'));
     addShortcutRow(indepGroup, window, settings);
     showWhen(overviewRow, settings, ['independent-dock', 'hybrid-panel-mode'],
         () => settings.get_boolean('independent-dock') && !isPanel());
 
-    window.add(page);
+    if (!host) window.add(page);
 }

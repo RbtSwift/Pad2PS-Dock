@@ -395,7 +395,7 @@ export function buildModules(dockUI, iconSize) {
         if (isPanelOrFullWidth()) {
             desktopModule = buildDesktopButtonModule(dockUI);
         } else {
-            desktopModule = createBtn('user-desktop', _('Show Desktop'), () => {
+            desktopModule = createBtn('user-desktop', _('Mostrar área de trabalho'), () => {
                 toggleDesktop(dockUI);
             });
         }

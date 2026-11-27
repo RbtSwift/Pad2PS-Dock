@@ -215,16 +215,16 @@ export default class TrayMenu {
         setBoxVertical(header, false);
 
         header.add_child(new St.Label({
-            text: this._isManaging ? _('Manage tray') : _('Tray'),
+            text: this._isManaging ? _('Gerenciar bandeja') : _('Bandeja'),
             style_class: 'pad2ps-tray-title',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         }));
 
         if (this._isManaging) {
-            header.add_child(this._makeTextButton(_('Done'), () => this._setManaging(false), true));
+            header.add_child(this._makeTextButton(_('Concluir'), () => this._setManaging(false), true));
         } else {
-            header.add_child(this._makeIconButton('document-edit-symbolic', _('Manage tray'), () => this._setManaging(true)));
+            header.add_child(this._makeIconButton('document-edit-symbolic', _('Gerenciar bandeja'), () => this._setManaging(true)));
         }
         return header;
     }
@@ -350,7 +350,7 @@ export default class TrayMenu {
     _buildGrid() {
         const trayItems = this.trayManager.getTrayIndicators();
         if (trayItems.length === 0) {
-            this.panel.add_child(this._emptyLabel(_('No icons in the tray')));
+            this.panel.add_child(this._emptyLabel(_('Nenhum ícone na bandeja')));
             return;
         }
 
@@ -520,28 +520,28 @@ export default class TrayMenu {
         const trayItems = this.trayManager.getTrayIndicators();
         const panelItems = this.trayManager.getPanelIndicators();
 
-        this.panel.add_child(this._buildSection(_('In tray'), trayItems, _('No icons in the tray'), item => {
+        this.panel.add_child(this._buildSection(_('Na bandeja'), trayItems, _('Nenhum ícone na bandeja'), item => {
             const slot = this._makeSlot(item);
             this._adoptIndicator(item, slot);
             this._alignToStart(item.actor, slot);
-            return this._buildManageRow(slot, 'view-pin-symbolic', _('Show on panel'),
+            return this._buildManageRow(slot, 'view-pin-symbolic', _('Mostrar no painel'),
                 () => this.trayManager.moveToPanel(item.name));
         }));
 
-        this.panel.add_child(this._buildSection(_('On panel'), panelItems, _('Nothing on the panel'), item => {
-            return this._buildManageRow(this._makePreview(item.actor), 'go-down-symbolic', _('Move to tray'),
+        this.panel.add_child(this._buildSection(_('No painel'), panelItems, _('Nada no painel'), item => {
+            return this._buildManageRow(this._makePreview(item.actor), 'go-down-symbolic', _('Mover para a bandeja'),
                 () => this.trayManager.moveToTray(item.name));
         }));
 
         const footer = new St.BoxLayout({ style_class: 'pad2ps-tray-footer', x_expand: true });
         setBoxVertical(footer, false);
         footer.add_child(new St.Label({
-            text: _('Wide applets get their own row in the tray'),
+            text: _('Applets largos ganham uma linha própria na bandeja'),
             style_class: 'pad2ps-tray-note',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         }));
-        footer.add_child(this._makeTextButton(_('Reset'), () => this._applyChange(() => this.trayManager.resetToDefaults())));
+        footer.add_child(this._makeTextButton(_('Restaurar'), () => this._applyChange(() => this.trayManager.resetToDefaults())));
         this.panel.add_child(footer);
     }
 

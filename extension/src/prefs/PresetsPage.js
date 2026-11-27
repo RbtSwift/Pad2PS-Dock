@@ -25,7 +25,7 @@ import Gtk from 'gi://Gtk';
 import GLib from 'gi://GLib';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import { addGroup } from './PrefsWidgets.js';
+import { addGroup, hostPage } from './PrefsWidgets.js';
 import { PresetPreview } from './PresetPreview.js';
 import { onSettingChanged } from './SettingsSignals.js';
 import {
@@ -53,18 +53,15 @@ function buildChoice(settings, preset, group, onSelect) {
 }
 
 
-export function buildPresetsPage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Presets'),
-        icon_name: 'starred-symbolic',
-    });
+export function buildPresetsPage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Presets'), 'starred-symbolic');
 
     const heroGroup = addGroup(page, _('Presets'),
-        _('Choose a style to see it here, then apply it. You can still change any setting afterwards'));
+        _('Escolha um estilo para ver aqui e depois aplicar. Você ainda pode mudar qualquer ajuste depois'));
     const preview = new PresetPreview(settings, PREVIEW_HEIGHT);
     const status = new Gtk.Label({ css_classes: ['dim-label'], hexpand: true, xalign: 0, wrap: true });
     const applyButton = new Gtk.Button({
-        label: _('Apply'),
+        label: _('Aplicar'),
         sensitive: false,
         valign: Gtk.Align.CENTER,
         css_classes: ['suggested-action', 'pill'],
@@ -79,7 +76,7 @@ export function buildPresetsPage(window, settings) {
     hero.append(actionRow);
     heroGroup.add(hero);
 
-    const styleGroup = addGroup(page, _('Styles'));
+    const styleGroup = addGroup(page, _('Estilos'));
     const flow = new Gtk.FlowBox({
         selection_mode: Gtk.SelectionMode.NONE,
         homogeneous: true,
@@ -98,11 +95,11 @@ export function buildPresetsPage(window, settings) {
         const isChanged = isCustomized(settings, active);
         const isOther = selected !== null && selected.preset.id !== active.id;
         applyButton.sensitive = isOther || (selected !== null && isChanged);
-        applyButton.label = isOther || !isChanged ? _('Apply') : _('Reset to Preset');
+        applyButton.label = isOther || !isChanged ? _('Aplicar') : _('Restaurar preset');
 
-        if (isOther) status.label = `${selected.preset.description}. ${_('Not applied yet')}`;
-        else if (isChanged) status.label = _('Current style: %s, with your own changes').format(active.name);
-        else status.label = _('Current style: %s').format(active.name);
+        if (isOther) status.label = `${selected.preset.description}. ${_('Ainda não aplicado')}`;
+        else if (isChanged) status.label = _('Estilo atual: %s, com suas alterações').format(active.name);
+        else status.label = _('Estilo atual: %s').format(active.name);
     };
 
     const choices = [];
@@ -148,5 +145,5 @@ export function buildPresetsPage(window, settings) {
     const activeId = savedPreset(settings).id;
     choices.find(choice => choice.preset.id === activeId).button.active = true;
     sync();
-    window.add(page);
+    if (!host) window.add(page);
 }

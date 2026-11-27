@@ -56,10 +56,10 @@ export default class FolderManager {
     }
 
     _getUniqueFolderName(requestedName) {
-        const baseName = (requestedName && requestedName.trim()) ? requestedName.trim() : _('New Folder');
+        const baseName = (requestedName && requestedName.trim()) ? requestedName.trim() : _('Nova pasta');
         const existingNames = new Set(this.getFolders().map(f => {
             if (!f.name) return '';
-            return f.name === 'New Folder' ? _('New Folder') : f.name.trim();
+            return f.name === 'Nova pasta' ? _('Nova pasta') : f.name.trim();
         }));
 
         if (!existingNames.has(baseName)) return baseName;
@@ -69,7 +69,7 @@ export default class FolderManager {
         return `${baseName} ${counter}`;
     }
 
-    createFolder(name = _('New Folder'), icon = 'folder', anchorAppId = null) {
+    createFolder(name = _('Nova pasta'), icon = 'folder', anchorAppId = null) {
         folderIdCounter += 1;
         const id = `pad2ps-folder-${Date.now()}-${folderIdCounter}`;
         const folderKey = `folder:${id}`;

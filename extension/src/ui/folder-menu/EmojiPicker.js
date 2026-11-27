@@ -52,16 +52,16 @@ const RECENT_ID = 'recent';
 const SEARCH_ID = 'search';
 
 const CATEGORIES = [
-    { id: RECENT_ID, icon: 'emoji-recent-symbolic', title: () => _('Recently used') },
-    { id: 'Smileys & Emotion', icon: 'emoji-people-symbolic', title: () => _('Smileys & Emotion') },
-    { id: 'People & Body', icon: 'emoji-body-symbolic', title: () => _('People & Body') },
-    { id: 'Animals & Nature', icon: 'emoji-nature-symbolic', title: () => _('Animals & Nature') },
-    { id: 'Food & Drink', icon: 'emoji-food-symbolic', title: () => _('Food & Drink') },
-    { id: 'Travel & Places', icon: 'emoji-travel-symbolic', title: () => _('Travel & Places') },
-    { id: 'Activities', icon: 'emoji-activities-symbolic', title: () => _('Activities') },
-    { id: 'Objects', icon: 'emoji-objects-symbolic', title: () => _('Objects') },
-    { id: 'Symbols', icon: 'emoji-symbols-symbolic', title: () => _('Symbols') },
-    { id: 'Flags', icon: 'emoji-flags-symbolic', title: () => _('Flags') },
+    { id: RECENT_ID, icon: 'emoji-recent-symbolic', title: () => _('Usado recentemente') },
+    { id: 'Carinhas & Emoções', icon: 'emoji-people-symbolic', title: () => _('Carinhas & Emoções') },
+    { id: 'Pessoas & Corpo', icon: 'emoji-body-symbolic', title: () => _('Pessoas & Corpo') },
+    { id: 'Animais & Natureza', icon: 'emoji-nature-symbolic', title: () => _('Animais & Natureza') },
+    { id: 'Comida & Bebida', icon: 'emoji-food-symbolic', title: () => _('Comida & Bebida') },
+    { id: 'Viagem & Lugares', icon: 'emoji-travel-symbolic', title: () => _('Viagem & Lugares') },
+    { id: 'Atividades', icon: 'emoji-activities-symbolic', title: () => _('Atividades') },
+    { id: 'Objetos', icon: 'emoji-objects-symbolic', title: () => _('Objetos') },
+    { id: 'Símbolos', icon: 'emoji-symbols-symbolic', title: () => _('Símbolos') },
+    { id: 'Bandeiras', icon: 'emoji-flags-symbolic', title: () => _('Bandeiras') },
 ];
 
 function getAllEmojis() {
@@ -227,7 +227,7 @@ export class EmojiPicker {
         this._scrollView.add_child(this._grid);
 
         this._emptyLabel = new St.Label({
-            text: _('No emojis found'),
+            text: _('Nenhum emoji encontrado'),
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             style: 'color: rgba(255,255,255,0.6); font-size: 9.75pt; padding: 24px 0;',
@@ -246,7 +246,7 @@ export class EmojiPicker {
 
     _buildSearch() {
         this._searchEntry = new St.Entry({
-            hint_text: _('Search emoji'),
+            hint_text: _('Buscar emoji'),
             can_focus: true,
             x_expand: true,
             primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic', icon_size: 16, style: 'color: rgba(255,255,255,0.7);' }),
@@ -351,7 +351,7 @@ export class EmojiPicker {
         this._tabs.forEach((_tab, id) => this._styleTab(id));
         const category = CATEGORIES.find(cat => cat.id === categoryId);
         const entries = categoryId === RECENT_ID ? this._recentEmojis : getEmojisByCategory(categoryId);
-        this._populate(entries, category.title(), _('Pick an emoji to use it often'));
+        this._populate(entries, category.title(), _('Escolha um emoji para usá-lo com frequência'));
     }
 
     _queueSearch() {
@@ -376,7 +376,7 @@ export class EmojiPicker {
         if (this._categoryId !== SEARCH_ID) this._lastCategoryId = this._categoryId;
         this._categoryId = SEARCH_ID;
         this._tabs.forEach((_tab, id) => this._styleTab(id));
-        this._populate(searchEmojis(query), _('Search results'), _('No emojis found'));
+        this._populate(searchEmojis(query), _('Resultados da busca'), _('Nenhum emoji encontrado'));
     }
 
     _populate(entries, title, emptyText) {

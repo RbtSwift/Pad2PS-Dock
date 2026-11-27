@@ -217,11 +217,11 @@ export class MusicPillPopup {
         topRow.add_child(this._playersBox);
         topRow.add_child(new St.Widget({ x_expand: true, reactive: false }));
 
-        this._lyricsBtn = this._makeToolButton('format-justify-left-symbolic', _('Lyrics'), () => this._toggleLyricsView());
+        this._lyricsBtn = this._makeToolButton('format-justify-left-symbolic', _('Letras'), () => this._toggleLyricsView());
         topRow.add_child(this._lyricsBtn);
 
-        this._shuffleBtn = this._makeToolButton('media-playlist-shuffle-symbolic', _('Shuffle'), () => this._service.toggleShuffle());
-        this._repeatBtn = this._makeToolButton('media-playlist-repeat-symbolic', _('Repeat'), () => this._service.cycleLoop());
+        this._shuffleBtn = this._makeToolButton('media-playlist-shuffle-symbolic', _('Aleatório'), () => this._service.toggleShuffle());
+        this._repeatBtn = this._makeToolButton('media-playlist-repeat-symbolic', _('Repetir'), () => this._service.cycleLoop());
         topRow.add_child(this._shuffleBtn);
         topRow.add_child(this._repeatBtn);
         this._contentBox.add_child(topRow);
@@ -463,9 +463,9 @@ export class MusicPillPopup {
         });
         setBoxVertical(this._offsetRow, false);
 
-        this._offsetEarlierBtn = this._makeToolButton('list-remove-symbolic', _('Show lyrics earlier'),
+        this._offsetEarlierBtn = this._makeToolButton('list-remove-symbolic', _('Mostrar letras mais cedo'),
             () => this._pill.adjustLyricsOffset(-LYRICS_OFFSET_STEP_MS));
-        this._offsetLaterBtn = this._makeToolButton('list-add-symbolic', _('Show lyrics later'),
+        this._offsetLaterBtn = this._makeToolButton('list-add-symbolic', _('Mostrar letras mais tarde'),
             () => this._pill.adjustLyricsOffset(LYRICS_OFFSET_STEP_MS));
         this._offsetEarlierBtn.visible = true;
         this._offsetLaterBtn.visible = true;
@@ -577,7 +577,7 @@ export class MusicPillPopup {
         const loop = service.loopStatus;
         this._repeatBtn.visible = service.canLoop;
         this._repeatBtn._icon.icon_name = loop === 'Track' ? 'media-playlist-repeat-song-symbolic' : 'media-playlist-repeat-symbolic';
-        this._repeatBtn._icon.opacity = loop === 'None' ? INACTIVE_ICON_OPACITY : 255;
+        this._repeatBtn._icon.opacity = loop === 'Nenhum' ? INACTIVE_ICON_OPACITY : 255;
     }
 
     _endSliderDrag() {

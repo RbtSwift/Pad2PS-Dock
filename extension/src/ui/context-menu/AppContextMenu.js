@@ -52,8 +52,8 @@ const FOLDER_ICON_GAP = -8;
 const POPUP_ICON_GAP = 6;
 
 function folderDisplayName(name) {
-    if (name === 'New Folder') return _('New Folder');
-    if (name === 'Stack') return _('Stack');
+    if (name === 'Nova pasta') return _('Nova pasta');
+    if (name === 'Pilha') return _('Pilha');
     return name;
 }
 
@@ -190,7 +190,7 @@ export default class AppContextMenu {
             this.panel.add_child(titleBox);
             addSeparator(this.panel);
 
-            this.panel.add_child(createIconMenuItem(_('Unpack Stack'), () => {
+            this.panel.add_child(createIconMenuItem(_('Desempilhar'), () => {
                 fData.apps.forEach(appId => this.dockUI.appManager.addApp(appId));
                 deleteCustomFolderIcon(this.dockUI, fData.icon);
                 this.dockUI.folderManager.deleteFolder(fData.id);
@@ -198,7 +198,7 @@ export default class AppContextMenu {
                 this.hide();
             }, false, this));
 
-            this.panel.add_child(createIconMenuItem(_('Close All Apps'), () => {
+            this.panel.add_child(createIconMenuItem(_('Fechar todos os apps'), () => {
                 fData.apps.forEach(appId => {
                     const a = this.dockUI.appManager.appSystem.lookup_app(appId);
                     if (a) a.request_quit();
@@ -207,7 +207,7 @@ export default class AppContextMenu {
             }, false, this));
 
             addSeparator(this.panel);
-            const deleteLabel = _('Delete %s').format(folderName);
+            const deleteLabel = _('Excluir %s').format(folderName);
             this.panel.add_child(createIconMenuItem(deleteLabel, () => {
                 deleteCustomFolderIcon(this.dockUI, fData.icon);
                 this.dockUI.folderManager.deleteFolder(fData.id);
@@ -261,7 +261,7 @@ export default class AppContextMenu {
                     const targetFolderName = (nameTotals.get(baseName) > 1)
                         ? `${baseName} (#${seenCount})`
                         : baseName;
-                    const addLabel = _('Add to %s').format(targetFolderName);
+                    const addLabel = _('Adicionar a %s').format(targetFolderName);
                     const folderId = f.id;
 
                     const btn = createIconMenuItem(addLabel, () => {
@@ -319,7 +319,7 @@ export default class AppContextMenu {
         }
 
         if (this.app.is_module && this.app.open) {
-            const openModuleLabel = _('Open %s').format(this.app.get_name());
+            const openModuleLabel = _('Abrir %s').format(this.app.get_name());
             this.panel.add_child(createMenuItem(openModuleLabel, () => {
                 this.app.open();
                 this.hide();
@@ -337,7 +337,7 @@ export default class AppContextMenu {
         const quietContext = new Gio.AppLaunchContext();
 
         if (this.app.can_open_new_window && this.app.can_open_new_window()) {
-            this.panel.add_child(createMenuItem(_('New Window'), () => {
+            this.panel.add_child(createMenuItem(_('Nova janela'), () => {
                 this.app.open_new_window(-1);
                 this.hide();
             }, false, this));
@@ -360,7 +360,7 @@ export default class AppContextMenu {
 
         if (!this.app.is_module && this.app.get_id && (!this.buttonActor || !this.buttonActor._inFolder)) {
             const isPinned = this.appManager.hasApp(this.app);
-            this.panel.add_child(createMenuItem(isPinned ? _('Unpin from Pad2PS Dock') : _('Pin to Pad2PS Dock'), () => {
+            this.panel.add_child(createMenuItem(isPinned ? _('Desafixar do Pad2PS Dock') : _('Fixar no Pad2PS Dock'), () => {
                 if (isPinned) this.appManager.removeApp(this.app);
                 else this.appManager.addApp(this.app);
                 this.dockUI.queueRender('incremental');
@@ -371,10 +371,10 @@ export default class AppContextMenu {
         if (this.buttonActor && this.buttonActor._inFolder) {
             const folderId = this.buttonActor._folderId;
             const liveFolder = this.dockUI.folderManager.getFolders().find(f => f.id === folderId);
-            const rawName = liveFolder ? liveFolder.name : (this.buttonActor._folderName || 'Stack');
+            const rawName = liveFolder ? liveFolder.name : (this.buttonActor._folderName || 'Pilha');
             const targetBtn = this.buttonActor;
 
-            const removeLabel = _('Remove from %s').format(folderDisplayName(rawName));
+            const removeLabel = _('Remover de %s').format(folderDisplayName(rawName));
             this.panel.add_child(createIconMenuItem(removeLabel, () => {
                 const appId = this.app.get_id();
 
@@ -410,7 +410,7 @@ export default class AppContextMenu {
 
         if (this.app.get_state() === Shell.AppState.RUNNING) {
             addSeparator(this.panel);
-            this.panel.add_child(createMenuItem(windows.length > 1 ? _('Close All Windows') : (this.app.is_module ? _('Close Folder') : _('Quit')), () => {
+            this.panel.add_child(createMenuItem(windows.length > 1 ? _('Fechar todas as janelas') : (this.app.is_module ? _('Fechar pasta') : _('Sair')), () => {
                 this._addAppToIgnoreList(this.app);
                 if (this.app.request_quit) this.app.request_quit();
                 if (this.dockUI.actor) this.dockUI.actor._lastIconClickTime = 0;
@@ -424,7 +424,7 @@ export default class AppContextMenu {
 
         if (shouldShowSettings) {
             if (!isAppGrid) addSeparator(this.panel);
-            this.panel.add_child(createMenuItem(_('Pad2PS Dock Settings'), () => {
+            this.panel.add_child(createMenuItem(_('Configurações do Pad2PS Dock'), () => {
                 this.hide();
                 const res = this.openPrefsCallback();
                 if (res && res.catch) {
@@ -447,7 +447,7 @@ export default class AppContextMenu {
                 Main.overview.hide();
             } catch (e) {
                 console.warn('[Pad2PS Dock] GPU launch failed:', e.message);
-                Main.notifyError(_('Unable to launch app'), e.message);
+                Main.notifyError(_('Não foi possível abrir o app'), e.message);
             }
         }, false, this);
         this.panel.add_child(item);
@@ -458,8 +458,8 @@ export default class AppContextMenu {
             item.visible = separator.visible = gpu !== null;
             if (gpu !== null) {
                 item.get_child().text = gpu === Shell.AppLaunchGpu.DEFAULT
-                    ? _('Launch Using Integrated Graphics Card')
-                    : _('Launch Using Discrete Graphics Card');
+                    ? _('Abrir com a placa de vídeo integrada')
+                    : _('Abrir com a placa de vídeo dedicada');
             }
         };
         this.app.connectObject('notify::state', sync, this);

@@ -73,12 +73,12 @@ function confirmEmptyTrash() {
     setBoxVertical(content, true);
 
     content.add_child(new St.Label({
-        text: _('Empty Trash?'),
+        text: _('Esvaziar a lixeira?'),
         style: 'font-weight: 800; font-size: 16.5pt; color: #ffffff; text-align: center;'
     }));
 
     const descLabel = new St.Label({
-        text: _('Are you sure you want to permanently delete all items from the Trash?\nThis action cannot be undone.'),
+        text: _('Tem certeza de que deseja apagar permanentemente todos os itens da lixeira?\nEsta ação não pode ser desfeita.'),
         style: 'font-size: 11.25pt; color: rgba(255, 255, 255, 0.75); text-align: center; margin-top: 4px;'
     });
     descLabel.clutter_text.line_wrap = true;
@@ -86,8 +86,8 @@ function confirmEmptyTrash() {
     content.add_child(descLabel);
 
     dialog.contentLayout.add_child(content);
-    dialog.addButton({ label: _('Cancel'), action: () => dialog.close(), key: Clutter.KEY_Escape });
-    dialog.addButton({ label: _('Empty Trash'), action: () => { dialog.close(); emptyTrashAsync(); }, isDefault: true });
+    dialog.addButton({ label: _('Cancelar'), action: () => dialog.close(), key: Clutter.KEY_Escape });
+    dialog.addButton({ label: _('Esvaziar lixeira'), action: () => { dialog.close(); emptyTrashAsync(); }, isDefault: true });
     dialog.open();
 }
 
@@ -98,7 +98,7 @@ export function attachTrashActions(contextMenu) {
         style_class: 'context-menu-action-btn'
     });
     const label = new St.Label({
-        text: _('Checking Trash...'),
+        text: _('Verificando a lixeira...'),
         style_class: 'context-menu-action-label',
         style: 'color: rgba(255,255,255,0.4);'
     });
@@ -115,7 +115,7 @@ export function attachTrashActions(contextMenu) {
         if (hasItems) {
             emptyBtn.reactive = true;
             emptyBtn.style_class = 'context-menu-action-btn-destructive';
-            label.set_text(_('Empty Trash'));
+            label.set_text(_('Esvaziar lixeira'));
             label.style_class = 'context-menu-action-label-destructive';
             label.set_style('');
             emptyBtn.connectObject('clicked', () => {
@@ -125,7 +125,7 @@ export function attachTrashActions(contextMenu) {
         } else {
             emptyBtn.reactive = false;
             emptyBtn.set_opacity(100);
-            label.set_text(_('Trash is Empty'));
+            label.set_text(_('A lixeira está vazia'));
             label.set_style('color: rgba(255,255,255,0.25);');
         }
     };

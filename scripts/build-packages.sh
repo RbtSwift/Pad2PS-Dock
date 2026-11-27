@@ -26,6 +26,7 @@ gnome-extensions pack extension \
     --extra-source=src \
     --extra-source=icons \
     --extra-source=po \
+    --extra-source=locale \
     --out-dir="$OUT" \
     --force
 

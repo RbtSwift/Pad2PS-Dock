@@ -127,7 +127,7 @@ export class HomeView {
         const items = this._menu.data.pinnedItems();
         this._items = new Map(items.map(item => [item.key, item]));
         this._order = items.map(item => item.key);
-        this._pinnedSection.add_child(sectionHeader(_('Pinned'), pillButton(_('All apps'), 'go-next-symbolic', () => this._menu.showAllApps(), this, true)));
+        this._pinnedSection.add_child(sectionHeader(_('Fixados'), pillButton(_('Todos os apps'), 'go-next-symbolic', () => this._menu.showAllApps(), this, true)));
 
         items.forEach(item => this._cells.set(item.key, item.folder ? this._folderCell(item) : this._appCell(item)));
 
@@ -177,7 +177,7 @@ export class HomeView {
             const dot = new St.Button({
                 style_class: 'pad2ps-start-page-dot',
                 can_focus: false,
-                accessible_name: _('Page %d').format(index + 1),
+                accessible_name: _('Página %d').format(index + 1),
                 y_align: Clutter.ActorAlign.CENTER,
             });
             dot.connectObject('clicked', () => this._setPage(index), this);
@@ -314,8 +314,8 @@ export class HomeView {
         const icon = folderIcon(item.apps, ICON_SIZE);
         const cell = this._cell(icon, item.folder.name, false, () => this._menu.showFolder(item.key));
         onSecondaryClick(cell, (x, y) => this._menu.showContextMenu([
-            { text: _('Open'), icon: 'folder-open-symbolic', run: () => this._menu.showFolder(item.key) },
-            { text: _('Unpin from Start'), icon: 'view-pin-symbolic', run: () => this._menu.data.unpin(item.key) },
+            { text: _('Abrir'), icon: 'folder-open-symbolic', run: () => this._menu.showFolder(item.key) },
+            { text: _('Desafixar do Iniciar'), icon: 'view-pin-symbolic', run: () => this._menu.data.unpin(item.key) },
         ], x, y), this);
         this._makeDraggable(cell, item, icon);
         return cell;
@@ -343,7 +343,7 @@ export class HomeView {
         this._recentAppsSection.visible = apps.length > 0;
         if (apps.length === 0) return;
 
-        this._recentAppsSection.add_child(sectionHeader(_('Recent apps')));
+        this._recentAppsSection.add_child(sectionHeader(_('Apps recentes')));
         const grid = vbox(`spacing: ${CARD_SPACING}px;`);
         for (let start = 0; start < apps.length; start += RECENT_COLUMNS) {
             const row = hbox(`spacing: ${CARD_SPACING}px;`);
@@ -360,7 +360,7 @@ export class HomeView {
         const status = hbox('spacing: 6px;');
         if (isRunning) status.add_child(this._runningDot('pad2ps-start-run-dot', true));
         status.add_child(label(
-            isRunning ? ngettext('%d window', '%d windows', windows).format(windows) : _('Recently used'),
+            isRunning ? ngettext('%d janela', '%d janelas', windows).format(windows) : _('Usado recentemente'),
             'pad2ps-start-meta',
             { y_align: Clutter.ActorAlign.CENTER }
         ));
@@ -395,14 +395,14 @@ export class HomeView {
         this._continueSection.visible = files.length > 0;
         if (files.length === 0) return;
 
-        this._continueSection.add_child(sectionHeader(_('Continue where you left off')));
+        this._continueSection.add_child(sectionHeader(_('Continuar de onde você parou')));
         const row = hbox(`spacing: ${CARD_SPACING}px;`);
         files.forEach(entry => row.add_child(this._fileCard(entry)));
         this._continueSection.add_child(horizontalScroller(row, this));
     }
 
     _fileType(entry) {
-        if (entry.isDirectory) return _('Folder');
+        if (entry.isDirectory) return _('Pasta');
         const dot = entry.name.lastIndexOf('.');
         return dot > 0 ? entry.name.slice(dot + 1).toUpperCase() : '';
     }
@@ -442,9 +442,9 @@ export class HomeView {
 
         footer.add_child(this._avatar);
         footer.add_child(this._userName);
-        footer.add_child(iconButton('emblem-system-symbolic', _('Settings'), () => this._menu.launchAppId(SETTINGS_APP_ID), this));
-        footer.add_child(iconButton('system-lock-screen-symbolic', _('Lock'), () => this._runAction(() => this._systemActions.activateLockScreen()), this));
-        const power = iconButton('system-shutdown-symbolic', _('Power Off / Log Out'), () => this._toggleSession(), this);
+        footer.add_child(iconButton('emblem-system-symbolic', _('Configurações'), () => this._menu.launchAppId(SETTINGS_APP_ID), this));
+        footer.add_child(iconButton('system-lock-screen-symbolic', _('Bloquear'), () => this._runAction(() => this._systemActions.activateLockScreen()), this));
+        const power = iconButton('system-shutdown-symbolic', _('Desligar / Sair'), () => this._toggleSession(), this);
         power.add_style_class_name('pad2ps-start-power');
         footer.add_child(power);
         return footer;
@@ -454,12 +454,12 @@ export class HomeView {
         const actions = this._systemActions;
         const data = this._menu.data;
         return [
-            [actions.can_switch_user, _('Switch User'), 'system-switch-user-symbolic', () => actions.activateSwitchUser()],
-            [actions.can_suspend, _('Suspend'), 'media-playback-pause-symbolic', () => actions.activateSuspend()],
-            [data.canHibernate, _('Hibernate'), 'document-save-symbolic', () => data.hibernate()],
-            [actions.can_restart, _('Restart'), 'system-reboot-symbolic', () => actions.activateRestart()],
-            [actions.can_power_off, _('Power Off'), 'system-shutdown-symbolic', () => actions.activatePowerOff()],
-            [actions.can_logout, _('Log Out'), 'system-log-out-symbolic', () => actions.activateLogout()],
+            [actions.can_switch_user, _('Trocar de usuário'), 'system-switch-user-symbolic', () => actions.activateSwitchUser()],
+            [actions.can_suspend, _('Suspender'), 'media-playback-pause-symbolic', () => actions.activateSuspend()],
+            [data.canHibernate, _('Hibernar'), 'document-save-symbolic', () => data.hibernate()],
+            [actions.can_restart, _('Reiniciar'), 'system-reboot-symbolic', () => actions.activateRestart()],
+            [actions.can_power_off, _('Desligar'), 'system-shutdown-symbolic', () => actions.activatePowerOff()],
+            [actions.can_logout, _('Sair'), 'system-log-out-symbolic', () => actions.activateLogout()],
         ].filter(([isAvailable]) => isAvailable);
     }
 

@@ -48,7 +48,18 @@ import {
 
 
 const PAUSE_KEY = 'start-menu';
-const MENU_RADIUS = 24;
+const MENU_RADIUS = 26;
+const STYLE_SIZES = {
+    windows11: { width: 760, height: 560, search: true },
+    windows10: { width: 780, height: 520, search: false },
+    windows7: { width: 540, height: 490, search: false },
+    gnome: { width: 760, height: 560, search: true },
+};
+const MENU_SCREEN_RATIO = 0.82;
+const MENU_SURFACE = 'rgba(20, 20, 30, 0.97)';
+const MENU_BORDER = 'rgba(255, 255, 255, 0.12)';
+const CONTENT_SPACING = 14;
+const VIEW_MIN_HEIGHT = 200;
 const BLUR_BASE_PAD = 2;
 const SCREEN_EDGE_MARGIN = 8;
 const CONTEXT_MARGIN = 8;
@@ -145,7 +156,7 @@ export class StartMenu {
         this.data.ensureIndex();
 
         this._overlay = new St.Widget({ style_class: 'pad2ps-start-overlay', reactive: true, visible: false });
-        this._box = new St.Bin({ style_class: 'pad2ps-start-menu-box', reactive: true });
+        this._box = new St.Bin({ style_class: 'pad2ps-start-menu-box', reactive: true, clip_to_allocation: true });
         this._overlay.add_child(this._box);
         Main.uiGroup.add_child(this._overlay);
 
@@ -273,6 +284,7 @@ export class StartMenu {
         if (this._repositionIdleId) return;
         this._repositionIdleId = this._timers.addIdle(GLib.PRIORITY_DEFAULT, () => {
             this._repositionIdleId = 0;
+            this._fitViews();
             this._reposition();
             return GLib.SOURCE_REMOVE;
         });
@@ -288,16 +300,49 @@ export class StartMenu {
         });
     }
 
+    get contentWidth() {
+        return this._styleSize().width;
+    }
+
+    _styleSize() {
+        const style = this.settings.get_string('start-menu-style');
+        return STYLE_SIZES[style] ?? STYLE_SIZES.windows11;
+    }
+
+    _menuHeight() {
+        const height = this._styleSize().height;
+        const monitor = Main.layoutManager.findMonitorForActor(this._box) || Main.layoutManager.primaryMonitor;
+        if (!monitor) return height;
+        return Math.round(Math.min(height, monitor.height * MENU_SCREEN_RATIO));
+    }
+
+    _contentHeight() {
+        const chrome = this._searchRow.visible ? this._searchRow.get_preferred_height(CONTENT_WIDTH + EDGE_PADDING)[1] + CONTENT_SPACING : 0;
+        return Math.max(VIEW_MIN_HEIGHT, Math.round(this._menuHeight() - 2 * EDGE_PADDING - chrome));
+    }
+
+    _fitViews() {
+        if (!isActorAlive(this._viewArea)) return;
+        const height = this._contentHeight();
+        if (Math.abs(this._viewArea.height - height) > 1) this._viewArea.set_height(height);
+    }
+
     _applyTheme() {
         const colors = resolvePopupBubbleColors(this._dockUI);
         const strokeWidth = Math.max(1, colors.strokeWidth);
-        const background = this._dockUI.settings.get_boolean('blur-enabled') ? '' : `background-color: ${colors.fill};`;
-        this._box.set_style(`${background} border: ${colors.strokeWidth}px solid ${colors.stroke}; color: #ffffff; ` +
-            `border-radius: ${MENU_RADIUS}px; padding: ${EDGE_PADDING}px 0 ${EDGE_PADDING}px ${EDGE_PADDING}px;`);
-        this._entry.set_style(`background-color: ${colors.fill}; border: 1px solid ${colors.stroke}; border-radius: 14px;`);
-        this._backButton.set_style(`border: 1px solid ${colors.stroke}; border-radius: 14px;`);
-        this._folderBox.set_style(`background-color: ${colors.fill}; border: ${strokeWidth}px solid ${colors.stroke}; border-radius: ${MENU_RADIUS}px;`);
-        this._contextBox.set_style(`background-color: ${colors.fill}; border: ${strokeWidth}px solid ${colors.stroke};`);
+        const size = this._styleSize();
+        this._searchRow.visible = size.search;
+        this._content.width = size.width;
+        const radius = size.width === 540 ? 14 : size.width === 780 ? 12 : MENU_RADIUS;
+        this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
+            `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
+            `border-radius: ${radius}px; ` +
+            `padding: ${EDGE_PADDING}px 0 ${EDGE_PADDING}px ${EDGE_PADDING}px;`);
+        this._box.set_size(size.width + EDGE_PADDING, this._menuHeight());
+        this._entry.set_style(`background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
+        this._backButton.set_style(`border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
+        this._folderBox.set_style(`background-color: #171725; border: ${strokeWidth}px solid ${MENU_BORDER}; border-radius: ${MENU_RADIUS}px;`);
+        this._contextBox.set_style(`background-color: #171725; border: ${strokeWidth}px solid ${MENU_BORDER};`);
     }
 
     _syncBlur() {
@@ -314,21 +359,21 @@ export class StartMenu {
     }
 
     appMenuItems(app) {
-        const items = [{ text: _('Open'), icon: 'media-playback-start-symbolic', run: () => this.launchApp(app) }];
-        if (app.can_open_new_window()) items.push({ text: _('New Window'), icon: 'window-new-symbolic', run: () => this.launchApp(app, true) });
+        const items = [{ text: _('Abrir'), icon: 'media-playback-start-symbolic', run: () => this.launchApp(app) }];
+        if (app.can_open_new_window()) items.push({ text: _('Nova janela'), icon: 'window-new-symbolic', run: () => this.launchApp(app, true) });
         items.push(...this.appActionItems(app));
         const gpu = getAlternateLaunchGpu(app, global.get_switcheroo_control(), Shell);
         if (gpu !== null) {
             items.push({
                 text: gpu === Shell.AppLaunchGpu.DEFAULT
-                    ? _('Launch Using Integrated Graphics Card')
-                    : _('Launch Using Discrete Graphics Card'),
+                    ? _('Abrir com a placa de vídeo integrada')
+                    : _('Abrir com a placa de vídeo dedicada'),
                 icon: 'system-run-symbolic',
                 run: () => this.launchAppOnAlternateGpu(app),
             });
         }
         items.push({
-            text: this.data.isPinned(app) ? _('Unpin from Start') : _('Pin to Start'),
+            text: this.data.isPinned(app) ? _('Desafixar do Iniciar') : _('Fixar no Iniciar'),
             icon: 'view-pin-symbolic',
             run: () => this.data.togglePinned(app),
         });
@@ -362,15 +407,15 @@ export class StartMenu {
 
     _dockLabels() {
         const settings = this._dockUI.settings;
-        if (!settings.get_boolean('hybrid-panel-mode')) return { pin: _('Pin to Dock'), unpin: _('Unpin from Dock') };
-        if (settings.get_boolean('dynamic-panel')) return { pin: _('Pin to Dynamic Panel'), unpin: _('Unpin from Dynamic Panel') };
-        return { pin: _('Pin to Panel'), unpin: _('Unpin from Panel') };
+        if (!settings.get_boolean('hybrid-panel-mode')) return { pin: _('Fixar na dock'), unpin: _('Desafixar da dock') };
+        if (settings.get_boolean('dynamic-panel')) return { pin: _('Fixar no painel dinâmico'), unpin: _('Desafixar do painel dinâmico') };
+        return { pin: _('Fixar no painel'), unpin: _('Desafixar do painel') };
     }
 
     fileMenuItems(entry) {
         return [
-            { text: _('Open'), icon: 'document-open-symbolic', run: () => this.openFile(entry) },
-            { text: _('Show in Files'), icon: 'folder-open-symbolic', run: () => this.showInFiles(entry) },
+            { text: _('Abrir'), icon: 'document-open-symbolic', run: () => this.openFile(entry) },
+            { text: _('Mostrar nos arquivos'), icon: 'folder-open-symbolic', run: () => this.showInFiles(entry) },
         ];
     }
 
@@ -437,7 +482,7 @@ export class StartMenu {
         this._folderTitle = label(item.folder.name, 'pad2ps-start-folder-title', { x_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
         header.add_child(this._folderTitle);
         header.add_child(item.isStartFolder
-            ? iconButton('document-edit-symbolic', _('Rename'), () => this._startRename(item, header), this)
+            ? iconButton('document-edit-symbolic', _('Renomear'), () => this._startRename(item, header), this)
             : new St.Widget({ width: 36 }));
         this._folderBox.add_child(header);
 
@@ -483,7 +528,7 @@ export class StartMenu {
         onSecondaryClick(cell, (x, y) => {
             const items = this.appMenuItems(app);
             if (item.isStartFolder) {
-                items.push({ text: _('Remove from Folder'), icon: 'list-remove-symbolic', run: () => this.data.removeFromFolder(item.folder.id, app.get_id()) });
+                items.push({ text: _('Remover da pasta'), icon: 'list-remove-symbolic', run: () => this.data.removeFromFolder(item.folder.id, app.get_id()) });
             }
             this.showContextMenu(items, x, y);
         }, this);
@@ -642,7 +687,6 @@ export class StartMenu {
         const actor = this._views[from].actor;
         actor.visible = false;
         actor.set({ translation_x: 0, opacity: 255 });
-        if (to === 'home') this._viewArea.set_height(-1);
     }
 
     open() {
@@ -658,6 +702,7 @@ export class StartMenu {
 
         this.data.ensureIndex().then(() => this.refreshSearch());
         this._applyTheme();
+        this._fitViews();
         this._syncBlur();
         this._entry.text = '';
         if (this._views.home && this._homeStyle !== this.settings.get_string('start-menu-style')) {
@@ -740,6 +785,18 @@ export class StartMenu {
         if (this._activeView === 'search') this._views.search.setQuery(this._entry.text.trim());
     }
 
+    applySearch(text) {
+        const style = this.settings.get_string('start-menu-style');
+        if (style === 'windows7' || style === 'windows10') {
+            const view = this._views.home;
+            if (view && view.filter) view.filter(text);
+            return;
+        }
+        this.data.ensureIndex();
+        if (this._entry.text === text) this._onSearchChanged();
+        else this._entry.text = text;
+    }
+
     _createHomeView() {
         this._homeStyle = this.settings.get_string('start-menu-style');
         return this._homeStyle === 'windows11' ? new HomeView(this) : new PresetHomeView(this);
@@ -760,8 +817,6 @@ export class StartMenu {
         this._ensureView(name);
         const previous = this._activeView;
         const isSwitch = Boolean(previous) && previous !== name;
-        if (previous === 'home' && name !== 'home') this._viewArea.set_height(this._views.home.actor.height);
-        else if (name === 'home' && !isSwitch) this._viewArea.set_height(-1);
 
         for (const [key, view] of Object.entries(this._views)) {
             view.actor.remove_all_transitions();
@@ -770,6 +825,7 @@ export class StartMenu {
         }
         this._activeView = name;
         this._backButton.visible = name !== 'home';
+        this._fitViews();
         if (!isSwitch) return;
         if (name === 'all' || previous === 'all') this._pushView(previous, name);
         else this._fadeView(previous, name);
@@ -807,7 +863,7 @@ export class StartMenu {
             Main.overview.hide();
         } catch (e) {
             console.warn('[Pad2PS Dock] GPU launch failed:', e.message);
-            Main.notifyError(_('Unable to launch app'), e.message);
+            Main.notifyError(_('Não foi possível abrir o app'), e.message);
         }
     }
 
@@ -878,7 +934,7 @@ export class StartMenu {
     _buildContent() {
         this._entry = new St.Entry({
             style_class: 'pad2ps-start-search',
-            hint_text: _('Search apps, files and settings'),
+            hint_text: _('Pesquisar aplicativos, arquivos e configurações'),
             can_focus: true,
             x_expand: true,
             primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic', style_class: 'pad2ps-start-search-icon' }),
@@ -910,19 +966,29 @@ export class StartMenu {
             this
         );
 
-        this._backButton = iconButton('go-previous-symbolic', _('Back'), () => {
+        this._backButton = iconButton('go-previous-symbolic', _('Voltar'), () => {
             this._entry.text = '';
             this.showHome();
         }, this);
         this._backButton.add_style_class_name('pad2ps-start-back');
 
-        const searchRow = hbox(`spacing: 10px; margin-right: ${EDGE_PADDING}px;`, { x_expand: true });
+        const brand = new St.BoxLayout({ style_class: 'pad2ps-start-brand', y_align: Clutter.ActorAlign.CENTER });
+        brand.add_child(new St.Label({ text: 'Pad2PS', y_align: Clutter.ActorAlign.CENTER }));
+
+        const searchRow = hbox(`spacing: 10px; margin-right: ${EDGE_PADDING}px;`, { x_expand: true, y_expand: false });
         searchRow.add_child(this._backButton);
+        searchRow.add_child(brand);
         searchRow.add_child(this._entry);
+        this._searchRow = searchRow;
 
-        this._viewArea = new St.Widget({ layout_manager: new Clutter.BinLayout(), x_expand: true, clip_to_allocation: true });
+        this._viewArea = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+            clip_to_allocation: true,
+        });
 
-        this._content = vbox('spacing: 14px;', { x_expand: true, width: CONTENT_WIDTH + EDGE_PADDING });
+        this._content = vbox(`spacing: ${CONTENT_SPACING}px;`, { x_expand: true, y_expand: true, width: CONTENT_WIDTH + EDGE_PADDING });
         this._content.add_child(searchRow);
         this._content.add_child(this._viewArea);
 

@@ -23,20 +23,27 @@ import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import { hostPage } from './PrefsWidgets.js';
+
 
 const REPO_URL = 'https://github.com/RbtSwift/Pad2PS-Dock';
 const SITE_URL = 'https://pad2ps.com.br';
 const UPSTREAM_URL = 'https://github.com/narkagni/dhruva';
 
+const FEATURES = () => [
+    ['view-app-grid-symbolic', _('Four app menus'), _('Windows 11, Windows 10 with live tiles, Windows 7 and the GNOME drawer, each with its real proportions')],
+    ['video-display-symbolic', _('Dock and full bar'), _('Floating dock, hybrid panel and one dock per monitor, with hover zoom and window previews')],
+    ['preferences-desktop-theme-symbolic', _('Pad2PS identity'), _('Solid #14141e surface, thin border, deep shadow and magenta/purple accents')],
+    ['preferences-desktop-locale-symbolic', _('Português do Brasil'), _('Every string is written in Brazilian Portuguese and the English catalogue ships alongside')],
+];
 
-export function buildAboutPage(prefs, window) {
-    const page = new Adw.PreferencesPage({
-        title: _('About'),
-        icon_name: 'help-about-symbolic'
-    });
-    window.add(page);
+
+export function buildAboutPage(prefs, window, host = null) {
+    const page = hostPage(window, host, _('Sobre'), 'help-about-symbolic');
+    if (!host) window.add(page);
 
     buildAboutHero(prefs, page);
+    buildAboutFeatures(page);
     buildAboutLinks(page, window);
     buildAboutCredits(page);
 }
@@ -63,12 +70,12 @@ function buildAboutHero(prefs, page) {
         margin_top: 8
     }));
     heroBox.append(new Gtk.Label({
-        label: _('A dock for the Pad2PS ecosystem, with four applications-menu styles'),
+        label: _('The dock of the Pad2PS ecosystem, with four app menus made to look like the real ones'),
         css_classes: ['dim-label'],
         margin_bottom: 4
     }));
     heroBox.append(new Gtk.Label({
-        label: `Version ${prefs.metadata['version-name']}  •  GPL-3.0`,
+        label: `${_('Version')} ${prefs.metadata['version-name']}  •  GPL-3.0`,
         css_classes: ['dim-label', 'caption']
     }));
 
@@ -77,10 +84,17 @@ function buildAboutHero(prefs, page) {
     group.add(row);
 }
 
+function buildAboutFeatures(page) {
+    const group = new Adw.PreferencesGroup({ title: _('What is inside') });
+    page.add(group);
+
+    for (const [icon, title, subtitle] of FEATURES()) {
+        group.add(new Adw.ActionRow({ title, subtitle, icon_name: icon }));
+    }
+}
+
 function buildAboutLinks(page, window) {
-    const group = new Adw.PreferencesGroup({
-        title: _('Links')
-    });
+    const group = new Adw.PreferencesGroup({ title: _('Links') });
     page.add(group);
 
     const addLink = (title, subtitle, icon, url) => {
@@ -102,31 +116,29 @@ function buildAboutLinks(page, window) {
         group.add(row);
     };
 
-    addLink(_('GitHub Repository'), 'github.com/RbtSwift/Pad2PS-Dock', 'system-software-install-symbolic', REPO_URL);
-    addLink(_('Pad2PS Website'), 'pad2ps.com.br', 'web-browser-symbolic', SITE_URL);
-    addLink(_('Upstream engine'), 'github.com/narkagni/dhruva', 'system-run-symbolic', UPSTREAM_URL);
+    addLink(_('Repositório no GitHub'), 'github.com/RbtSwift/Pad2PS-Dock', 'system-software-install-symbolic', REPO_URL);
+    addLink(_('Site do Pad2PS'), 'pad2ps.com.br', 'web-browser-symbolic', SITE_URL);
+    addLink(_('Motor de origem'), 'github.com/narkagni/dhruva', 'system-run-symbolic', UPSTREAM_URL);
 }
 
 function buildAboutCredits(page) {
-    const group = new Adw.PreferencesGroup({
-        title: _('Credits')
-    });
+    const group = new Adw.PreferencesGroup({ title: _('Créditos') });
     page.add(group);
     group.add(new Adw.ActionRow({
         title: 'Pad2PS',
-        subtitle: _('Design, identity and maintenance'),
+        subtitle: _('Design, identidade e manutenção'),
         icon_name: 'avatar-default-symbolic'
     }));
 
     group.add(new Adw.ActionRow({
         title: 'NarkAgni',
-        subtitle: _('Dhruva engine, the structural base of this dock'),
+        subtitle: _('Motor Dhruva, a base estrutural desta dock'),
         icon_name: 'avatar-default-symbolic'
     }));
 
     group.add(new Adw.ActionRow({
-        title: _('License'),
-        subtitle: _('GNU General Public License v3.0 or later. This dock keeps the Dhruva engine notices and stays free software.'),
+        title: _('Licença'),
+        subtitle: _('GNU General Public License v3.0 ou posterior. Esta dock mantém os avisos do motor Dhruva e continua software livre.'),
         icon_name: 'security-high-symbolic'
     }));
 }

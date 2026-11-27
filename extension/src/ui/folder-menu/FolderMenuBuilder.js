@@ -181,22 +181,22 @@ export class FolderMenuBuilder {
         });
         this._nameLabel.text = this.folderData.name;
 
-        this._renameBtn = this._makeHeaderButton(symbolicIcon('document-edit-symbolic'), _('Rename folder'),
+        this._renameBtn = this._makeHeaderButton(symbolicIcon('document-edit-symbolic'), _('Renomear pasta'),
             () => this._beginRename());
-        this._plateBtn = this._makeHeaderButton(symbolicIcon('color-select-symbolic'), _('Background color'),
+        this._plateBtn = this._makeHeaderButton(symbolicIcon('color-select-symbolic'), _('Cor de fundo'),
             () => this._toggleSection(this._plateSection));
-        this._letterBtn = this._makeHeaderButton(symbolicIcon('folder-symbolic'), _('Letter style'),
+        this._letterBtn = this._makeHeaderButton(symbolicIcon('folder-symbolic'), _('Estilo das letras'),
             () => this._openLetterStyle());
-        this._imageBtn = this._makeHeaderButton(symbolicIcon('insert-image-symbolic'), _('Custom image'),
+        this._imageBtn = this._makeHeaderButton(symbolicIcon('insert-image-symbolic'), _('Imagem personalizada'),
             () => this._pickImageIcon());
         this._emojiBtn = this._makeHeaderButton(new St.Label({
             text: '😀',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             style: 'font-size: 15px;'
-        }), _('Emoji icon'),
+        }), _('Ícone de emoji'),
             () => this._pickEmojiIcon());
-        this._resetBtn = this._makeHeaderButton(symbolicIcon('edit-undo-symbolic'), _('Reset style'),
+        this._resetBtn = this._makeHeaderButton(symbolicIcon('edit-undo-symbolic'), _('Restaurar estilo'),
             () => this._resetStyle());
 
         [this._nameLabel, this._renameBtn, this._plateBtn, this._letterBtn, this._imageBtn, this._emojiBtn, this._resetBtn]
@@ -273,7 +273,7 @@ export class FolderMenuBuilder {
         setBoxVertical(this._renameRow, false);
 
         this._nameEntry = new St.Entry({
-            hint_text: _('Folder name'),
+            hint_text: _('Nome da pasta'),
             can_focus: true,
             style: 'font-size: 10.5pt; border-radius: 8px; padding: 4px 10px; color: white; ' +
                 'background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); width: 160px;'
@@ -283,13 +283,13 @@ export class FolderMenuBuilder {
             child: symbolicIcon('object-select-symbolic'),
             style: 'background-color: rgba(46, 139, 87, 0.9); color: white; border-radius: 8px; padding: 6px;',
             y_align: Clutter.ActorAlign.CENTER,
-            accessible_name: _('Save')
+            accessible_name: _('Salvar')
         });
         this._cancelBtn = new St.Button({
             child: symbolicIcon('window-close-symbolic'),
             style: headerButtonStyle(false, false),
             y_align: Clutter.ActorAlign.CENTER,
-            accessible_name: _('Cancel')
+            accessible_name: _('Cancelar')
         });
 
         this._saveBtn.connectObject('clicked', () => this._commitRename(), this);
@@ -494,11 +494,11 @@ export class FolderMenuBuilder {
     _pickImageIcon() {
         this.folderMenu.hide();
         if (!GLib.find_program_in_path('zenity')) {
-            Main.notifyError('Pad2PS Dock', _('zenity is required for file selection dialogs.'));
+            Main.notifyError('Pad2PS Dock', _('O zenity é necessário para os diálogos de seleção de arquivos.'));
             return;
         }
 
-        pickIconImage(_('Select Custom Folder Icon'), pickedPath => {
+        pickIconImage(_('Selecionar ícone personalizado da pasta'), pickedPath => {
             if (!this._cancellable) return;
             const ext = pickedPath.split('.').pop().toLowerCase();
             const destPath = GLib.build_filenamev([iconConfigDir(this.dockUI), `folder_icon_${this.folderData.id}_${Date.now()}.${ext}`]);

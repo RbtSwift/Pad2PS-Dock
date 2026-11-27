@@ -453,17 +453,17 @@ export function thumbnail(entry, width, height, radius) {
 
 export function relativeTime(unixSeconds) {
     const elapsed = Math.max(0, Math.floor(GLib.get_real_time() / 1000000) - unixSeconds);
-    if (elapsed < MINUTE) return _('Just now');
+    if (elapsed < MINUTE) return _('Agora mesmo');
     if (elapsed < HOUR) {
         const minutes = Math.floor(elapsed / MINUTE);
-        return ngettext('%d min ago', '%d min ago', minutes).format(minutes);
+        return ngettext('%d min atrás', '%d min atrás', minutes).format(minutes);
     }
     if (elapsed < DAY) {
         const hours = Math.floor(elapsed / HOUR);
-        return ngettext('%d hour ago', '%d hours ago', hours).format(hours);
+        return ngettext('%d hora atrás', '%d horas atrás', hours).format(hours);
     }
     const days = Math.floor(elapsed / DAY);
-    return days === 1 ? _('Yesterday') : ngettext('%d day ago', '%d days ago', days).format(days);
+    return days === 1 ? _('Ontem') : ngettext('%d dia atrás', '%d dias atrás', days).format(days);
 }
 
 export function prettyLocation(path) {

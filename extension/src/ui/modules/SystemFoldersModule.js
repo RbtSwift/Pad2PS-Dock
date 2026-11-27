@@ -33,7 +33,7 @@ export function buildSystemFoldersModule(dockUI, createBtn, toggleAppWindow) {
 
     if (Settings.showHome) {
         const homeDir = GLib.get_home_dir();
-        const btn = createBtn('user-home', _('Home'), (b) => toggleAppWindow(`file://${homeDir}`, homeDir, _('Home'), b), homeDir);
+        const btn = createBtn('user-home', _('Pasta pessoal'), (b) => toggleAppWindow(`file://${homeDir}`, homeDir, _('Pasta pessoal'), b), homeDir);
         btn._modType = 'home';
         if (btn._delegate && btn._delegate.app) btn._delegate.app.get_id = () => 'pad2ps-sys-home';
         systemModules.push(btn);
@@ -53,10 +53,10 @@ export function buildSystemFoldersModule(dockUI, createBtn, toggleAppWindow) {
     };
 
     addHomeFolder('show-downloads', 'folder-download', GLib.UserDirectory.DIRECTORY_DOWNLOAD, _('Downloads'), 'Downloads');
-    addHomeFolder('show-documents', 'folder-documents', GLib.UserDirectory.DIRECTORY_DOCUMENTS, _('Documents'), 'Documents');
-    addHomeFolder('show-pictures', 'folder-pictures', GLib.UserDirectory.DIRECTORY_PICTURES, _('Pictures'), 'Pictures');
-    addHomeFolder('show-videos', 'folder-videos', GLib.UserDirectory.DIRECTORY_VIDEOS, _('Videos'), 'Videos');
-    addHomeFolder('show-music', 'folder-music', GLib.UserDirectory.DIRECTORY_MUSIC, _('Music'), 'Music');
+    addHomeFolder('show-documents', 'folder-documents', GLib.UserDirectory.DIRECTORY_DOCUMENTS, _('Documentos'), 'Documentos');
+    addHomeFolder('show-pictures', 'folder-pictures', GLib.UserDirectory.DIRECTORY_PICTURES, _('Imagens'), 'Imagens');
+    addHomeFolder('show-videos', 'folder-videos', GLib.UserDirectory.DIRECTORY_VIDEOS, _('Vídeos'), 'Vídeos');
+    addHomeFolder('show-music', 'folder-music', GLib.UserDirectory.DIRECTORY_MUSIC, _('Músicas'), 'Músicas');
 
     if (Settings.showMounts) {
         const volumeMonitor = Gio.VolumeMonitor.get();
@@ -87,9 +87,9 @@ export function buildSystemFoldersModule(dockUI, createBtn, toggleAppWindow) {
 
     customFolders.forEach((f, idx) => {
         const fPath = f.path || '/';
-        let fName = f.name || _('Custom Folder');
-        if (fName === 'New Folder') {
-            fName = _('New Folder');
+        let fName = f.name || _('Pasta personalizada');
+        if (fName === 'Nova pasta') {
+            fName = _('Nova pasta');
         }
         const fIcon = f.icon || 'folder';
         const uri = fPath.startsWith('file://') || fPath.includes('://')

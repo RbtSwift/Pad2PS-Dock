@@ -285,7 +285,7 @@ export function populateTooltipContent(dockActor, btn, appName, settings) {
                 thumbBtn.set_size(customSize, customSize * 0.6);
             }
 
-            let winTitleText = win.get_title() || _('Window');
+            let winTitleText = win.get_title() || _('Janela');
             if (winTitleText.length > 20) winTitleText = `${winTitleText.substring(0, 18)}...`;
             const winTitleLbl = new St.Label({ text: winTitleText, style_class: 'context-menu-thumb-title', reactive: false });
             const labelBin = new St.Bin({
@@ -489,7 +489,7 @@ export function populateTooltipContent(dockActor, btn, appName, settings) {
 
         const dockPosStr = Settings.dockPosition || 'BOTTOM';
         const btnClassStr = btn.get_style_class_name ? btn.get_style_class_name() : (btn.style_class || '');
-        const gapAmt = (btnClassStr.includes('clock-module') || appName === 'Date & Time') ? 24 : 22;
+        const gapAmt = (btnClassStr.includes('clock-module') || appName === 'Data e hora') ? 24 : 22;
 
         let tx = 0;
         let ty = 0;

@@ -36,6 +36,7 @@ import { userDataDir } from '../core/DataPaths.js';
 import {
     fmt, addGroup, addGroupReset, showWhen, bindChoice, addChoiceCards, addSliderRow, addColorRow,
     parseColor, roundedRect, paintBackdrop, MOCK_ICON_COLORS,
+    hostPage,
 } from './PrefsWidgets.js';
 
 
@@ -44,18 +45,18 @@ const PREVIEW_RADIUS = 14;
 const SOURCE_MAX_WIDTH = 1200;
 
 const PRESETS = () => [
-    { key: 'abstract-dark', name: _('Abstract Dark') },
-    { key: 'aurora', name: _('Aurora Borealis') },
-    { key: 'sunset', name: _('Sunset Glow') },
-    { key: 'cyberpunk', name: _('Cyberpunk Neon') },
-    { key: 'minimal', name: _('Minimal Slate') },
+    { key: 'abstract-dark', name: _('Escuro Abstrato') },
+    { key: 'aurora', name: _('Aurora Boreal') },
+    { key: 'sunset', name: _('Brilho do pôr do sol') },
+    { key: 'cyberpunk', name: _('Neon Cyberpunk') },
+    { key: 'minimal', name: _('Ardósia Minimalista') },
 ];
 
 const LOOKS = () => [
-    { name: _('Crystal'), values: { 'blur-intensity': 10, 'blur-vibrancy': 1.05, 'blur-brightness': 0.6, 'blur-tint-opacity': 0.05 } },
-    { name: _('Frosted'), values: { 'blur-intensity': 30, 'blur-vibrancy': 1.2, 'blur-brightness': 0.55, 'blur-tint-opacity': 0.15 } },
-    { name: _('Vivid'), values: { 'blur-intensity': 22, 'blur-vibrancy': 1.8, 'blur-brightness': 0.5, 'blur-tint-opacity': 0.2 } },
-    { name: _('Midnight'), values: { 'blur-intensity': 36, 'blur-vibrancy': 0.9, 'blur-brightness': 0.15, 'blur-tint-opacity': 0.35 } },
+    { name: _('Cristal'), values: { 'blur-intensity': 10, 'blur-vibrancy': 1.05, 'blur-brightness': 0.6, 'blur-tint-opacity': 0.05 } },
+    { name: _('Fosco'), values: { 'blur-intensity': 30, 'blur-vibrancy': 1.2, 'blur-brightness': 0.55, 'blur-tint-opacity': 0.15 } },
+    { name: _('Vívido'), values: { 'blur-intensity': 22, 'blur-vibrancy': 1.8, 'blur-brightness': 0.5, 'blur-tint-opacity': 0.2 } },
+    { name: _('Meia-noite'), values: { 'blur-intensity': 36, 'blur-vibrancy': 0.9, 'blur-brightness': 0.15, 'blur-tint-opacity': 0.35 } },
 ];
 
 const MATERIAL_KEYS = ['blur-tint-color', 'blur-intensity', 'blur-vibrancy', 'blur-brightness', 'blur-tint-opacity'];
@@ -245,8 +246,8 @@ class BlurPreview {
     }
 
     _drawBadge(cr, isEnabled) {
-        let text = _('Blur off');
-        if (isEnabled) text = this._settings.get_string('blur-mode') === 'static' ? _('Static blur') : _('Dynamic blur');
+        let text = _('Desfoque desativado');
+        if (isEnabled) text = this._settings.get_string('blur-mode') === 'static' ? _('Desfoque estático') : _('Desfoque dinâmico');
 
         const layout = PangoCairo.create_layout(cr);
         layout.set_text(text, -1);
@@ -263,11 +264,8 @@ class BlurPreview {
 }
 
 
-export function buildBlurPage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Blur'),
-        icon_name: 'view-paged-symbolic',
-    });
+export function buildBlurPage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Desfoque'), 'view-paged-symbolic');
 
     let cancellable = new Gio.Cancellable();
     window.connect('close-request', () => {
@@ -282,7 +280,7 @@ export function buildBlurPage(window, settings) {
     const ifaceSettings = new Gio.Settings({ schema: 'org.gnome.desktop.interface' });
     const preview = new BlurPreview(settings, bgSettings, ifaceSettings);
 
-    const heroGroup = addGroup(page, _('Blur Material'), _('Frosted glass behind the dock, menus and panels'));
+    const heroGroup = addGroup(page, _('Material de desfoque'), _('Vidro fosco atrás da dock, dos menus e dos painéis'));
     const enableSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('blur-enabled', enableSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     heroGroup.set_header_suffix(enableSwitch);
@@ -290,27 +288,27 @@ export function buildBlurPage(window, settings) {
 
     const isBlurOn = () => settings.get_boolean('blur-enabled');
 
-    const modeGroup = addGroup(page, _('Mode'));
+    const modeGroup = addGroup(page, _('Modo'));
     addChoiceCards(modeGroup, settings, 'blur-mode', [
         {
             value: 'dynamic',
             icon: 'view-refresh-symbolic',
-            title: _('Dynamic'),
-            description: _('Follows windows and wallpaper behind the dock in real time'),
+            title: _('Dinâmico'),
+            description: _('Acompanha janelas e papel de parede atrás da dock em tempo real'),
         },
         {
             value: 'static',
             icon: 'image-x-generic-symbolic',
-            title: _('Static'),
-            description: _('Blurs a fixed image once. Lightest on battery and GPU'),
+            title: _('Estático'),
+            description: _('Desfoca uma imagem fixa uma única vez. Mais leve para a bateria e a GPU'),
         },
     ]);
     showWhen(modeGroup, settings, ['blur-enabled'], isBlurOn);
 
-    const sourceGroup = addGroup(page, _('Background'), _('The image that static blur is made from'));
+    const sourceGroup = addGroup(page, _('Fundo'), _('A imagem de origem do desfoque estático'));
     const sourceSwitcher = new Gtk.Box({ valign: Gtk.Align.CENTER, css_classes: ['linked'] });
     const presetBtn = new Gtk.ToggleButton({ label: _('Presets') });
-    const customBtn = new Gtk.ToggleButton({ label: _('Your Photo'), group: presetBtn });
+    const customBtn = new Gtk.ToggleButton({ label: _('Sua foto'), group: presetBtn });
     sourceSwitcher.append(presetBtn);
     sourceSwitcher.append(customBtn);
     sourceGroup.set_header_suffix(sourceSwitcher);
@@ -365,7 +363,7 @@ export function buildBlurPage(window, settings) {
     syncPresetSelection();
     sourceGroup.add(presetFlow);
 
-    const photoRow = new Adw.ActionRow({ title: _('Your Photo') });
+    const photoRow = new Adw.ActionRow({ title: _('Sua foto') });
     const photoThumb = new Gtk.Picture({
         content_fit: Gtk.ContentFit.COVER,
         width_request: 72,
@@ -375,12 +373,12 @@ export function buildBlurPage(window, settings) {
     photoThumb.set_overflow(Gtk.Overflow.HIDDEN);
     photoRow.add_prefix(photoThumb);
 
-    const browseBtn = new Gtk.Button({ label: _('Choose…'), valign: Gtk.Align.CENTER });
+    const browseBtn = new Gtk.Button({ label: _('Escolher…'), valign: Gtk.Align.CENTER });
     const clearBtn = new Gtk.Button({
         icon_name: 'edit-clear-symbolic',
         valign: Gtk.Align.CENTER,
         css_classes: ['flat', 'circular'],
-        tooltip_text: _('Remove photo'),
+        tooltip_text: _('Remover foto'),
     });
     photoRow.add_suffix(browseBtn);
     photoRow.add_suffix(clearBtn);
@@ -393,8 +391,8 @@ export function buildBlurPage(window, settings) {
         photoThumb.set_visible(hasPhoto);
         clearBtn.set_visible(hasPhoto);
         photoRow.set_subtitle(hasPhoto
-            ? _('Pick another image to replace it')
-            : _('Pick an image and choose which strip of it sits behind the dock'));
+            ? _('Escolher outra imagem para substituir')
+            : _('Escolha uma imagem e qual faixa dela fica atrás da dock'));
     };
     onSettingChanged(settings, 'blur-custom-photo', syncPhoto);
     syncPhoto();
@@ -408,7 +406,7 @@ export function buildBlurPage(window, settings) {
     showWhen(sourceGroup, settings, ['blur-enabled', 'blur-mode'],
         () => isBlurOn() && settings.get_string('blur-mode') === 'static');
 
-    const materialGroup = addGroup(page, _('Glass'), _('Start from a look, then fine-tune'));
+    const materialGroup = addGroup(page, _('Vidro'), _('Comece por um visual e ajuste depois'));
     addGroupReset(materialGroup, settings, MATERIAL_KEYS);
 
     const looksBox = new Gtk.Box({
@@ -435,7 +433,7 @@ export function buildBlurPage(window, settings) {
     }
 
     const customLookBtn = new Gtk.Button({
-        label: _('Custom'),
+        label: _('Personalizado'),
         css_classes: ['pill'],
     });
     looksBox.append(customLookBtn);
@@ -469,22 +467,22 @@ export function buildBlurPage(window, settings) {
 
     materialGroup.add(new Adw.PreferencesRow({ child: looksBox, activatable: false }));
 
-    addColorRow(materialGroup, settings, 'blur-tint-color', _('Tint'), _('Colour washed over the glass'));
-    addSliderRow(materialGroup, settings, 'blur-tint-opacity', _('Tint Strength'), _('How much of the tint shows'),
+    addColorRow(materialGroup, settings, 'blur-tint-color', _('Tonalidade'), _('Cor aplicada sobre o vidro'));
+    addSliderRow(materialGroup, settings, 'blur-tint-opacity', _('Intensidade da tonalidade'), _('Quanto da tonalidade aparece'),
         { lower: 0, upper: 1, step: 0.01 }, fmt.fraction);
-    addSliderRow(materialGroup, settings, 'blur-intensity', _('Blur'), _('How soft the background becomes'),
+    addSliderRow(materialGroup, settings, 'blur-intensity', _('Desfoque'), _('Quão suave o fundo fica'),
         { lower: 0, upper: 64, step: 1 }, fmt.px);
-    addSliderRow(materialGroup, settings, 'blur-vibrancy', _('Vibrancy'), _('Colour saturation seen through the glass'),
+    addSliderRow(materialGroup, settings, 'blur-vibrancy', _('Vibração'), _('Saturação da cor vista através do vidro'),
         { lower: 0.5, upper: 2, step: 0.05 }, fmt.times);
-    addSliderRow(materialGroup, settings, 'blur-brightness', _('Brightness'), _('Darker glass on the left, lighter on the right'),
+    addSliderRow(materialGroup, settings, 'blur-brightness', _('Brilho'), _('Vidro mais escuro à esquerda e mais claro à direita'),
         { lower: 0, upper: 1, step: 0.01 }, fmt.fraction);
     showWhen(materialGroup, settings, ['blur-enabled'], isBlurOn);
 
-    const lightGroup = addGroup(page, _('Edge Light'), _('A thin highlight along the rim of the glass'));
+    const lightGroup = addGroup(page, _('Luz da borda'), _('Um realce fino na borda do vidro'));
     addGroupReset(lightGroup, settings, LIGHT_KEYS);
-    addSliderRow(lightGroup, settings, 'blur-border-glow', _('Glow'), _('Strength of the rim highlight'),
+    addSliderRow(lightGroup, settings, 'blur-border-glow', _('Brilho'), _('Intensidade do realce da borda'),
         { lower: 0, upper: 1, step: 0.05 }, fmt.fraction);
-    addSliderRow(lightGroup, settings, 'blur-highlight-angle', _('Light Direction'), _('Where the light falls from'),
+    addSliderRow(lightGroup, settings, 'blur-highlight-angle', _('Direção da luz'), _('De onde a luz vem'),
         { lower: 0, upper: 360, step: 5 }, fmt.deg);
     showWhen(lightGroup, settings, ['blur-enabled', 'hybrid-panel-mode'],
         () => isBlurOn() && !settings.get_boolean('hybrid-panel-mode'));
@@ -497,7 +495,7 @@ export function buildBlurPage(window, settings) {
     for (const key of ['blur-enabled', 'hybrid-panel-mode', ...MATERIAL_KEYS, ...LIGHT_KEYS])
         onSettingChanged(settings, key, () => preview.redraw());
 
-    window.add(page);
+    if (!host) window.add(page);
 }
 
 function replaceCustomPhoto(settings, newPath, cancellable = null) {
@@ -513,12 +511,12 @@ function replaceCustomPhoto(settings, newPath, cancellable = null) {
 function pickCustomPhoto(window, settings, cancellable = null) {
     if (cancellable && cancellable.is_cancelled()) return;
     const filter = new Gtk.FileFilter();
-    filter.set_name(_('Images'));
+    filter.set_name(_('Imagens'));
     for (const mime of ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp']) filter.add_mime_type(mime);
     const filters = Gio.ListStore.new(Gtk.FileFilter);
     filters.append(filter);
 
-    const dialog = new Gtk.FileDialog({ title: _('Choose a Background Photo'), filters });
+    const dialog = new Gtk.FileDialog({ title: _('Escolher uma foto de fundo'), filters });
     dialog.open(window, cancellable, (dlg, res) => {
         let file;
         try {
@@ -569,12 +567,12 @@ function showCropDialog(window, settings, sourcePath, onCropped) {
     let cropY = Math.round(maxCropY / 2);
 
     const isGnome45 = !Adw.AlertDialog;
-    const heading = _('Choose the Strip Behind the Dock');
+    const heading = _('Escolha a faixa atrás da dock');
     const dialog = isGnome45
         ? new Adw.MessageDialog({ heading, transient_for: window, modal: true })
         : new Adw.AlertDialog({ heading });
-    dialog.add_response('cancel', _('Cancel'));
-    dialog.add_response('apply', _('Use This'));
+    dialog.add_response('cancel', _('Cancelar'));
+    dialog.add_response('apply', _('Usar este'));
     dialog.set_response_appearance('apply', Adw.ResponseAppearance.SUGGESTED);
 
     const previewW = 480;

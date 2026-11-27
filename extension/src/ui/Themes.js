@@ -48,7 +48,7 @@ export const DockThemes = {
     },
 
     carbon: {
-        name: 'Carbon',
+        name: 'Carbono',
         css: (cfg) => `background-color: rgba(18, 18, 20, ${cfg.opacity}); background-gradient-direction: none;`
     },
 
@@ -63,12 +63,12 @@ export const DockThemes = {
     },
 
     gruvbox: {
-        name: 'Gruvbox Dark',
+        name: 'Gruvbox Escuro',
         css: (cfg) => `background-color: rgba(29, 32, 33, ${cfg.opacity}); background-gradient-direction: none;`
     },
 
     ash: {
-        name: 'Ash Glass',
+        name: 'Vidro Cinza',
         css: (cfg) => `background-color: rgba(220, 220, 230, ${cfg.opacity * 0.65}); background-gradient-direction: none;`
     },
 
@@ -78,7 +78,7 @@ export const DockThemes = {
     },
 
     'tokyo-night': {
-        name: 'Tokyo Night',
+        name: 'Noite de Tóquio',
         css: (cfg) => `background-color: rgba(0, 0, 0, 0); background-gradient-direction: horizontal; background-gradient-start: rgba(26, 27, 38, ${cfg.opacity}); background-gradient-end: rgba(36, 40, 59, ${cfg.opacity});`
     },
 
@@ -88,12 +88,12 @@ export const DockThemes = {
     },
 
     sunset: {
-        name: 'Sunset',
+        name: 'Pôr do sol',
         css: (cfg) => `background-color: rgba(0, 0, 0, 0); background-gradient-direction: horizontal; background-gradient-start: rgba(30, 15, 40, ${cfg.opacity}); background-gradient-end: rgba(150, 50, 30, ${cfg.opacity});`
     },
 
     'slate-ocean': {
-        name: 'Slate Ocean',
+        name: 'Oceano de Ardósia',
         css: (cfg) => `background-color: rgba(0, 0, 0, 0); background-gradient-direction: vertical; background-gradient-start: rgba(15, 32, 56, ${cfg.opacity}); background-gradient-end: rgba(28, 58, 90, ${cfg.opacity});`
     },
 

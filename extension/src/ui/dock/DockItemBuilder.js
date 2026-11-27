@@ -517,7 +517,7 @@ export function buildFolderButton(dockUI, folder) {
 
         folderStack.add_child(baseFolderIcon);
 
-        const folderDisplayName = folder.name || 'Folder';
+        const folderDisplayName = folder.name || 'Pasta';
         const firstLetter = folderDisplayName.trim().charAt(0).toUpperCase() || 'F';
 
         const rawScale = folder.letterScale !== undefined ? folder.letterScale : 0.44;

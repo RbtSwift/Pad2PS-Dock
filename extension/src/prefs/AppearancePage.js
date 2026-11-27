@@ -29,22 +29,23 @@ import { onSettingChanged } from './SettingsSignals.js';
 import {
     fmt, addGroup, addGroupReset, showWhen, addSwitchRow, addSliderRow, addComboRow, addSegmentedRow,
     addColorRow, addToggleExpander, parseColor, roundedRect, paintBackdrop, MOCK_ICON_COLORS,
+    hostPage,
 } from './PrefsWidgets.js';
 
 
 const THEMES = () => [
-    { name: _('Custom Color'), value: 'default' },
-    { name: _('Wallpaper Color'), value: 'chameleon' },
-    { name: _('Carbon'), value: 'carbon' },
+    { name: _('Cor personalizada'), value: 'default' },
+    { name: _('Cor do papel de parede'), value: 'chameleon' },
+    { name: _('Carbono'), value: 'carbon' },
     { name: _('Nord'), value: 'nord' },
     { name: _('Catppuccin Mocha'), value: 'catppuccin' },
-    { name: _('Gruvbox Dark'), value: 'gruvbox' },
-    { name: _('Ash Glass'), value: 'ash' },
+    { name: _('Gruvbox Escuro'), value: 'gruvbox' },
+    { name: _('Vidro Cinza'), value: 'ash' },
     { name: _('Dracula'), value: 'dracula' },
-    { name: _('Tokyo Night'), value: 'tokyo-night' },
+    { name: _('Noite de Tóquio'), value: 'tokyo-night' },
     { name: _('Aurora'), value: 'aurora' },
-    { name: _('Sunset'), value: 'sunset' },
-    { name: _('Slate Ocean'), value: 'slate-ocean' },
+    { name: _('Pôr do sol'), value: 'sunset' },
+    { name: _('Oceano de Ardósia'), value: 'slate-ocean' },
 ];
 
 const BACKGROUND_KEYS = ['background-color', 'use-gradient', 'background-gradient-color', 'gradient-direction', 'background-opacity', 'context-menu-opacity'];
@@ -237,27 +238,24 @@ class DockPreview {
 }
 
 
-export function buildAppearancePage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Appearance'),
-        icon_name: 'preferences-desktop-wallpaper-symbolic',
-    });
+export function buildAppearancePage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Aparência'), 'preferences-desktop-wallpaper-symbolic');
 
     const preview = new DockPreview(settings);
     const isBlur = () => settings.get_boolean('blur-enabled');
     const isFullBar = () => settings.get_boolean('full-width') ||
         (settings.get_boolean('hybrid-panel-mode') && !settings.get_boolean('dynamic-panel'));
 
-    const heroGroup = addGroup(page, _('Your Dock'), _('Changes show up here as you make them'));
+    const heroGroup = addGroup(page, _('Sua dock'), _('As mudanças aparecem aqui conforme você ajusta'));
     heroGroup.add(preview.widget);
 
-    const themeGroup = addGroup(page, _('Background'));
+    const themeGroup = addGroup(page, _('Fundo'));
     addGroupReset(themeGroup, settings, ['dock-theme', ...BACKGROUND_KEYS]);
-    addComboRow(themeGroup, settings, 'dock-theme', _('Theme'), _('A ready palette, or your own colours'), THEMES());
+    addComboRow(themeGroup, settings, 'dock-theme', _('Tema'), _('Uma paleta pronta ou suas próprias cores'), THEMES());
 
     const chameleonRow = new Adw.ActionRow({
-        title: _('Matching your wallpaper'),
-        subtitle: _('Dock and indicator colours follow the current wallpaper'),
+        title: _('Igual ao seu papel de parede'),
+        subtitle: _('Cores da dock e do indicador seguem o papel de parede atual'),
         css_classes: ['success'],
     });
     themeGroup.add(chameleonRow);
@@ -265,16 +263,16 @@ export function buildAppearancePage(window, settings) {
     const isCustom = () => settings.get_string('dock-theme') === 'default';
     const useGradient = () => isCustom() && settings.get_boolean('use-gradient');
 
-    const colorRow = addColorRow(themeGroup, settings, 'background-color', _('Colour'));
-    const gradientRow = addSwitchRow(themeGroup, settings, 'use-gradient', _('Gradient'), _('Blend into a second colour'));
-    const secondColorRow = addColorRow(themeGroup, settings, 'background-gradient-color', _('Second Colour'));
-    const directionRow = addSegmentedRow(themeGroup, settings, 'gradient-direction', _('Direction'), null, [
+    const colorRow = addColorRow(themeGroup, settings, 'background-color', _('Cor'));
+    const gradientRow = addSwitchRow(themeGroup, settings, 'use-gradient', _('Gradiente'), _('Misturar com uma segunda cor'));
+    const secondColorRow = addColorRow(themeGroup, settings, 'background-gradient-color', _('Segunda cor'));
+    const directionRow = addSegmentedRow(themeGroup, settings, 'gradient-direction', _('Direção'), null, [
         { name: _('Vertical'), value: 'vertical' },
         { name: _('Horizontal'), value: 'horizontal' },
     ]);
-    addSliderRow(themeGroup, settings, 'background-opacity', _('Opacity'), _('Background opacity of dock and panel'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
-    addSliderRow(themeGroup, settings, 'context-menu-opacity', _('Menu &amp; Popup Opacity'),
-        _('Background opacity of context menus, folders, tray and overflow popups'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
+    addSliderRow(themeGroup, settings, 'background-opacity', _('Opacidade'), _('Opacidade do fundo da dock e do painel'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
+    addSliderRow(themeGroup, settings, 'context-menu-opacity', _('Opacidade de menus e popups'),
+        _('Opacidade do fundo de menus de contexto, pastas, bandeja e popups'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
 
     showWhen(chameleonRow, settings, ['dock-theme'], () => settings.get_string('dock-theme') === 'chameleon');
     showWhen(colorRow, settings, ['dock-theme'], isCustom);
@@ -283,44 +281,44 @@ export function buildAppearancePage(window, settings) {
     showWhen(directionRow, settings, ['dock-theme', 'use-gradient'], useGradient);
     showWhen(themeGroup, settings, ['blur-enabled'], () => !isBlur());
 
-    const glassNote = addGroup(page, _('Background'));
+    const glassNote = addGroup(page, _('Fundo'));
     glassNote.add(new Adw.ActionRow({
-        title: _('Blur is on'),
-        subtitle: _('The dock is made of glass now. Its look is set on the Blur page'),
+        title: _('Desfoque ativado'),
+        subtitle: _('A dock agora é de vidro. O visual é definido na página Desfoque'),
     }));
     showWhen(glassNote, settings, ['blur-enabled'], isBlur);
 
-    const shapeGroup = addGroup(page, _('Shape'));
+    const shapeGroup = addGroup(page, _('Forma'));
     addGroupReset(shapeGroup, settings, SHAPE_KEYS);
-    addSliderRow(shapeGroup, settings, 'border-radius', _('Corner Radius'), null, { lower: 0, upper: 50, step: 1 }, fmt.px);
-    addSliderRow(shapeGroup, settings, 'stroke-width', _('Outline'), _('Line around the dock, 0 hides it'),
+    addSliderRow(shapeGroup, settings, 'border-radius', _('Raio dos cantos'), null, { lower: 0, upper: 50, step: 1 }, fmt.px);
+    addSliderRow(shapeGroup, settings, 'stroke-width', _('Contorno'), _('Linha ao redor da dock, 0 a oculta'),
         { lower: 0, upper: 10, step: 1 }, fmt.px);
-    const strokeColorRow = addColorRow(shapeGroup, settings, 'stroke-color', _('Outline Colour'));
-    const strokeOpacityRow = addSliderRow(shapeGroup, settings, 'stroke-opacity', _('Outline Opacity'), null,
+    const strokeColorRow = addColorRow(shapeGroup, settings, 'stroke-color', _('Cor do contorno'));
+    const strokeOpacityRow = addSliderRow(shapeGroup, settings, 'stroke-opacity', _('Opacidade do contorno'), null,
         { lower: 0, upper: 100, step: 5 }, fmt.percent);
     const hasStroke = () => preview._num('stroke-width') > 0;
     showWhen(strokeColorRow, settings, ['stroke-width'], hasStroke);
     showWhen(strokeOpacityRow, settings, ['stroke-width'], hasStroke);
     showWhen(shapeGroup, settings, ['full-width', 'hybrid-panel-mode', 'dynamic-panel'], () => !isFullBar());
 
-    const indicatorGroup = addGroup(page, _('Running Apps'));
+    const indicatorGroup = addGroup(page, _('Apps abertos'));
     addGroupReset(indicatorGroup, settings, [...INDICATOR_KEYS, ...BADGE_KEYS]);
     const indicatorExpander = addToggleExpander(indicatorGroup, settings, 'show-running-indicators',
-        _('Indicators'), _('Marks under apps that are open'));
-    addComboRow(indicatorExpander, settings, 'indicator-style', _('Style'), null, [
-        { name: _('Dot'), value: 'dot' },
+        _('Indicadores'), _('Marcas sob os apps abertos'));
+    addComboRow(indicatorExpander, settings, 'indicator-style', _('Estilo'), null, [
+        { name: _('Ponto'), value: 'dot' },
         { name: _('Dash'), value: 'dash' },
-        { name: _('Line'), value: 'line' },
-        { name: _('Square'), value: 'square' },
-        { name: _('Dynamic'), value: 'windows' },
+        { name: _('Linha'), value: 'line' },
+        { name: _('Quadrado'), value: 'square' },
+        { name: _('Dinâmico'), value: 'windows' },
     ]);
-    const colorModeRow = addSegmentedRow(indicatorExpander, settings, 'indicator-color-mode', _('Colour'), null, [
-        { name: _('From Icon'), value: 'dominant' },
-        { name: _('Custom'), value: 'custom' },
+    const colorModeRow = addSegmentedRow(indicatorExpander, settings, 'indicator-color-mode', _('Cor'), null, [
+        { name: _('Do ícone'), value: 'dominant' },
+        { name: _('Personalizado'), value: 'custom' },
     ]);
-    const indicatorColorRow = addColorRow(indicatorExpander, settings, 'indicator-color', _('Custom Colour'));
-    addSliderRow(indicatorExpander, settings, 'indicator-size', _('Size'), null, { lower: 2, upper: 12, step: 1 }, fmt.px);
-    addSwitchRow(indicatorExpander, settings, 'indicator-glow', _('Glow'), _('A soft light around the indicator'));
+    const indicatorColorRow = addColorRow(indicatorExpander, settings, 'indicator-color', _('Cor personalizada'));
+    addSliderRow(indicatorExpander, settings, 'indicator-size', _('Tamanho'), null, { lower: 2, upper: 12, step: 1 }, fmt.px);
+    addSwitchRow(indicatorExpander, settings, 'indicator-glow', _('Brilho'), _('Uma luz suave ao redor do indicador'));
 
     const isChameleon = () => settings.get_string('dock-theme') === 'chameleon' && !isBlur();
     showWhen(colorModeRow, settings, ['dock-theme', 'blur-enabled'], () => !isChameleon());
@@ -328,33 +326,33 @@ export function buildAppearancePage(window, settings) {
         () => !isChameleon() && settings.get_string('indicator-color-mode') === 'custom');
 
     const badgeExpander = addToggleExpander(indicatorGroup, settings, 'show-notification-badges',
-        _('Notification Badges'), _('Unread counts on app icons'));
-    addSegmentedRow(badgeExpander, settings, 'notification-badge-color-mode', _('Colour'), null, [
-        { name: _('Accent'), value: 'accent' },
-        { name: _('Custom'), value: 'custom' },
+        _('Selos de notificação'), _('Contadores de não lidas nos ícones'));
+    addSegmentedRow(badgeExpander, settings, 'notification-badge-color-mode', _('Cor'), null, [
+        { name: _('Destaque'), value: 'accent' },
+        { name: _('Personalizado'), value: 'custom' },
     ]);
-    const badgeColorRow = addColorRow(badgeExpander, settings, 'notification-badge-color', _('Custom Colour'));
+    const badgeColorRow = addColorRow(badgeExpander, settings, 'notification-badge-color', _('Cor personalizada'));
     showWhen(badgeColorRow, settings, ['notification-badge-color-mode'],
         () => settings.get_string('notification-badge-color-mode') === 'custom');
-    const hoverRow = addSliderRow(indicatorGroup, settings, 'tooltip-opacity', _('Preview Box Opacity'),
-        _('Background of the hover preview and app highlight'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
+    const hoverRow = addSliderRow(indicatorGroup, settings, 'tooltip-opacity', _('Opacidade da caixa de prévia'),
+        _('Fundo da prévia ao passar o ponteiro e do destaque do app'), { lower: 0, upper: 100, step: 5 }, fmt.percent);
     showWhen(hoverRow, settings, ['hover-zoom', 'hybrid-panel-mode'],
         () => !settings.get_boolean('hover-zoom') || settings.get_boolean('hybrid-panel-mode'));
 
-    const separatorGroup = addGroup(page, _('Separators'));
+    const separatorGroup = addGroup(page, _('Separadores'));
     const addSeparatorRows = (expander, prefix) => {
-        addSliderRow(expander, settings, `${prefix}-width`, _('Thickness'), null, { lower: 0, upper: 10, step: 1 }, fmt.px);
-        addSliderRow(expander, settings, `${prefix}-height`, _('Length'), _('Share of the dock height'),
+        addSliderRow(expander, settings, `${prefix}-width`, _('Espessura'), null, { lower: 0, upper: 10, step: 1 }, fmt.px);
+        addSliderRow(expander, settings, `${prefix}-height`, _('Comprimento'), _('Fração da altura da dock'),
             { lower: 10, upper: 100, step: 5 }, fmt.percent);
-        addColorRow(expander, settings, `${prefix}-color`, _('Colour'));
-        addSliderRow(expander, settings, `${prefix}-opacity`, _('Opacity'), null, { lower: 0, upper: 100, step: 5 }, fmt.percent);
+        addColorRow(expander, settings, `${prefix}-color`, _('Cor'));
+        addSliderRow(expander, settings, `${prefix}-opacity`, _('Opacidade'), null, { lower: 0, upper: 100, step: 5 }, fmt.percent);
     };
     addSeparatorRows(addToggleExpander(separatorGroup, settings, 'show-app-separator',
-        _('Between Pinned and Running'), _('Divides your pinned apps from other open apps')), 'running-separator');
+        _('Entre fixados e abertos'), _('Separa seus apps fixados dos outros apps abertos')), 'running-separator');
     addSeparatorRows(addToggleExpander(separatorGroup, settings, 'show-module-separator',
-        _('Before Modules'), _('Divides apps from clock, launcher and folders')), 'separator');
+        _('Antes dos módulos'), _('Separa os apps do relógio, do lançador e das pastas')), 'separator');
     const panelSeparatorExpander = addToggleExpander(separatorGroup, settings, 'show-panel-separator',
-        _('Before Top Bar Items'), _('Centred between icons and the top bar status area in dynamic panel mode'));
+        _('Antes dos itens da barra superior'), _('Centralizado entre os ícones e a área de status da barra superior no modo painel dinâmico'));
     addSeparatorRows(panelSeparatorExpander, 'panel-separator');
     showWhen(panelSeparatorExpander, settings, ['hybrid-panel-mode', 'dynamic-panel'],
         () => settings.get_boolean('hybrid-panel-mode') && settings.get_boolean('dynamic-panel'));
@@ -369,5 +367,5 @@ export function buildAppearancePage(window, settings) {
     ];
     for (const key of previewKeys) onSettingChanged(settings, key, () => preview.redraw());
 
-    window.add(page);
+    if (!host) window.add(page);
 }

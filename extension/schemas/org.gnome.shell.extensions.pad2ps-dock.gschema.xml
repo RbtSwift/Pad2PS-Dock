@@ -793,7 +793,7 @@
     </key>
 
     <key name="start-menu-continue" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Start menu recent files</summary>
       <description>Show Continue where you left off on the start menu's home page.</description>
     </key>

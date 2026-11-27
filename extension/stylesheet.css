@@ -720,3 +720,156 @@
 .pad2ps-start-tile:focus { box-shadow: inset 0 0 0 2px rgba(236, 72, 153, 0.55); }
 .pad2ps-start-app-name { text-align: left; }
 .pad2ps-start-tile StLabel { text-align: left; }
+
+/* ==================== Windows 7 start menu ==================== */
+.pad2ps-win7-left {
+    padding: 6px;
+    background-color: #1c1c28;
+    border-radius: 12px 0 0 12px;
+}
+.pad2ps-win7-right {
+    padding: 12px;
+    background-color: #101018;
+    border-left: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 0 12px 12px 0;
+}
+.pad2ps-win7-body { padding: 0; }
+.pad2ps-win7-row {
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: transparent;
+    transition-duration: 100ms;
+}
+.pad2ps-win7-row:hover,
+.pad2ps-win7-row:focus { background-color: rgba(236, 72, 153, 0.16); }
+.pad2ps-win7-label { font-size: 13px; color: #ffffff; }
+.pad2ps-win7-letter {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #ec4899;
+    padding: 6px 4px 2px;
+}
+.pad2ps-win7-letter-icon { color: rgba(236, 72, 153, 0.75); }
+.pad2ps-win7-divider {
+    height: 1px;
+    min-height: 1px;
+    margin: 2px 0;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.pad2ps-win7-toggle {
+    padding: 0 8px;
+    border-radius: 6px;
+    background-color: rgba(236, 72, 153, 0.10);
+}
+.pad2ps-win7-toggle:hover,
+.pad2ps-win7-toggle:focus { background-color: rgba(236, 72, 153, 0.20); }
+.pad2ps-win7-toggle-label { font-size: 12px; font-weight: bold; color: #f9a8d4; }
+.pad2ps-win7-toggle-arrow { color: #f9a8d4; }
+.pad2ps-win7-search {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 12px;
+    caret-color: #ffffff;
+    selection-background-color: rgba(236, 72, 153, 0.55);
+    selected-color: #ffffff;
+}
+.pad2ps-win7-search .hint-text { color: rgba(255, 255, 255, 0.45); }
+.pad2ps-win7-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid rgba(236, 72, 153, 0.55);
+}
+.pad2ps-win7-user { font-size: 13px; font-weight: bold; color: #ffffff; }
+.pad2ps-win7-badge { font-size: 9px; font-weight: bold; letter-spacing: 1.4px; color: #ec4899; }
+.pad2ps-plain-link {
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: transparent;
+    transition-duration: 100ms;
+}
+.pad2ps-plain-link:hover,
+.pad2ps-plain-link:focus { background-color: rgba(255, 255, 255, 0.07); }
+.pad2ps-link-label { font-size: 13px; color: rgba(255, 255, 255, 0.88); }
+.pad2ps-link-icon { color: rgba(255, 255, 255, 0.6); }
+.pad2ps-win7-split-main {
+    padding: 0 8px;
+    border-radius: 6px 0 0 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.pad2ps-win7-split-more {
+    border-radius: 0 6px 6px 0;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.pad2ps-win7-split-main:hover,
+.pad2ps-win7-split-more:hover,
+.pad2ps-win7-split-main:focus,
+.pad2ps-win7-split-more:focus { background-color: rgba(236, 72, 153, 0.22); }
+.pad2ps-win7-split-label { font-size: 12px; color: #ffffff; }
+
+/* ==================== Windows 10 start menu ==================== */
+.pad2ps-win10-rail {
+    padding: 6px 2px;
+    background-color: #0e0e16;
+    border-radius: 10px 0 0 10px;
+}
+.pad2ps-win10-rail-btn {
+    border-radius: 8px;
+    background-color: transparent;
+    transition-duration: 100ms;
+}
+.pad2ps-win10-rail-btn:hover,
+.pad2ps-win10-rail-btn:focus { background-color: rgba(255, 255, 255, 0.10); }
+.pad2ps-win10-rail-label { font-size: 12px; color: #ffffff; }
+.pad2ps-win10-list {
+    padding: 8px 6px;
+    background-color: #151520;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+.pad2ps-win10-row {
+    padding: 0 6px;
+    border-radius: 4px;
+    background-color: transparent;
+    transition-duration: 100ms;
+}
+.pad2ps-win10-row:hover,
+.pad2ps-win10-row:focus { background-color: rgba(255, 255, 255, 0.08); }
+.pad2ps-win10-app { font-size: 13px; color: #ffffff; }
+.pad2ps-win10-letter {
+    font-size: 12px;
+    font-weight: bold;
+    color: #ec4899;
+    padding: 8px 6px 4px;
+}
+.pad2ps-win10-tiles {
+    padding: 12px;
+    background-color: #12121b;
+    border-radius: 0 10px 10px 0;
+}
+.pad2ps-win10-group {
+    font-size: 11px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.58);
+    padding: 2px 0;
+}
+.pad2ps-win10-tile {
+    padding: 0;
+    border-radius: 4px;
+    background-color: #1f1f2e;
+    border: 1px solid rgba(236, 72, 153, 0.28);
+    transition-duration: 120ms;
+}
+.pad2ps-win10-tile-wide { background-color: #28192b; }
+.pad2ps-win10-tile:hover,
+.pad2ps-win10-tile:focus {
+    background-color: #2a2a3d;
+    border-color: rgba(236, 72, 153, 0.65);
+}
+.pad2ps-win10-tile-name { font-size: 12px; color: #ffffff; padding: 8px; }

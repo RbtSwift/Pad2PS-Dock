@@ -55,7 +55,7 @@ export function refreshTrashState(dockUI) {
 
 export function buildTrashModule(dockUI, createBtn, toggleAppWindow) {
     const iconName = dockUI.trashIsFull ? 'user-trash-full' : 'user-trash';
-    const btn = createBtn(iconName, _('Recycle Bin'), (button) => toggleAppWindow('trash:///', null, _('Recycle Bin'), button), null);
+    const btn = createBtn(iconName, _('Lixeira'), (button) => toggleAppWindow('trash:///', null, _('Lixeira'), button), null);
     btn._isTrash = true;
     btn._modType = 'trash';
     if (btn._delegate && btn._delegate.app) {

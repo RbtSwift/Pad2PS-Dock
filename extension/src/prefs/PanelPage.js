@@ -30,6 +30,7 @@ import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensio
 import { onSettingChanged } from './SettingsSignals.js';
 import {
     fmt, addGroup, showWhen, addSwitchRow, addSliderRow, addSegmentedRow, addComboRow, roundedRect, paintBackdrop, MOCK_ICON_COLORS,
+    hostPage,
 } from './PrefsWidgets.js';
 
 
@@ -55,11 +56,11 @@ const WEB_SEARCH_PROVIDERS = () => [
     { name: 'Yahoo', url: 'https://search.yahoo.com/search?p=%s' },
     { name: 'Yandex', url: 'https://yandex.com/search/?text=%s' },
     { name: 'Qwant', url: 'https://www.qwant.com/?q=%s' },
-    { name: _('Custom'), url: null },
+    { name: _('Personalizado'), url: null },
 ];
 
 const DATE_FORMATS = () => [
-    { name: _('System Default'), value: '%x' },
+    { name: _('Padrão do sistema'), value: '%x' },
     { name: 'DD/MM/YYYY', value: '%d/%m/%Y' },
     { name: 'MM/DD/YYYY', value: '%m/%d/%Y' },
     { name: 'YYYY/MM/DD', value: '%Y/%m/%d' },
@@ -282,7 +283,7 @@ class PanelPreview {
 }
 
 function addClockFormatRow(group, clockSettings) {
-    const row = new Adw.SwitchRow({ title: _('24-Hour Time') });
+    const row = new Adw.SwitchRow({ title: _('Formato 24 horas') });
     const sync = () => {
         const is24h = clockSettings.get_string('clock-format') === '24h';
         if (row.get_active() !== is24h) row.set_active(is24h);
@@ -326,8 +327,8 @@ function addDateFormatRow(group, settings) {
     valueFactory.connect('bind', (_factory, item) => item.get_child().set_label(formatOf(item).example));
 
     const row = new Adw.ComboRow({
-        title: _('Date Format'),
-        subtitle: _('How the date under the clock is written'),
+        title: _('Formato da data'),
+        subtitle: _('Como a data abaixo do relógio é escrita'),
         model: Gtk.StringList.new(formats.map(format => format.name)),
         factory: valueFactory,
         list_factory: listFactory,
@@ -348,18 +349,18 @@ function addDateFormatRow(group, settings) {
     return row;
 }
 
-function addWebSearchRows(group, settings) {
+export function addWebSearchRows(group, settings) {
     const providers = WEB_SEARCH_PROVIDERS();
     const customIndex = providers.length - 1;
 
     const providerRow = new Adw.ComboRow({
-        title: _('Search Engine'),
-        subtitle: _('Provider used for web searches in the Start Menu'),
+        title: _('Mecanismo de busca'),
+        subtitle: _('Provedor usado nas buscas na web do Menu Iniciar'),
         model: Gtk.StringList.new(providers.map(p => p.name)),
     });
 
     const urlRow = new Adw.EntryRow({
-        title: _('Custom Search Address (%s is the search text)'),
+        title: _('Endereço de busca personalizado (%s é o texto buscado)'),
         show_apply_button: true,
         text: settings.get_string(WEB_SEARCH_URL_KEY),
     });
@@ -422,46 +423,43 @@ function addClockSwitch(group, clockSettings, key, title, subtitle = '') {
 }
 
 
-export function buildPanelPage(window, settings) {
-    const page = new Adw.PreferencesPage({
-        title: _('Panel'),
-        icon_name: 'preferences-system-windows-symbolic',
-    });
+export function buildPanelPage(window, settings, host = null) {
+    const page = hostPage(window, host, _('Painel'), 'preferences-system-windows-symbolic');
 
     const clockSettings = new Gio.Settings({ schema: 'org.gnome.desktop.interface' });
     const preview = new PanelPreview(settings, clockSettings);
     const isPanel = () => settings.get_boolean('hybrid-panel-mode');
 
-    const heroGroup = addGroup(page, _('Panel Mode'),
-        _('Moves the GNOME top bar into the dock: workspaces, tray, Quick Settings and the clock in one bar'));
+    const heroGroup = addGroup(page, _('Modo painel'),
+        _('Traz a barra superior do GNOME para a dock: áreas de trabalho, bandeja, Configurações rápidas e relógio em uma só barra'));
     const enableSwitch = new Gtk.Switch({ valign: Gtk.Align.CENTER });
     settings.bind('hybrid-panel-mode', enableSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
     heroGroup.set_header_suffix(enableSwitch);
     heroGroup.add(preview.widget);
 
-    const layoutGroup = addGroup(page, _('Panel Layout'));
-    addSwitchRow(layoutGroup, settings, 'panel-workspace-indicator', _('Workspace Indicator'),
-        _('Show the workspace pills at the start of the panel'));
-    const alignmentRow = addSegmentedRow(layoutGroup, settings, 'panel-icon-alignment', _('Icon Alignment'),
-        _('Where app icons and the start menu button sit'), [
-            { name: _('Start'), value: 'START' },
-            { name: _('Center'), value: 'CENTER' },
-            { name: _('End'), value: 'END' },
+    const layoutGroup = addGroup(page, _('Layout do painel'));
+    addSwitchRow(layoutGroup, settings, 'panel-workspace-indicator', _('Indicador de área de trabalho'),
+        _('Mostrar as pílulas de áreas de trabalho no início do painel'));
+    const alignmentRow = addSegmentedRow(layoutGroup, settings, 'panel-icon-alignment', _('Alinhamento dos ícones'),
+        _('Onde ficam os ícones dos apps e o botão do menu'), [
+            { name: _('Início'), value: 'START' },
+            { name: _('Centro'), value: 'CENTER' },
+            { name: _('Fim'), value: 'END' },
         ]);
 
-    const dynamicGroup = addGroup(page, _('Dynamic Panel (Dock + Panel)'),
-        _('Shrink the panel to fit its contents like a floating dock while keeping all panel applets and controls'));
+    const dynamicGroup = addGroup(page, _('Painel dinâmico (dock + painel)'),
+        _('Encolher o painel para caber no conteúdo, como uma dock flutuante, mantendo todos os applets e controles'));
 
     const dynamicRow = new Adw.SwitchRow({
-        title: _('Dynamic Panel'),
-        subtitle: _('Use dock-style compact background, rounded corners, and borders for the panel'),
+        title: _('Painel dinâmico'),
+        subtitle: _('Usar fundo compacto estilo dock, cantos arredondados e bordas no painel'),
     });
     settings.bind('dynamic-panel', dynamicRow, 'active', Gio.SettingsBindFlags.DEFAULT);
     dynamicGroup.add(dynamicRow);
 
     const lengthRow = new Adw.ActionRow({
-        title: _('Panel Length'),
-        subtitle: _('0% automatically hugs contents; higher values set a custom minimum length'),
+        title: _('Comprimento do painel'),
+        subtitle: _('0% acompanha o conteúdo automaticamente; valores maiores definem um comprimento mínimo'),
     });
     const lengthAdj = new Gtk.Adjustment({
         lower: 0,
@@ -479,19 +477,19 @@ export function buildPanelPage(window, settings) {
         width_request: 180,
         valign: Gtk.Align.CENTER,
     });
-    lengthScale.set_format_value_func((_scale, val) => (val <= 0 ? _('Auto') : `${Math.round(val)}%`));
+    lengthScale.set_format_value_func((_scale, val) => (val <= 0 ? _('Automático') : `${Math.round(val)}%`));
     settings.bind('dynamic-panel-length', lengthAdj, 'value', Gio.SettingsBindFlags.DEFAULT);
     lengthRow.add_suffix(lengthScale);
     dynamicGroup.add(lengthRow);
 
-    const positionRow = addSegmentedRow(dynamicGroup, settings, 'dynamic-panel-position', _('Position'),
-        _('Placement of the dynamic panel along the screen edge'), [
-            { name: _('Left'), value: 'START' },
-            { name: _('Center'), value: 'CENTER' },
-            { name: _('Right'), value: 'END' },
+    const positionRow = addSegmentedRow(dynamicGroup, settings, 'dynamic-panel-position', _('Posição'),
+        _('Posição do painel dinâmico ao longo da borda da tela'), [
+            { name: _('Esquerda'), value: 'START' },
+            { name: _('Centro'), value: 'CENTER' },
+            { name: _('Direita'), value: 'END' },
         ]);
 
-    const radiusRow = addSliderRow(dynamicGroup, settings, 'border-radius', _('Corner Radius'),
+    const radiusRow = addSliderRow(dynamicGroup, settings, 'border-radius', _('Raio dos cantos'),
         null, { lower: 0, upper: 50, step: 1 }, fmt.px);
 
     const isDynamicActive = () => settings.get_boolean('hybrid-panel-mode') && settings.get_boolean('dynamic-panel');
@@ -502,58 +500,24 @@ export function buildPanelPage(window, settings) {
     showWhen(layoutGroup, settings, ['hybrid-panel-mode'], isPanel);
     showWhen(alignmentRow, settings, ['dynamic-panel'], () => !settings.get_boolean('dynamic-panel'));
 
-    const startGroup = addGroup(page, _('Start Menu'), _('Opens from the App Grid button in Panel mode and always in Independent mode'));
-    const startMenuRow = addSwitchRow(startGroup, settings, 'start-menu', _('Pad2PS Start Menu'),
-        _('Pinned apps, recent apps and files, search, Lock and Power. Turn off to open GNOME’s app grid instead'));
-    const isIndependent = () => settings.get_boolean('independent-dock');
-    const isStartMenu = () => isIndependent() || settings.get_boolean('start-menu');
-    const START_KEYS = ['start-menu', 'independent-dock'];
-    const styleRow = addComboRow(startGroup, settings, 'start-menu-style', _('Menu style'),
-        _('Windows 7 (two columns), Windows 10 (list and tiles), Windows 11 (pinned and recommended) or GNOME (paginated with category pills)'), [
-            { name: _('Windows 11'), value: 'windows11' },
-            { name: _('Windows 10'), value: 'windows10' },
-            { name: _('Windows 7'), value: 'windows7' },
-            { name: _('GNOME'), value: 'gnome' },
-        ]);
-    const recentAppsRow = addSwitchRow(startGroup, settings, 'start-menu-recent-apps', _('Recent Apps'),
-        _('Show the apps you use most under Pinned'));
-    const continueRow = addSwitchRow(startGroup, settings, 'start-menu-continue', _('Continue Where You Left Off'),
-        _('Show the files you opened recently'));
-    const recentRow = addSliderRow(startGroup, settings, 'start-menu-recent-files', _('Recent Files'),
-        _('How many files Continue where you left off shows'), { lower: 1, upper: 50, step: 1 }, value => `${Math.round(value)}`);
-    const providersRow = addSwitchRow(startGroup, settings, 'start-menu-search-providers', _('Search Providers'),
-        _('Results from apps like Characters, Calendar and Calculator'));
-    const webRow = addSwitchRow(startGroup, settings, 'start-menu-web-search', _('Web Search'),
-        _('Offer to search the web for what you type'));
-    const webProviderRow = addWebSearchRows(startGroup, settings);
-    showWhen(startMenuRow, settings, ['independent-dock'], () => !isIndependent());
-    showWhen(styleRow, settings, START_KEYS, isStartMenu);
-    showWhen(recentAppsRow, settings, START_KEYS, isStartMenu);
-    showWhen(continueRow, settings, START_KEYS, isStartMenu);
-    showWhen(recentRow, settings, [...START_KEYS, 'start-menu-continue'], () => isStartMenu() && settings.get_boolean('start-menu-continue'));
-    showWhen(providersRow, settings, START_KEYS, isStartMenu);
-    showWhen(webRow, settings, START_KEYS, isStartMenu);
-    showWhen(webProviderRow, settings, [...START_KEYS, 'start-menu-web-search'], () => isStartMenu() && settings.get_boolean('start-menu-web-search'));
-    showWhen(startGroup, settings, ['hybrid-panel-mode', 'independent-dock'], () => isPanel() || isIndependent());
-
-    const clockGroup = addGroup(page, _('Clock'), _('These are GNOME’s own clock settings, so the lock screen follows too'));
-    addClockSwitch(clockGroup, clockSettings, 'clock-show-date', _('Date'), _('Second line under the time'));
+    const clockGroup = addGroup(page, _('Relógio'), _('Estes são os ajustes de relógio do próprio GNOME, então a tela de bloqueio também segue'));
+    addClockSwitch(clockGroup, clockSettings, 'clock-show-date', _('Data'), _('Segunda linha abaixo da hora'));
     const dateFormatRow = addDateFormatRow(clockGroup, settings);
     showWhen(dateFormatRow, clockSettings, ['clock-show-date'], () => clockSettings.get_boolean('clock-show-date'));
-    addClockSwitch(clockGroup, clockSettings, 'clock-show-seconds', _('Seconds'));
+    addClockSwitch(clockGroup, clockSettings, 'clock-show-seconds', _('Segundos'));
     addClockFormatRow(clockGroup, clockSettings);
     showWhen(clockGroup, settings, ['hybrid-panel-mode'], isPanel);
 
-    const trayGroup = addGroup(page, _('Tray'),
-        _('Small icons from other extensions live behind the arrow. Wide ones like CPU or network speed stay on the bar'));
-    addSwitchRow(trayGroup, settings, 'tray-inline', _('Show Tray Icons Inline'),
-        _('Display tray icons directly on the bar instead of collapsed behind the arrow'));
+    const trayGroup = addGroup(page, _('Bandeja'),
+        _('Ícones pequenos de outras extensões ficam atrás da seta. Os largos, como CPU ou velocidade da rede, ficam na barra'));
+    addSwitchRow(trayGroup, settings, 'tray-inline', _('Mostrar ícones da bandeja na barra'),
+        _('Mostrar os ícones da bandeja direto na barra em vez de recolhidos atrás da seta'));
     const resetRow = new Adw.ActionRow({
-        title: _('Tidy Up Tray'),
-        subtitle: _('Undo every move and reorder made from the tray'),
+        title: _('Organizar bandeja'),
+        subtitle: _('Desfazer cada movimento e reordenação feitos na bandeja'),
     });
     const trayKeys = ['tray-panel-indicators', 'tray-wide-indicators', 'tray-order'];
-    const resetBtn = new Gtk.Button({ label: _('Reset'), valign: Gtk.Align.CENTER });
+    const resetBtn = new Gtk.Button({ label: _('Restaurar'), valign: Gtk.Align.CENTER });
     const syncReset = () => {
         resetBtn.set_sensitive(trayKeys.some(key => settings.get_strv(key).length > 0));
     };
@@ -565,8 +529,8 @@ export function buildPanelPage(window, settings) {
     resetRow.add_suffix(resetBtn);
     trayGroup.add(resetRow);
     const pinHintRow = new Adw.ActionRow({
-        title: _('Pin an icon to the bar'),
-        subtitle: _('Open the tray from the arrow to pin, reorder, or move wide applets into it'),
+        title: _('Fixar um ícone na barra'),
+        subtitle: _('Abra a bandeja pela seta para fixar, reordenar ou mover applets largos para ela'),
     });
     trayGroup.add(pinHintRow);
     const isCollapsedTray = () => !settings.get_boolean('tray-inline');
@@ -579,5 +543,5 @@ export function buildPanelPage(window, settings) {
     for (const key of ['clock-show-date', 'clock-show-seconds', 'clock-format'])
         onSettingChanged(clockSettings, key, () => preview.redraw());
 
-    window.add(page);
+    if (!host) window.add(page);
 }

@@ -119,7 +119,7 @@ class Pad2PSQuickMenu {
 
         const text = new St.BoxLayout({ vertical: true, x_expand: true });
         text.add_child(new St.Label({ text: 'Pad2PS', style_class: 'pad2ps-quick-title' }));
-        text.add_child(new St.Label({ text: _('Ecosystem and dock settings'), style_class: 'pad2ps-quick-meta' }));
+        text.add_child(new St.Label({ text: _('Ecossistema e ajustes da dock'), style_class: 'pad2ps-quick-meta' }));
         header.add_child(text);
         return header;
     }
@@ -161,16 +161,16 @@ class Pad2PSQuickMenu {
                 this._box.add_child(this._item(null, app.get_icon(), _(entry.name), () => app.activate()));
                 continue;
             }
-            const missing = this._item(entry.fallback, null, `${_(entry.name)} · ${_('not installed')}`, () => {});
+            const missing = this._item(entry.fallback, null, `${_(entry.name)} · ${_('não instalado')}`, () => {});
             missing.add_style_class_name('pad2ps-quick-item-missing');
             this._box.add_child(missing);
         }
 
         this._box.add_child(this._separator());
-        this._box.add_child(this._item('preferences-system-symbolic', null, _('Dock Settings'), () => {
+        this._box.add_child(this._item('preferences-system-symbolic', null, _('Configurações da dock'), () => {
             if (this._dockUI.openPrefsCallback) this._dockUI.openPrefsCallback();
         }));
-        this._box.add_child(this._item('emblem-system-symbolic', null, _('GNOME Settings'), () => {
+        this._box.add_child(this._item('emblem-system-symbolic', null, _('Configurações do GNOME'), () => {
             const settingsApp = appSystem.lookup_app(GNOME_SETTINGS_ID);
             if (settingsApp) {
                 settingsApp.activate();

@@ -37,7 +37,7 @@ const IGNORED_PLAYERS = [`${MPRIS_PREFIX}playerctld`];
 const METADATA_RETRY_MS = 250;
 const METADATA_MAX_RETRIES = 8;
 const EMPTY_META = { trackId: '', title: '', artist: '', album: '', artUrl: '', duration: 0, changed: false };
-const LOOP_ORDER = ['None', 'Playlist', 'Track'];
+const LOOP_ORDER = ['Nenhum', 'Playlist', 'Track'];
 const DEFAULT_TRACK_ID = '/org/mpris/MediaPlayer2/CurrentTrack';
 const SEEK_GUARD_MS = 3000;
 const POSITION_TOLERANCE_MS = 1500;
@@ -345,7 +345,7 @@ export const MusicPlayerService = GObject.registerClass({
             const busName = this._activePlayerBus;
             this._playerProxy.call(
                 'org.freedesktop.DBus.Properties.Get',
-                new GLib.Variant('(ss)', [MPRIS_INTERFACE, 'Position']),
+                new GLib.Variant('(ss)', [MPRIS_INTERFACE, 'Posição']),
                 Gio.DBusCallFlags.NONE,
                 -1,
                 this._cancellable,
@@ -537,11 +537,11 @@ export const MusicPlayerService = GObject.registerClass({
         }
 
         get canShuffle() {
-            return Boolean(this._cachedProperty('Shuffle'));
+            return Boolean(this._cachedProperty('Aleatório'));
         }
 
         get isShuffle() {
-            const value = this._cachedProperty('Shuffle');
+            const value = this._cachedProperty('Aleatório');
             return value ? value.unpack() : false;
         }
 
@@ -551,7 +551,7 @@ export const MusicPlayerService = GObject.registerClass({
 
         get loopStatus() {
             const value = this._cachedProperty('LoopStatus');
-            return value ? value.unpack() : 'None';
+            return value ? value.unpack() : 'Nenhum';
         }
 
         _setPlayerProperty(name, value) {
@@ -573,7 +573,7 @@ export const MusicPlayerService = GObject.registerClass({
         }
 
         toggleShuffle() {
-            this._setPlayerProperty('Shuffle', new GLib.Variant('b', !this.isShuffle));
+            this._setPlayerProperty('Aleatório', new GLib.Variant('b', !this.isShuffle));
         }
 
         cycleLoop() {

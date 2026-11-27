@@ -132,7 +132,7 @@ export function buildMinimizedWindowButton(dockUI, win) {
         app: {
             is_module: true,
             get_id: () => btn._entityId,
-            get_name: () => win.get_title() || (app ? app.get_name() : _('Window')),
+            get_name: () => win.get_title() || (app ? app.get_name() : _('Janela')),
             get_windows: () => [],
         },
     };
