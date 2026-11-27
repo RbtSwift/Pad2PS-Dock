@@ -180,7 +180,7 @@ export default class Pad2PSDockPreferences extends ExtensionPreferences {
 
         about.add(new Adw.ActionRow({
             title: t(lang, 'prefs.version'),
-            subtitle: this.metadata['version-name'] ?? '1.0.1',
+            subtitle: this.metadata['version-name'] ?? '1.0.2',
         }));
 
         about.add(this._linkRow(t(lang, 'prefs.openPortal'), 'https://pad2ps.com.br'));

@@ -142,6 +142,9 @@
     border-radius: 18px;
     padding: 16px;
     box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    /* Hard floor so the applications menu can never collapse into a strip. */
+    min-width: 560px;
+    min-height: 360px;
 }
 
 .pad2ps-dock-menu-panel {
@@ -150,6 +153,7 @@
 
 .pad2ps-dock-column {
     spacing: 8px;
+    min-width: 200px;
 }
 
 .pad2ps-dock-side {

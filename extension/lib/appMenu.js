@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { resolveLanguage, t } from './i18n.js';
 import { box as createBox } from './layout.js';
 import { launchTerminal, openSettings, openUri, powerAction } from './power.js';
-import { Popup } from './popup.js';
+import { Popup, monitorForActor } from './popup.js';
 import { appRow, appTile, divider, grid, iconButton, scrollArea, sectionLabel } from './widgets.js';
 
 const FOLDER_DEFINITIONS = [
@@ -32,6 +32,16 @@ const POWER_ACTIONS = [
 ];
 
 const GNOME_PAGE_ROWS = 4;
+
+// Menu geometry per preset, in CSS pixels. Every value is clamped against the
+// monitor of the clicked button, so the surface keeps a real width instead of
+// collapsing when its scroll views report a near-zero preferred width.
+const PRESET_SIZES = {
+    windows7: { width: 760, height: 540, minWidth: 640 },
+    windows10: { width: 860, height: 560, minWidth: 660 },
+    windows11: { width: 760, height: 660, minWidth: 600 },
+    gnome: { width: 780, height: 660, minWidth: 600 },
+};
 
 function listApplications() {
     const appSystem = Shell.AppSystem.get_default();
@@ -88,6 +98,7 @@ export class AppMenu {
         this._folder = null;
         this._gnomeGrid = null;
         this._lang = 'pt';
+        this._toggling = false;
     }
 
     get isOpen() {
@@ -95,10 +106,20 @@ export class AppMenu {
     }
 
     toggle(anchor, options = {}) {
-        if (this.isOpen)
-            this.close();
-        else
-            this.open(anchor, options);
+        // Guard against duplicated menus from rapid double clicks: the popup is
+        // closed before a new one is built, never opened twice.
+        if (this._toggling)
+            return;
+
+        this._toggling = true;
+        try {
+            if (this.isOpen)
+                this.close();
+            else
+                this.open(anchor, options);
+        } finally {
+            this._toggling = false;
+        }
     }
 
     open(anchor, options = {}) {
@@ -112,7 +133,27 @@ export class AppMenu {
         this._query = '';
         this._folder = null;
         this._rebuild();
-        this._popup.open(anchor, options);
+
+        const preset = this._settings.get_string('menu-preset');
+        const size = this._menuSize(preset, anchor);
+        this._popup.open(anchor, { ...options, ...size });
+    }
+
+    /**
+     * Preset size limited to 90% of the width and 85% of the height of the
+     * monitor that owns the anchor button.
+     */
+    _menuSize(preset, anchor) {
+        const base = PRESET_SIZES[preset] ?? PRESET_SIZES.gnome;
+        const monitor = monitorForActor(anchor) ??
+            Main.layoutManager.primaryMonitor ??
+            Main.layoutManager.currentMonitor ??
+            null;
+        const monitorWidth = monitor?.width ?? 1366;
+        const monitorHeight = monitor?.height ?? 768;
+        const width = Math.max(420, Math.min(base.width, Math.round(monitorWidth * 0.9)));
+        const height = Math.max(320, Math.min(base.height, Math.round(monitorHeight * 0.85)));
+        return { width, height, minWidth: Math.min(base.minWidth, width) };
     }
 
     close() {
@@ -471,7 +512,6 @@ export class AppMenu {
         root.add_child(mainColumn);
         root.add_child(divider({ vertical: true }));
         root.add_child(sideColumn);
-        root.set_size(760, 540);
         return root;
     }
 
@@ -505,7 +545,6 @@ export class AppMenu {
         root.add_child(listColumn);
         root.add_child(divider({ vertical: true }));
         root.add_child(tilesColumn);
-        root.set_size(820, 560);
         return root;
     }
 
@@ -565,7 +604,6 @@ export class AppMenu {
         footer.add_child(this._powerRow());
         root.add_child(footer);
 
-        root.set_size(760, 620);
         return root;
     }
 
@@ -662,7 +700,6 @@ export class AppMenu {
         footer.add_child(lockButton);
         root.add_child(footer);
 
-        root.set_size(780, 640);
         this._applyFilter('');
         return root;
     }

@@ -6,7 +6,7 @@
 
 **Dock modular para GNOME Shell com quatro menus de aplicativos, dois modos de barra e suporte nativo ao Reversal Icon Theme.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.1-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-121218?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
@@ -71,9 +71,9 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.1-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.1_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.1.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.2-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.2_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.2.zip` |
 
 **2. Instalação local a partir do código**
 
@@ -101,7 +101,7 @@ Requisitos: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq
 e `ar`/`tar` (para `.deb`).
 
 ```bash
-make build        # compila o schema e gera dist/pad2ps-dock-1.0.1.zip
+make build        # compila o schema e gera dist/pad2ps-dock-1.0.2.zip
 make packages     # gera .zip, .rpm e .deb em dist/
 make install      # instala localmente e habilita a extensão
 make clean        # remove artefatos de build
@@ -191,9 +191,9 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 
 | Format | Command |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.1-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.1_all.deb` |
-| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.1.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.2-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.2_all.deb` |
+| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.2.zip` |
 
 **2. Local installation from source**
 
@@ -220,7 +220,7 @@ Requirements: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `
 and `ar`/`tar` (for `.deb`).
 
 ```bash
-make build        # compiles the schema and writes dist/pad2ps-dock-1.0.1.zip
+make build        # compiles the schema and writes dist/pad2ps-dock-1.0.2.zip
 make packages     # builds .zip, .rpm and .deb into dist/
 make install      # installs locally and enables the extension
 make clean        # removes build artefacts

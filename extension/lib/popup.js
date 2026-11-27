@@ -1,5 +1,4 @@
 import Clutter from 'gi://Clutter';
-import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -83,16 +82,25 @@ export class Popup {
 
     setContent(child) {
         this.actor.destroy_all_children();
-        if (child)
-            this.actor.add_child(child);
+        if (!child)
+            return;
+
+        // The content must fill the explicit popup allocation; otherwise inner
+        // scroll views and grids report a near-zero preferred width and the
+        // whole menu collapses into a thin vertical strip.
+        child.x_expand = true;
+        child.y_expand = true;
+        this.actor.add_child(child);
     }
 
     /**
      * @param {St.Widget} anchor actor the popup should be attached to
-     * @param {{side?: string, gap?: number, alignStart?: boolean}} options
+     * @param {{side?: string, gap?: number, alignStart?: boolean,
+     *          width?: number, height?: number, minWidth?: number}} options
      *   side: 'above' | 'below' | 'left' | 'right'
+     *   width/height: explicit size in CSS pixels (clamped to the monitor)
      */
-    open(anchor, { side = 'below', gap = 8, alignStart = true } = {}) {
+    open(anchor, { side = 'below', gap = 8, alignStart = true, width = null, height = null, minWidth = 0 } = {}) {
         if (this._opened)
             this.close();
         if (!anchor)
@@ -110,45 +118,79 @@ export class Popup {
         this._dismiss.set_size(monitor.width, monitor.height);
         this._dismiss.show();
 
-        const [, natWidth] = this.actor.get_preferred_width(-1);
-        const [, natHeight] = this.actor.get_preferred_height(-1);
-        const width = Math.min(natWidth, monitor.width - 24);
-        const height = Math.min(natHeight, monitor.height - 48);
+        const maxWidth = Math.max(240, monitor.width - 24);
+        const maxHeight = Math.max(180, monitor.height - 48);
+
+        // Preferred sizes cannot be trusted while the actor is hidden (scroll
+        // views report ~0), so callers pass explicit geometry and the floor
+        // guarantees the surface never collapses.
+        let targetWidth = Number.isFinite(width) && width > 0
+            ? width
+            : this.actor.get_preferred_width(-1)[1];
+        let targetHeight = Number.isFinite(height) && height > 0
+            ? height
+            : this.actor.get_preferred_height(-1)[1];
+        targetWidth = Math.min(Math.max(targetWidth, minWidth || 240), maxWidth);
+        targetHeight = Math.min(Math.max(targetHeight, 180), maxHeight);
+
+        const widthPx = Math.round(targetWidth);
+        const heightPx = Math.round(targetHeight);
 
         let x;
         let y;
         if (side === 'above') {
-            x = ax + aw / 2 - width / 2;
-            y = ay - height - gap;
+            x = ax + aw / 2 - widthPx / 2;
+            y = ay - heightPx - gap;
         } else if (side === 'left') {
-            x = ax - width - gap;
-            y = ay + ah / 2 - height / 2;
+            x = ax - widthPx - gap;
+            y = ay + ah / 2 - heightPx / 2;
         } else if (side === 'right') {
             x = ax + aw + gap;
-            y = ay + ah / 2 - height / 2;
+            y = ay + ah / 2 - heightPx / 2;
         } else {
-            x = alignStart ? ax : ax + aw / 2 - width / 2;
+            x = alignStart ? ax : ax + aw / 2 - widthPx / 2;
             y = ay + ah + gap;
         }
 
         const margin = 8;
-        x = Math.round(Math.min(Math.max(x, monitor.x + margin), monitor.x + monitor.width - width - margin));
-        y = Math.round(Math.min(Math.max(y, monitor.y + margin), monitor.y + monitor.height - height - margin));
+        x = Math.round(Math.min(Math.max(x, monitor.x + margin), monitor.x + monitor.width - widthPx - margin));
+        y = Math.round(Math.min(Math.max(y, monitor.y + margin), monitor.y + monitor.height - heightPx - margin));
 
         this.actor.set_position(x, y);
-        this.actor.set_size(width, height);
+        this.actor.set_size(widthPx, heightPx);
         this.actor.show();
+        this.actor.queue_relayout();
         this.actor.opacity = 0;
         this.actor.ease({ opacity: 255, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD });
 
+        // No Main.pushModal()/stage grab here on purpose. A modal grab redirects
+        // every button press to the popup, so the dock/panel button that opened
+        // the menu never received the second click and the menu stayed stuck
+        // open. The full-monitor dismiss layer below the popup covers the dock:
+        // pressing the trigger again (or anywhere outside) lands on the dismiss
+        // layer, which closes the menu without swallowing a reopen click.
+        this._modal = false;
+
         try {
-            this._modal = Main.pushModal(this.actor, { actionMode: Shell.ActionMode.POPUP });
+            Main.uiGroup.set_child_above_sibling(this._dismiss, null);
+            Main.uiGroup.set_child_above_sibling(this.actor, this._dismiss);
         } catch {
-            this._modal = false;
+            // Actor already in uiGroup on this Shell version
         }
 
-        this.actor.grab_key_focus();
-        this._keyId = 0;
+        try {
+            this.actor.grab_key_focus();
+        } catch {
+            // Key focus is best effort
+        }
+
+        this._keyId = global.stage.connect('key-press-event', (actor, event) => {
+            if (event.get_key_symbol() === Clutter.KEY_Escape) {
+                this.close();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
         this._opened = true;
 
         if (this._onOpen)

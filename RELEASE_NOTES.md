@@ -1,122 +1,71 @@
-# Pad2PS Dock 1.0.1
+# Pad2PS Dock 1.0.2
 
-Correção de compatibilidade com o **GNOME Shell 51.1** (Fedora 45 / Wayland) e primeira versão com
-**suporte a multi-monitor**.
+Correção dos dois bugs do **Menu de Apps** encontrados na versão 1.0.1 em uso real no
+**GNOME Shell 51.1** (Fedora 45 / Wayland).
 
 ## Correções
 
-- **GNOME Shell 51:** o Shell removeu `St.BoxLayout:vertical` (depreciado desde a versão 48). Todas as caixas
-  agora usam `orientation: Clutter.Orientation.*`, com detecção automática para continuar funcionando no
-  GNOME Shell 45–47, onde a propriedade `vertical` ainda é a única disponível.
-- **Espaçamento:** `St.BoxLayout` não expõe `spacing` como propriedade GObject; o espaçamento passou a ser
-  aplicado por CSS (`spacing: Npx`), que funciona em todas as versões suportadas.
-- **Botão do painel:** o GNOME Shell 51 exige um `PanelMenu.Button` real em `addToStatusArea()`; o botão da logo
-  foi migrado para essa classe, mantendo clique esquerdo (menu de aplicativos) e direito (menu rápido).
-- **Chrome:** `addChrome()` não aceita mais `affectsInputRegion` no Shell 51; a dock usa apenas `affectsStruts`
-  e `trackFullscreen`, compatíveis com 45–51.
-- **Alinhamento:** enums migrados de `St.Align` para `Clutter.ActorAlign`, usados pelo Shell atual.
-- **Visão geral:** a dock é ocultada ao abrir o overview e restaurada ao fechar, sem sobrepor o dash.
+- **Largura colapsada:** o menu abria como uma tira vertical de poucos pixels. O tamanho da
+  superfície era derivado da largura preferida do conteúdo, que é praticamente zero enquanto as
+  `St.ScrollView` estão ocultas. Agora cada preset tem geometria explícita — 760×540 (Windows 7),
+  860×560 (Windows 10), 760×660 (Windows 11) e 780×660 (GNOME/iOS) — limitada a 90% da largura e
+  85% da altura do monitor do botão clicado, com piso de segurança em CSS (`min-width: 560px`,
+  `min-height: 360px`). O conteúdo do popup passou a preencher a alocação (`x_expand`/`y_expand`),
+  e as colunas internas têm largura mínima para que grades, busca e paginação não colapsem.
+- **Menu travado aberto:** o popup usava `Main.pushModal()`, e o grab modal redirecionava todos os
+  cliques para o próprio popup. O segundo clique no botão da dock/painel nunca chegava ao botão e
+  clicar na área de trabalho não fechava nada. O grab modal foi removido: uma camada de dispensa
+  cobre o monitor inteiro, fica acima da dock e abaixo do menu, e consome o clique no botão
+  acionador fechando o menu — sem reabri-lo e sem abrir instâncias duplicadas.
+- **Fechamento por teclado:** `Escape` agora é tratado por um handler no `global.stage` além do
+  handler do próprio popup, funcionando mesmo sem grab modal.
+- **Toggle:** `AppMenu.toggle()` fecha imediatamente quando `isOpen` é verdadeiro e tem guarda de
+  reentrância contra cliques rápidos.
 
-## Multi-monitor
+## Compatibilidade
 
-- Nova chave **`monitor-mode`**: `primary` (padrão), `specific` e `all`.
-- Nova chave **`monitor-index`** para escolher o monitor específico.
-- Preferências em PT-BR/EN com seção **Multi-monitor**, incluindo seletor com nome, resolução e marcação do
-  monitor principal.
-- Em `all`, cada tela recebe uma dock independente, com geometria, orientação, intellihide e pré-visualizações
-  próprios.
-- O menu de aplicativos (Windows 7/10/11/GNOME), o menu de contexto e as pré-visualizações são posicionados no
-  monitor do botão clicado — inclusive em monitores secundários com resoluções diferentes.
-- O modo barra completa considera a altura do painel do GNOME apenas no monitor principal.
+Mantidas todas as correções da 1.0.1 para GNOME Shell 45–51 (orientação via
+`Clutter.Orientation`, espaçamento por CSS, `PanelMenu.Button`, `addChrome` do Shell 51,
+`Clutter.ActorAlign`) e o suporte multi-monitor (`primary`, `specific`, `all`).
 
 ## Pacotes
 
 | Arquivo | Uso |
 | --- | --- |
-| `pad2ps-dock-1.0.1-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
-| `pad2ps-dock_1.0.1_all.deb` | Ubuntu, Debian, Mint |
-| `pad2ps-dock-1.0.1.zip` | Extensão para qualquer distro com GNOME Shell 45+ |
+| `pad2ps-dock-1.0.2-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
+| `pad2ps-dock_1.0.2_all.deb` | Ubuntu, Debian, Mint |
+| `pad2ps-dock-1.0.2.zip` | Extensão para qualquer distro com GNOME Shell 45+ |
 
 Instalação local a partir do código: `./scripts/install-local.sh` (Wayland exige sair e entrar na sessão).
 
 ---
 
-# Pad2PS Dock 1.0.1 (English)
+# Pad2PS Dock 1.0.2 (English)
 
-Compatibility fix for **GNOME Shell 51.1** (Fedora 45 / Wayland) and the first release with
-**multi-monitor support**.
+Fixes for the two **Applications Menu** bugs reported while running 1.0.1 on
+**GNOME Shell 51.1** (Fedora 45 / Wayland).
 
 ## Fixes
 
-- **GNOME Shell 51:** the Shell removed `St.BoxLayout:vertical` (deprecated since 48). Every box now uses
-  `orientation: Clutter.Orientation.*`, with automatic detection so GNOME Shell 45–47 still works through the
-  legacy `vertical` property.
-- **Spacing:** `St.BoxLayout` does not expose `spacing` as a GObject property; spacing is now applied through
-  CSS (`spacing: Npx`), supported across the whole range.
-- **Panel button:** GNOME Shell 51 requires a real `PanelMenu.Button` in `addToStatusArea()`; the logo button was
-  migrated to that class, keeping left click (applications menu) and right click (quick menu).
-- **Chrome:** `addChrome()` no longer accepts `affectsInputRegion` on Shell 51; the dock passes only
-  `affectsStruts` and `trackFullscreen`, valid on 45–51.
-- **Alignment:** enums moved from `St.Align` to `Clutter.ActorAlign`, as used by the current Shell.
-- **Overview:** the dock hides while the overview is open and returns afterwards, without overlapping the dash.
+- **Collapsed width:** the menu opened as a vertical strip a few pixels wide. Its size came from the
+  content's preferred width, which is almost zero while `St.ScrollView` children are hidden. Each
+  preset now has explicit geometry — 760×540 (Windows 7), 860×560 (Windows 10), 760×660
+  (Windows 11) and 780×660 (GNOME/iOS) — clamped to 90% of the clicked monitor's width and 85% of
+  its height, with a CSS safety floor (`min-width: 560px`, `min-height: 360px`). The popup content
+  fills the allocation (`x_expand`/`y_expand`) and inner columns keep a minimum width so grids,
+  search and pagination cannot collapse.
+- **Stuck-open menu:** the popup used `Main.pushModal()`, and the modal grab redirected every click
+  to the popup itself. The second click on the dock/panel button never reached the button and
+  clicking the desktop closed nothing. The modal grab is gone: a dismiss layer covers the monitor,
+  sits above the dock and below the menu, and consumes the trigger click to close the menu — without
+  reopening it and without duplicate instances.
+- **Keyboard dismissal:** `Escape` is handled by a `global.stage` handler in addition to the
+  popup's own handler, so it works without a modal grab.
+- **Toggle:** `AppMenu.toggle()` closes immediately when `isOpen` is true and has a re-entrancy
+  guard against rapid clicks.
 
-## Multi-monitor
+## Compatibility
 
-- New **`monitor-mode`** key: `primary` (default), `specific` and `all`.
-- New **`monitor-index`** key to select the specific monitor.
-- PT-BR/EN preferences with a **Multi-monitor** section, including a selector showing name, resolution and the
-  primary marker.
-- In `all`, every screen gets an independent dock with its own geometry, orientation, intellihide and previews.
-- The applications menu (Windows 7/10/11/GNOME), context menus and previews are positioned on the monitor of the
-  clicked button, including secondary screens with different resolutions.
-- Full-bar mode accounts for the GNOME panel height only on the primary monitor.
-
-## Packages
-
-| File | Use |
-| --- | --- |
-| `pad2ps-dock-1.0.1-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
-| `pad2ps-dock_1.0.1_all.deb` | Ubuntu, Debian, Mint |
-| `pad2ps-dock-1.0.1.zip` | Extension for any distro with GNOME Shell 45+ |
-
-Local source install: `./scripts/install-local.sh` (Wayland requires logging out and back in).
-
----
-
-# Pad2PS Dock 1.0.0
-
-Primeira versão pública do dock modular do ecossistema **Pad2PS** para GNOME Shell 45 a 51, em Wayland e X11.
-
-## Destaques
-
-- **Logo oficial no painel:** botão com a logo do Pad2PS Dock (colorida ou simbólica), clique esquerdo para o
-  menu de aplicativos e clique direito para o menu rápido do ecossistema.
-- **Modos Flutuante e Barra Completa** com troca instantânea, cantos arredondados, fundo translúcido, relógio,
-  controles rápidos, alinhamento centralizado ou à esquerda e posição em qualquer borda.
-- **Quatro presets de menu:** Windows 7, Windows 10, Windows 11 e GNOME/iOS (gaveta paginada com pastas
-  automáticas por categoria).
-- **Reversal Icon Theme:** ícones resolvidos pelo tema ativo, atualização em `changed::icon-theme` sem reiniciar
-  o Shell e enquadramento circular opcional para aplicativos sem ícone próprio.
-- **Intellihide**, agrupamento de janelas, contagem de janelas nos indicadores e pré-visualizações ao vivo.
-- **Preferências GTK4/Libadwaita** com cores, opacidade, raio, tamanho, espaçamento, margem, comportamento e
-  idioma (PT-BR / EN), aplicados em tempo real.
-
----
-
-# Pad2PS Dock 1.0.0 (English)
-
-First public release of the **Pad2PS** modular dock for GNOME Shell 45 to 51, on Wayland and X11.
-
-## Highlights
-
-- **Official logo in the panel:** Pad2PS Dock logo button (full colour or symbolic), left click for the
-  applications menu, right click for the ecosystem quick menu.
-- **Floating and Full Bar modes** switched instantly, with rounded corners, translucent background, clock,
-  quick settings, centred or start alignment and any screen edge.
-- **Four menu presets:** Windows 7, Windows 10, Windows 11 and GNOME/iOS (paginated drawer with automatic
-  category folders).
-- **Reversal Icon Theme:** icons resolved through the active theme, refreshed on `changed::icon-theme` with no
-  Shell restart, plus optional circular framing for apps without a dedicated icon.
-- **Intellihide**, window grouping, window counts on indicators and live previews.
-- **GTK4/Libadwaita preferences** for colours, opacity, radius, size, spacing, margin, behaviour and language
-  (PT-BR / EN), applied live.
+All 1.0.1 fixes for GNOME Shell 45–51 are preserved (orientation through
+`Clutter.Orientation`, CSS spacing, `PanelMenu.Button`, Shell 51 `addChrome`,
+`Clutter.ActorAlign`) together with multi-monitor support (`primary`, `specific`, `all`).

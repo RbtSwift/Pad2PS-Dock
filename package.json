@@ -1,6 +1,6 @@
 {
   "name": "pad2ps-dock",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Pad2PS Dock — dock modular para GNOME Shell com menu de aplicativos, multi-monitor e suporte ao Reversal Icon Theme.",
   "private": true,
   "type": "module",

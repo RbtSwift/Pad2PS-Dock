@@ -46,6 +46,7 @@ export class Dock {
         this._appsSyncId = 0;
         this._clockId = 0;
         this._intellihideId = 0;
+        this._fullscreenCheckId = 0;
         this._signals = [];
         this._iconUnsubscribe = null;
         this._lang = resolveLanguage(settings);
@@ -168,6 +169,7 @@ export class Dock {
             struts: false,
             hovered: false,
             revealed: true,
+            fullscreen: this._monitorFullscreen(index),
         };
 
         actor.connect('enter-event', () => {
@@ -241,6 +243,15 @@ export class Dock {
         actor.add_child(bar.quickButton);
 
         this._addChrome(bar);
+
+        // Cold start on a fullscreen monitor: stay hidden until the fullscreen
+        // window leaves, exactly like the runtime transitions.
+        if (bar.fullscreen) {
+            bar.revealed = false;
+            bar.actor.reactive = false;
+            bar.actor.hide();
+        }
+
         return bar;
     }
 
@@ -298,6 +309,7 @@ export class Dock {
         }
 
         this._iconUnsubscribe = this._icons.connect(() => this._syncAppsAll());
+        this._connectFullscreenSignals();
     }
 
     _queueAppsSync() {
@@ -330,6 +342,7 @@ export class Dock {
             this._updateChromeMode(bar);
         }
 
+        this._syncFullscreen();
         this._syncPanelIcon();
         this._syncPanelVisibility();
     }
@@ -823,18 +836,22 @@ export class Dock {
     _addChrome(bar) {
         if (bar.chromeAdded || !bar.actor)
             return;
-        bar.struts = this._settings.get_string('bar-mode') === 'full';
+        // Struts are suspended while a window is fullscreen on this monitor so
+        // games, videos and VMs do not keep an empty reserved strip.
+        bar.struts = this._settings.get_string('bar-mode') === 'full' && !bar.fullscreen;
         // GNOME Shell 51 dropped `affectsInputRegion`; the dock is reactive, so
         // the default input region already covers it on every supported version.
+        // `trackFullscreen` is not relied upon (it fails for strut bars), so the
+        // dock hides itself per monitor through the fullscreen listeners below.
         this._layout.addChrome(bar.actor, {
             affectsStruts: bar.struts,
-            trackFullscreen: true,
+            trackFullscreen: false,
         });
         bar.chromeAdded = true;
     }
 
     _updateChromeMode(bar) {
-        const wantsStruts = this._settings.get_string('bar-mode') === 'full';
+        const wantsStruts = this._settings.get_string('bar-mode') === 'full' && !bar.fullscreen;
         if (bar.chromeAdded && wantsStruts !== bar.struts) {
             this._layout.removeChrome(bar.actor);
             bar.chromeAdded = false;
@@ -843,10 +860,116 @@ export class Dock {
         }
     }
 
+    // ------------------------------------------------------------- fullscreen
+
+    /** True when any window is fullscreen on the given monitor index. */
+    _monitorFullscreen(index) {
+        try {
+            return Boolean(global.display.get_monitor_in_fullscreen(index));
+        } catch {
+            return false;
+        }
+    }
+
+    _connectFullscreenSignals() {
+        const refresh = () => this._queueFullscreenCheck();
+
+        // Meta.Display reports fullscreen, focus and restack changes; the layout
+        // manager reports monitor hotplug. Every connect is guarded because older
+        // Mutter versions do not expose every signal.
+        for (const signal of ['in-fullscreen-changed', 'notify::focus-window', 'restacked']) {
+            try {
+                this._signals.push([global.display, global.display.connect(signal, refresh)]);
+            } catch {
+                // Signal not available on this Mutter version
+            }
+        }
+
+        try {
+            this._signals.push([global.display, global.display.connect('window-created', (display, win) => {
+                this._watchWindow(win);
+                refresh();
+            })]);
+        } catch {
+            // Window tracking is best effort
+        }
+
+        try {
+            this._signals.push([this._layout, this._layout.connect('monitors-changed', refresh)]);
+        } catch {
+            // monitors-changed is optional
+        }
+
+        for (const actor of global.get_window_actors())
+            this._watchWindow(actor.meta_window);
+    }
+
+    _watchWindow(win) {
+        if (!win)
+            return;
+        try {
+            this._signals.push([win, win.connect('notify::fullscreen', () => this._queueFullscreenCheck())]);
+        } catch {
+            // The window may already be gone
+        }
+    }
+
+    _queueFullscreenCheck() {
+        if (this._fullscreenCheckId)
+            return;
+        this._fullscreenCheckId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+            this._fullscreenCheckId = 0;
+            this._syncFullscreen();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _syncFullscreen() {
+        for (const bar of this._bars) {
+            if (!bar.actor)
+                continue;
+            this._applyFullscreen(bar, this._monitorFullscreen(bar.monitorIndex));
+        }
+    }
+
+    /**
+     * Hides the dock completely (and releases its struts) while the monitor has
+     * a fullscreen window, restoring the always-visible dock when it leaves.
+     */
+    _applyFullscreen(bar, fullscreen) {
+        if (bar.fullscreen === fullscreen)
+            return;
+
+        bar.fullscreen = fullscreen;
+
+        if (fullscreen) {
+            if (this._menu?.isOpen)
+                this._menu.close();
+            this._quickMenu?.close();
+            this._closePreview();
+            this._updateChromeMode(bar);
+            bar.revealed = false;
+            bar.actor.reactive = false;
+            bar.actor.opacity = 255;
+            bar.actor.hide();
+            return;
+        }
+
+        this._updateChromeMode(bar);
+        bar.revealed = true;
+        bar.actor.reactive = true;
+        bar.actor.opacity = 255;
+        this._updateGeometry(bar);
+        bar.actor.show();
+    }
+
     // ------------------------------------------------------------ intellihide
 
     _startIntellihide() {
         this._intellihideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+            // Polling is the safety net: even if a Mutter signal is missing, the
+            // per-monitor fullscreen state is re-read four times a second.
+            this._syncFullscreen();
             this._checkIntellihide();
             return GLib.SOURCE_CONTINUE;
         });
@@ -863,6 +986,14 @@ export class Dock {
         for (const bar of this._bars) {
             if (!bar.actor)
                 continue;
+
+            // Fullscreen wins over everything: the dock stays completely hidden
+            // while a game, video or VM is fullscreen on that monitor.
+            if (bar.fullscreen) {
+                if (bar.actor.visible)
+                    bar.actor.hide();
+                continue;
+            }
 
             if (!enabled || menuOpen || bar.hovered) {
                 this._revealBar(bar);
@@ -926,7 +1057,7 @@ export class Dock {
     }
 
     _revealBar(bar) {
-        if (!bar.actor)
+        if (!bar.actor || bar.fullscreen)
             return;
         bar.revealed = true;
         bar.actor.reactive = true;
@@ -1081,7 +1212,7 @@ export class Dock {
         this._menu?.destroy();
         this._menu = null;
 
-        for (const id of [this._appsSyncId, this._previewTimeout, this._clockId, this._intellihideId]) {
+        for (const id of [this._appsSyncId, this._previewTimeout, this._clockId, this._intellihideId, this._fullscreenCheckId]) {
             if (!id)
                 continue;
             try {
@@ -1094,6 +1225,7 @@ export class Dock {
         this._previewTimeout = 0;
         this._clockId = 0;
         this._intellihideId = 0;
+        this._fullscreenCheckId = 0;
 
         if (this._iconUnsubscribe) {
             this._iconUnsubscribe();
