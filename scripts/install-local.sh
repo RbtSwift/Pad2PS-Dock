@@ -31,6 +31,12 @@ if command -v gnome-extensions >/dev/null 2>&1; then
     gnome-extensions enable "$UUID" >/dev/null 2>&1 || true
 fi
 
+# The running Shell only discovers new extensions after a restart, so enable the
+# UUID through GSettings as well to make it active on the next login.
+if command -v gjs >/dev/null 2>&1; then
+    gjs -c "const Gio = imports.gi.Gio; const s = new Gio.Settings({schema_id: 'org.gnome.shell'}); const list = s.get_strv('enabled-extensions'); if (!list.includes('$UUID')) { list.push('$UUID'); s.set_strv('enabled-extensions', list); }" >/dev/null 2>&1 || true
+fi
+
 cat <<'EOF'
 
 Pad2PS Dock instalado.
