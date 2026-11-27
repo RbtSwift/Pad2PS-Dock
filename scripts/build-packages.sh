@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Pad2PS Dock — builds the extension zip, .rpm and .deb packages
+set -euo pipefail
+
+UUID="pad2ps-dock@rbtswift"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+VERSION="$(jq -r '."version-name"' extension/metadata.json)"
+MAINTAINER="Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br>"
+OUT="$ROOT/dist"
+BUILD="$ROOT/build"
+STAGE="$BUILD/stage"
+RPMTOP="$BUILD/rpmbuild"
+
+rm -rf "$OUT" "$BUILD"
+mkdir -p "$OUT" "$STAGE" "$RPMTOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+
+echo "→ Pad2PS Dock $VERSION"
+
+# ---------------------------------------------------------------- extension zip
+rm -f extension/schemas/gschemas.compiled
+glib-compile-schemas extension/schemas
+gnome-extensions pack extension \
+    --schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
+    --extra-source=lib \
+    --extra-source=icons \
+    --out-dir="$OUT" \
+    --force
+
+mv "$OUT/$UUID.shell-extension.zip" "$OUT/pad2ps-dock-$VERSION.zip"
+(cd extension && zip -q -g "$OUT/pad2ps-dock-$VERSION.zip" schemas/gschemas.compiled)
+rm -f extension/schemas/gschemas.compiled
+
+# --------------------------------------------------------------- shared payload
+install_tree() {
+    local dest="$1"
+    install -d "$dest/usr/share/gnome-shell/extensions/$UUID"
+    cp -R extension/. "$dest/usr/share/gnome-shell/extensions/$UUID/"
+    rm -f "$dest/usr/share/gnome-shell/extensions/$UUID/schemas/gschemas.compiled"
+    glib-compile-schemas "$dest/usr/share/gnome-shell/extensions/$UUID/schemas"
+    install -Dm644 assets/logo.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock.svg"
+    install -Dm644 assets/logo-symbolic.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg"
+    install -Dm644 LICENSE "$dest/usr/share/licenses/pad2ps-dock/LICENSE"
+}
+
+install_tree "$STAGE"
+
+# -------------------------------------------------------------------------- RPM
+TARBALL="pad2ps-dock-$VERSION.tar.gz"
+SRCDIR="$BUILD/source/pad2ps-dock-$VERSION"
+mkdir -p "$SRCDIR"
+cp -R extension assets scripts packaging LICENSE README.md Makefile "$SRCDIR/"
+tar -czf "$RPMTOP/SOURCES/$TARBALL" -C "$BUILD/source" "pad2ps-dock-$VERSION"
+
+rpmbuild --define "_topdir $RPMTOP" \
+    --define "pad2ps_version $VERSION" \
+    -bb packaging/rpm/pad2ps-dock.spec >/dev/null
+
+cp "$RPMTOP"/RPMS/noarch/*.rpm "$OUT/"
+
+# -------------------------------------------------------------------------- DEB
+DEBROOT="$BUILD/deb"
+mkdir -p "$DEBROOT/DEBIAN"
+cp -R "$STAGE/usr" "$DEBROOT/"
+
+INSTALLED_SIZE="$(du -sk "$DEBROOT/usr" | cut -f1)"
+
+cat > "$DEBROOT/DEBIAN/control" <<EOF
+Package: pad2ps-dock
+Version: $VERSION
+Section: gnome
+Priority: optional
+Architecture: all
+Depends: gnome-shell (>= 45), glib2.0-bin
+Installed-Size: $INSTALLED_SIZE
+Maintainer: $MAINTAINER
+Homepage: https://pad2ps.com.br/dock
+Description: Pad2PS Dock for GNOME Shell
+ Modular dock with floating and full-bar modes, four applications-menu
+ presets (Windows 7, Windows 10, Windows 11 and GNOME/iOS) and native
+ support for the active icon theme, including Reversal.
+EOF
+
+cat > "$DEBROOT/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+if command -v glib-compile-schemas >/dev/null 2>&1; then
+    glib-compile-schemas /usr/share/gnome-shell/extensions/pad2ps-dock@rbtswift/schemas || true
+fi
+exit 0
+EOF
+
+cat > "$DEBROOT/DEBIAN/postrm" <<'EOF'
+#!/bin/sh
+set -e
+if command -v glib-compile-schemas >/dev/null 2>&1; then
+    glib-compile-schemas /usr/share/gnome-shell/extensions/pad2ps-dock@rbtswift/schemas || true
+fi
+exit 0
+EOF
+
+chmod 755 "$DEBROOT/DEBIAN/postinst" "$DEBROOT/DEBIAN/postrm"
+(cd "$DEBROOT" && find usr -type f -print0 | xargs -0 md5sum > DEBIAN/md5sums)
+
+(cd "$DEBROOT" && tar -czf "$BUILD/control.tar.gz" -C DEBIAN .)
+(cd "$DEBROOT" && tar -czf "$BUILD/data.tar.gz" usr)
+echo "2.0" > "$BUILD/debian-binary"
+
+(cd "$BUILD" && ar rcs "$OUT/pad2ps-dock_${VERSION}_all.deb" debian-binary control.tar.gz data.tar.gz)
+
+echo
+echo "Artefatos gerados em dist/:"
+ls -1sh "$OUT"

@@ -1,0 +1,50 @@
+%global uuid pad2ps-dock@rbtswift
+%global debug_package %{nil}
+
+Name:           pad2ps-dock
+Version:        %{pad2ps_version}
+Release:        1%{?dist}
+Summary:        Pad2PS Dock for GNOME Shell
+License:        MIT
+URL:            https://pad2ps.com.br/dock
+Source0:        %{name}-%{version}.tar.gz
+BuildArch:      noarch
+Requires:       gnome-shell >= 45
+Requires:       glib2 >= 2.76
+
+%description
+Modular dock for GNOME Shell with floating and full-bar modes, four
+applications-menu presets (Windows 7, Windows 10, Windows 11 and GNOME/iOS),
+active icon theme resolution and native support for Reversal Icon Theme.
+
+%prep
+%setup -q
+
+%build
+glib-compile-schemas extension/schemas
+
+%install
+mkdir -p %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}
+cp -R extension/. %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
+mkdir -p %{buildroot}%{_datadir}/icons/hicolor/scalable/apps
+install -m644 assets/logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock.svg
+install -m644 assets/logo-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
+mkdir -p %{buildroot}%{_licensedir}/%{name}
+install -m644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
+
+%post
+glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
+
+%postun
+glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
+
+%files
+%doc README.md
+%license LICENSE
+%{_datadir}/gnome-shell/extensions/%{uuid}
+%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock.svg
+%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
+
+%changelog
+* Thu Nov 27 2025 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.0-1
+- Initial release: floating and full bar modes, four menu presets, Reversal support.

@@ -1,0 +1,166 @@
+import Clutter from 'gi://Clutter';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+/**
+ * Lightweight popup surface used by the applications menu, the dock previews
+ * and the quick menu. It draws a dismiss layer over the monitor, grabs input
+ * when the Shell allows it and closes on Escape or on an outside click.
+ */
+export class Popup {
+    constructor({ styleClass = 'pad2ps-dock-popup', onClose = null, autoDestroy = false } = {}) {
+        this._onClose = onClose;
+        this._autoDestroy = autoDestroy;
+        this._destroyed = false;
+        this._opened = false;
+        this._modal = false;
+        this._keyId = 0;
+
+        this._dismiss = new St.Widget({
+            reactive: true,
+            can_focus: false,
+            style_class: 'pad2ps-dock-dismiss',
+        });
+        this._dismiss.hide();
+        this._dismiss.connect('button-press-event', () => {
+            this.close();
+            return Clutter.EVENT_STOP;
+        });
+
+        this.actor = new St.BoxLayout({
+            vertical: true,
+            reactive: true,
+            can_focus: true,
+            style_class: styleClass,
+            clip_to_allocation: false,
+        });
+        this.actor.hide();
+        this.actor.connect('key-press-event', (actor, event) => {
+            if (event.get_key_symbol() === Clutter.KEY_Escape) {
+                this.close();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        Main.uiGroup.add_child(this._dismiss);
+        Main.uiGroup.add_child(this.actor);
+    }
+
+    get isOpen() {
+        return this._opened;
+    }
+
+    setContent(child) {
+        this.actor.destroy_all_children();
+        if (child)
+            this.actor.add_child(child);
+    }
+
+    /**
+     * @param {St.Widget} anchor actor the popup should be attached to
+     * @param {{side?: string, gap?: number, alignStart?: boolean}} options
+     *   side: 'above' | 'below' | 'left' | 'right'
+     */
+    open(anchor, { side = 'below', gap = 8, alignStart = true } = {}) {
+        if (this._opened)
+            this.close();
+        if (!anchor)
+            return;
+
+        const monitor = Main.layoutManager.primaryMonitor ?? Main.layoutManager.currentMonitor;
+        const [ax, ay] = anchor.get_transformed_position();
+        const aw = anchor.width ?? 0;
+        const ah = anchor.height ?? 0;
+
+        this._dismiss.set_position(monitor.x, monitor.y);
+        this._dismiss.set_size(monitor.width, monitor.height);
+        this._dismiss.show();
+
+        const [, natWidth] = this.actor.get_preferred_width(-1);
+        const [, natHeight] = this.actor.get_preferred_height(-1);
+        const width = Math.min(natWidth, monitor.width - 24);
+        const height = Math.min(natHeight, monitor.height - 48);
+
+        let x;
+        let y;
+        if (side === 'above') {
+            x = ax + aw / 2 - width / 2;
+            y = ay - height - gap;
+        } else if (side === 'left') {
+            x = ax - width - gap;
+            y = ay + ah / 2 - height / 2;
+        } else if (side === 'right') {
+            x = ax + aw + gap;
+            y = ay + ah / 2 - height / 2;
+        } else {
+            x = alignStart ? ax : ax + aw / 2 - width / 2;
+            y = ay + ah + gap;
+        }
+
+        const margin = 8;
+        x = Math.round(Math.min(Math.max(x, monitor.x + margin), monitor.x + monitor.width - width - margin));
+        y = Math.round(Math.min(Math.max(y, monitor.y + margin), monitor.y + monitor.height - height - margin));
+
+        this.actor.set_position(x, y);
+        this.actor.set_size(width, height);
+        this.actor.show();
+        this.actor.opacity = 0;
+        this.actor.ease({ opacity: 255, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD });
+
+        try {
+            this._modal = Main.pushModal(this.actor, { actionMode: Shell.ActionMode.POPUP });
+        } catch {
+            this._modal = false;
+        }
+
+        this.actor.grab_key_focus();
+        this._keyId = 0;
+        this._opened = true;
+
+        if (this._onOpen)
+            this._onOpen();
+    }
+
+    close() {
+        if (!this._opened)
+            return;
+
+        this._opened = false;
+        this._dismiss.hide();
+        this.actor.hide();
+        this.actor.opacity = 255;
+
+        if (this._modal) {
+            try {
+                Main.popModal(this.actor);
+            } catch {
+                // Ignore stale modal grabs
+            }
+            this._modal = false;
+        }
+
+        if (this._keyId) {
+            global.stage.disconnect(this._keyId);
+            this._keyId = 0;
+        }
+
+        if (this._onClose)
+            this._onClose();
+
+        if (this._autoDestroy)
+            this.destroy();
+    }
+
+    destroy() {
+        if (this._destroyed)
+            return;
+        this._destroyed = true;
+        this.close();
+        this._dismiss.destroy();
+        this.actor.destroy();
+        this._onClose = null;
+    }
+}

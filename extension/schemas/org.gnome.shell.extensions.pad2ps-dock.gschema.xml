@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="pad2ps-dock">
+  <schema id="org.gnome.shell.extensions.pad2ps-dock" path="/org/gnome/shell/extensions/pad2ps-dock/">
+    <key name="bar-mode" type="s">
+      <choices>
+        <choice value="floating"/>
+        <choice value="full"/>
+      </choices>
+      <default>'floating'</default>
+      <summary>Bar mode</summary>
+      <description>Floating draws a centered island; full stretches the dock across the whole edge.</description>
+    </key>
+
+    <key name="bar-position" type="s">
+      <choices>
+        <choice value="bottom"/>
+        <choice value="top"/>
+        <choice value="left"/>
+        <choice value="right"/>
+      </choices>
+      <default>'bottom'</default>
+      <summary>Dock edge</summary>
+      <description>Screen edge where the dock is anchored.</description>
+    </key>
+
+    <key name="bar-alignment" type="s">
+      <choices>
+        <choice value="center"/>
+        <choice value="start"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Dock alignment</summary>
+      <description>Alignment of the dock items along the selected edge.</description>
+    </key>
+
+    <key name="menu-preset" type="s">
+      <choices>
+        <choice value="gnome"/>
+        <choice value="windows11"/>
+        <choice value="windows10"/>
+        <choice value="windows7"/>
+      </choices>
+      <default>'gnome'</default>
+      <summary>Applications menu preset</summary>
+      <description>Layout used by the applications menu opened from the dock logo.</description>
+    </key>
+
+    <key name="background-style" type="s">
+      <choices>
+        <choice value="pad2ps"/>
+        <choice value="solid"/>
+        <choice value="gradient"/>
+      </choices>
+      <default>'pad2ps'</default>
+      <summary>Background style</summary>
+      <description>Official Pad2PS dark/magenta, a solid color, or a gradient built from the background and accent colors.</description>
+    </key>
+
+    <key name="background-color" type="s">
+      <default>'#121218'</default>
+      <summary>Background color</summary>
+      <description>Base color used by solid and gradient backgrounds.</description>
+    </key>
+
+    <key name="accent-color" type="s">
+      <default>'#ec4899'</default>
+      <summary>Accent color</summary>
+      <description>Highlight color for indicators, hover states and the active module.</description>
+    </key>
+
+    <key name="opacity" type="d">
+      <default>0.92</default>
+      <range min="0.30" max="1.0"/>
+      <summary>Background opacity</summary>
+      <description>Opacity of the dock background, from 0.30 to 1.0.</description>
+    </key>
+
+    <key name="corner-radius" type="i">
+      <default>22</default>
+      <range min="0" max="40"/>
+      <summary>Corner radius</summary>
+      <description>Corner radius of the floating dock, in pixels.</description>
+    </key>
+
+    <key name="icon-size" type="i">
+      <default>32</default>
+      <range min="20" max="64"/>
+      <summary>Icon size</summary>
+      <description>Size of dock application icons, in pixels.</description>
+    </key>
+
+    <key name="spacing" type="i">
+      <default>6</default>
+      <range min="0" max="20"/>
+      <summary>Item spacing</summary>
+      <description>Spacing between dock items, in pixels.</description>
+    </key>
+
+    <key name="margin" type="i">
+      <default>12</default>
+      <range min="0" max="64"/>
+      <summary>Screen margin</summary>
+      <description>Distance between the floating dock and the screen edge, in pixels.</description>
+    </key>
+
+    <key name="intellihide" type="b">
+      <default>false</default>
+      <summary>Intelligent hide</summary>
+      <description>Hide the dock when a window overlaps it and reveal it when the pointer reaches the edge.</description>
+    </key>
+
+    <key name="group-windows" type="b">
+      <default>true</default>
+      <summary>Group windows</summary>
+      <description>Group all windows of the same application into a single dock item.</description>
+    </key>
+
+    <key name="show-clock" type="b">
+      <default>true</default>
+      <summary>Show clock</summary>
+      <description>Show the date and time area in full bar mode.</description>
+    </key>
+
+    <key name="show-quick-settings" type="b">
+      <default>true</default>
+      <summary>Show quick settings</summary>
+      <description>Show the quick settings button in full bar mode.</description>
+    </key>
+
+    <key name="show-separator" type="b">
+      <default>true</default>
+      <summary>Show separator</summary>
+      <description>Draw a separator between pinned applications and running windows.</description>
+    </key>
+
+    <key name="show-window-previews" type="b">
+      <default>true</default>
+      <summary>Show window previews</summary>
+      <description>Show live window thumbnails when hovering a running application.</description>
+    </key>
+
+    <key name="circularize-icons" type="b">
+      <default>true</default>
+      <summary>Circular framing for unsupported icons</summary>
+      <description>Place applications without a themed icon inside a circular accent frame to match Reversal-style icon sets.</description>
+    </key>
+
+    <key name="panel-button" type="b">
+      <default>true</default>
+      <summary>Show panel button</summary>
+      <description>Show the Pad2PS Dock logo button in the GNOME top bar.</description>
+    </key>
+
+    <key name="panel-icon-style" type="s">
+      <choices>
+        <choice value="color"/>
+        <choice value="symbolic"/>
+      </choices>
+      <default>'color'</default>
+      <summary>Panel icon style</summary>
+      <description>Use the full-color logo or the adaptive symbolic variant in the top bar.</description>
+    </key>
+
+    <key name="language" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="pt"/>
+        <choice value="en"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Language</summary>
+      <description>Language used by the dock menus and preferences.</description>
+    </key>
+  </schema>
+</schemalist>

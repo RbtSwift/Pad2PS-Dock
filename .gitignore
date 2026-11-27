@@ -1,0 +1,8 @@
+build/
+dist/
+*.zip
+*.rpm
+*.deb
+extension/schemas/gschemas.compiled
+node_modules/
+.DS_Store

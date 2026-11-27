@@ -1,0 +1,11 @@
+{
+  "uuid": "pad2ps-dock@rbtswift",
+  "name": "Pad2PS Dock",
+  "description": "Dock modular para GNOME Shell com menu de aplicativos em quatro presets (Windows 7, 10, 11 e GNOME/iOS), modos flutuante e barra completa, ícones adaptativos ao tema ativo e suporte nativo ao Reversal Icon Theme.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
+  "gettext-domain": "pad2ps-dock",
+  "url": "https://github.com/RbtSwift/Pad2PS-Dock",
+  "version": 1,
+  "version-name": "1.0.0"
+}
