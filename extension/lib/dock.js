@@ -316,7 +316,8 @@ export class Dock {
         });
 
         const box = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-item-box' });
-        box.add_child(this._icons.createAppIcon(app, iconSize));
+        const icon = this._icons.createAppIcon(app, iconSize);
+        box.add_child(icon);
 
         const indicator = new St.Widget({ style_class: 'pad2ps-dock-indicator' });
         indicator.set_size(4, 4);
@@ -340,11 +341,23 @@ export class Dock {
         });
         button.connect('enter-event', () => {
             this._hovering = true;
+            icon.ease({
+                scale_x: 1.12,
+                scale_y: 1.12,
+                duration: 130,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
             this._schedulePreview(item);
             return Clutter.EVENT_PROPAGATE;
         });
         button.connect('leave-event', () => {
             this._hovering = false;
+            icon.ease({
+                scale_x: 1,
+                scale_y: 1,
+                duration: 130,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
             this._cancelPreview();
             return Clutter.EVENT_PROPAGATE;
         });
@@ -364,6 +377,13 @@ export class Dock {
             item.windows = windows;
             item.indicator.visible = count > 0;
             item.indicator.set_size(count > 1 ? 12 : 4, 4);
+
+            const focused = this._windowTracker.focus_app === item.app;
+            if (focused)
+                item.button.add_style_class_name('pad2ps-dock-item-focused');
+            else
+                item.button.remove_style_class_name('pad2ps-dock-item-focused');
+
             item.button.add_style_class_name(count > 0 ? 'pad2ps-dock-item-running' : 'pad2ps-dock-item-idle');
             if (count > 0)
                 item.button.remove_style_class_name('pad2ps-dock-item-idle');
@@ -829,7 +849,19 @@ export class Dock {
         content.add_child(new St.Widget({ style_class: 'pad2ps-dock-divider' }));
         content.add_child(new St.Label({ text: t(this._lang, 'menu.pad2ps'), style_class: 'pad2ps-dock-section-label' }));
 
-        const pad2psApps = this._appSystem.get_running().filter((app) => app.get_id().includes('pad2ps'));
+        const pad2psApps = [];
+        try {
+            for (const info of Gio.AppInfo.get_all()) {
+                if (!info.should_show() || !(info.get_id() ?? '').toLowerCase().includes('pad2ps'))
+                    continue;
+                const app = this._appSystem.lookup_app(info.get_id());
+                if (app && !pad2psApps.includes(app))
+                    pad2psApps.push(app);
+            }
+        } catch {
+            // Ignore app enumeration failures
+        }
+
         for (const app of pad2psApps) {
             content.add_child(this._contextRow('application-x-executable-symbolic', app.get_name(), () => {
                 this._quickMenu.close();

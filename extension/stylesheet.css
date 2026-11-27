@@ -68,6 +68,11 @@
     background-color: rgba(255, 255, 255, 0.16);
 }
 
+.pad2ps-dock-item-focused {
+    background-color: rgba(236, 72, 153, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.32);
+}
+
 .pad2ps-dock-item-box {
     spacing: 2px;
 }
