@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
@@ -76,8 +77,8 @@ export class IconProvider {
         const framed = this._settings.get_boolean('circularize-icons') && !this.hasThemedIcon(app);
         const tile = new St.Bin({
             style_class: 'pad2ps-dock-icon-tile',
-            x_align: St.Align.MIDDLE,
-            y_align: St.Align.MIDDLE,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
             x_expand: false,
             y_expand: false,
         });
@@ -91,8 +92,8 @@ export class IconProvider {
             const accent = accentColor(this._settings);
             const plate = new St.Bin({
                 style_class: 'pad2ps-dock-icon-frame',
-                x_align: St.Align.MIDDLE,
-                y_align: St.Align.MIDDLE,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
             });
             plate.set_size(size + 8, size + 8);
             plate.style = `border-radius: ${Math.round((size + 8) / 2)}px; border: 1px solid ${rgba(accent, 0.35)}; background-color: ${rgba(accent, 0.12)};`;

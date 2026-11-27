@@ -46,5 +46,9 @@ glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
 %{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 
 %changelog
+* Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.1-1
+- GNOME Shell 51 compatibility (St.BoxLayout orientation, PanelMenu.Button panel
+  indicator, current addChrome parameters) and multi-monitor support.
+
 * Thu Nov 27 2025 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.0-1
 - Initial release: floating and full bar modes, four menu presets, Reversal support.

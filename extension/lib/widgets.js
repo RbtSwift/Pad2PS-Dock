@@ -1,10 +1,13 @@
+import Clutter from 'gi://Clutter';
 import St from 'gi://St';
+
+import { box as createBox } from './layout.js';
 
 export function sectionLabel(text, styleClass = 'pad2ps-dock-section-label') {
     return new St.Label({
         text,
         style_class: styleClass,
-        x_align: St.Align.START,
+        x_align: Clutter.ActorAlign.START,
     });
 }
 
@@ -35,7 +38,7 @@ export function scrollArea(child, { hscroll = false } = {}) {
 }
 
 export function iconButton({ iconName = null, gicon = null, size = 18, label = null, styleClass = 'pad2ps-dock-icon-button' } = {}) {
-    const box = new St.BoxLayout({ vertical: label !== null, style_class: 'pad2ps-dock-icon-button-box' });
+    const box = createBox({ vertical: label !== null, style_class: 'pad2ps-dock-icon-button-box' });
     const icon = iconName
         ? new St.Icon({ icon_name: iconName, icon_size: size, style_class: 'pad2ps-dock-icon' })
         : new St.Icon({ gicon, icon_size: size, style_class: 'pad2ps-dock-icon' });
@@ -56,20 +59,20 @@ export function iconButton({ iconName = null, gicon = null, size = 18, label = n
 }
 
 export function appRow(app, icons, { size = 28, subtitle = null } = {}) {
-    const box = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-app-row-box' });
+    const box = createBox({ vertical: false, style_class: 'pad2ps-dock-app-row-box' });
     box.add_child(icons.createAppIcon(app, size));
 
-    const text = new St.BoxLayout({ vertical: true, x_expand: true, style_class: 'pad2ps-dock-app-row-text' });
+    const text = createBox({ vertical: true, x_expand: true, style_class: 'pad2ps-dock-app-row-text' });
     text.add_child(new St.Label({
         text: app.get_name(),
         style_class: 'pad2ps-dock-app-row-title',
-        x_align: St.Align.START,
+        x_align: Clutter.ActorAlign.START,
     }));
     if (subtitle) {
         text.add_child(new St.Label({
             text: subtitle,
             style_class: 'pad2ps-dock-app-row-subtitle',
-            x_align: St.Align.START,
+            x_align: Clutter.ActorAlign.START,
         }));
     }
     box.add_child(text);
@@ -84,10 +87,10 @@ export function appRow(app, icons, { size = 28, subtitle = null } = {}) {
 }
 
 export function appTile(app, icons, { size = 40, label = true, width = 96, height = 96 } = {}) {
-    const box = new St.BoxLayout({
+    const box = createBox({
         vertical: true,
         style_class: 'pad2ps-dock-tile-box',
-        x_align: St.Align.MIDDLE,
+        x_align: Clutter.ActorAlign.CENTER,
     });
     box.add_child(icons.createAppIcon(app, size));
 
@@ -95,7 +98,7 @@ export function appTile(app, icons, { size = 40, label = true, width = 96, heigh
         const name = new St.Label({
             text: app.get_name(),
             style_class: 'pad2ps-dock-tile-label',
-            x_align: St.Align.MIDDLE,
+            x_align: Clutter.ActorAlign.CENTER,
         });
         try {
             name.clutter_text.ellipsize = 3;
@@ -117,11 +120,9 @@ export function appTile(app, icons, { size = 40, label = true, width = 96, heigh
 }
 
 export function grid(children, columns, { gap = 8 } = {}) {
-    const container = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-grid' });
-    container.spacing = gap;
+    const container = createBox({ vertical: true, style_class: 'pad2ps-dock-grid', spacing: gap });
     for (let index = 0; index < children.length; index += columns) {
-        const row = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-grid-row' });
-        row.spacing = gap;
+        const row = createBox({ vertical: false, style_class: 'pad2ps-dock-grid-row', spacing: gap });
         for (const child of children.slice(index, index + columns))
             row.add_child(child);
         container.add_child(row);

@@ -125,6 +125,19 @@ export default class Pad2PSDockPreferences extends ExtensionPreferences {
         this._switch(bar, 'show-quick-settings', t(lang, 'prefs.showQuick'));
         this._switch(bar, 'show-separator', t(lang, 'prefs.showSeparator'));
 
+        const monitors = new Adw.PreferencesGroup({
+            title: t(lang, 'prefs.monitors'),
+            description: t(lang, 'prefs.monitorsDesc'),
+        });
+        page.add(monitors);
+
+        this._combo(monitors, 'monitor-mode', t(lang, 'prefs.monitorMode'), t(lang, 'prefs.monitor.hint'), [
+            ['primary', t(lang, 'prefs.monitorMode.primary')],
+            ['specific', t(lang, 'prefs.monitorMode.specific')],
+            ['all', t(lang, 'prefs.monitorMode.all')],
+        ]);
+        this._monitorCombo(monitors, lang);
+
         const panel = new Adw.PreferencesGroup({ title: t(lang, 'prefs.panelButton') });
         page.add(panel);
 
@@ -167,7 +180,7 @@ export default class Pad2PSDockPreferences extends ExtensionPreferences {
 
         about.add(new Adw.ActionRow({
             title: t(lang, 'prefs.version'),
-            subtitle: this.metadata['version-name'] ?? '1.0.0',
+            subtitle: this.metadata['version-name'] ?? '1.0.1',
         }));
 
         about.add(this._linkRow(t(lang, 'prefs.openPortal'), 'https://pad2ps.com.br'));
@@ -204,6 +217,50 @@ export default class Pad2PSDockPreferences extends ExtensionPreferences {
             if (selected)
                 this._settings.set_string(key, selected[0]);
         });
+
+        group.add(row);
+        return row;
+    }
+
+    /**
+     * Lists the connected monitors as reported by GDK, so the specific-monitor
+     * mode uses the same indexes the Shell hands to the extension.
+     */
+    _monitorCombo(group, lang) {
+        const row = new Adw.ComboRow({ title: t(lang, 'prefs.monitor') });
+        const display = Gdk.Display.get_default();
+
+        const rebuild = () => {
+            const labels = [];
+            try {
+                const monitors = display?.get_monitors?.();
+                if (monitors) {
+                    for (let index = 0; index < monitors.get_n_items(); index++) {
+                        const monitor = monitors.get_item(index);
+                        const geometry = monitor.get_geometry();
+                        const primary = monitor.is_primary?.() ? ` ${t(lang, 'prefs.monitor.primary')}` : '';
+                        labels.push(`Monitor ${index + 1} · ${geometry.width}×${geometry.height}${primary}`);
+                    }
+                }
+            } catch {
+                // Fall through to the single-monitor label
+            }
+
+            if (!labels.length)
+                labels.push('Monitor 1');
+
+            row.model = Gtk.StringList.new(labels);
+            const saved = this._settings.get_int('monitor-index');
+            row.selected = Math.min(Math.max(saved, 0), labels.length - 1);
+        };
+
+        rebuild();
+        row.connect('notify::selected', () => this._settings.set_int('monitor-index', row.selected));
+        try {
+            display?.connect('monitors-changed', () => rebuild());
+        } catch {
+            // Older GDK releases may not expose the signal
+        }
 
         group.add(row);
         return row;

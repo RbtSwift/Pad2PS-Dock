@@ -6,7 +6,7 @@
 
 **Dock modular para GNOME Shell com quatro menus de aplicativos, dois modos de barra e suporte nativo ao Reversal Icon Theme.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.1-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-121218?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
@@ -55,6 +55,9 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
   de terceiros sem ícone próprio no tema.
 - **Intellihide, agrupamento e pré-visualizações:** ocultação inteligente quando uma janela cobre a dock,
   agrupamento por aplicativo, contagem de janelas no indicador e miniaturas ao vivo ao passar o mouse.
+- **Multi-monitor:** exibe a dock no **monitor principal**, em um **monitor específico** ou em **todos os monitores**,
+  com posicionamento e ocultação independentes por tela. Menus, menus de contexto e pré-visualizações abrem sempre
+  no monitor do botão clicado, respeitando a resolução e as coordenadas de cada tela.
 - **Painel de preferências GTK4/Libadwaita:** cores (sólida, gradiente ou Pad2PS Dark/Magenta), opacidade,
   raio, tamanho dos ícones, espaçamento, margem, posição, presets, idioma e comportamento — tudo em tempo real.
 - **Bilíngue:** interface do menu e preferências em **PT-BR** e **EN**, com opção de seguir o idioma do sistema.
@@ -68,9 +71,9 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.0_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.0.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.1-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.1_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.1.zip` |
 
 **2. Instalação local a partir do código**
 
@@ -98,7 +101,7 @@ Requisitos: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq
 e `ar`/`tar` (para `.deb`).
 
 ```bash
-make build        # compila o schema e gera dist/pad2ps-dock-1.0.0.zip
+make build        # compila o schema e gera dist/pad2ps-dock-1.0.1.zip
 make packages     # gera .zip, .rpm e .deb em dist/
 make install      # instala localmente e habilita a extensão
 make clean        # remove artefatos de build
@@ -172,6 +175,9 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
   **“Frame unsupported icons in circular style”** standardizes third-party apps without a dedicated theme icon.
 - **Intellihide, grouping and previews:** hides the dock when a window covers it, groups windows per app, shows
   window counts on the indicator and renders live thumbnails on hover.
+- **Multi-monitor:** shows the dock on the **primary monitor**, on a **specific monitor** or on **every monitor**,
+  with independent positioning and intellihide per screen. Menus, context menus and previews always open on the
+  monitor of the clicked button, honouring each screen's resolution and coordinates.
 - **GTK4/Libadwaita preferences:** colours (solid, gradient or Pad2PS Dark/Magenta), opacity, radius, icon size,
   spacing, margin, edge, presets, language and behaviour — all applied live.
 - **Bilingual:** menu and preferences in **PT-BR** and **EN**, with a follow-system option.
@@ -185,9 +191,9 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 
 | Format | Command |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.0_all.deb` |
-| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.0.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.1-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.1_all.deb` |
+| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.1.zip` |
 
 **2. Local installation from source**
 
@@ -214,7 +220,7 @@ Requirements: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `
 and `ar`/`tar` (for `.deb`).
 
 ```bash
-make build        # compiles the schema and writes dist/pad2ps-dock-1.0.0.zip
+make build        # compiles the schema and writes dist/pad2ps-dock-1.0.1.zip
 make packages     # builds .zip, .rpm and .deb into dist/
 make install      # installs locally and enables the extension
 make clean        # removes build artefacts

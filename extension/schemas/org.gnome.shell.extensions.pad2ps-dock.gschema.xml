@@ -96,6 +96,24 @@
       <description>Spacing between dock items, in pixels.</description>
     </key>
 
+    <key name="monitor-mode" type="s">
+      <choices>
+        <choice value="primary"/>
+        <choice value="specific"/>
+        <choice value="all"/>
+      </choices>
+      <default>'primary'</default>
+      <summary>Multi-monitor display</summary>
+      <description>Show the dock on the primary monitor, on one specific monitor, or on every connected monitor with independent positioning.</description>
+    </key>
+
+    <key name="monitor-index" type="i">
+      <default>0</default>
+      <range min="0" max="16"/>
+      <summary>Dock monitor</summary>
+      <description>Zero-based index of the monitor that hosts the dock when the multi-monitor mode is set to a specific monitor.</description>
+    </key>
+
     <key name="margin" type="i">
       <default>12</default>
       <range min="0" max="64"/>

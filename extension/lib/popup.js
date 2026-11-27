@@ -4,6 +4,34 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { box as createBox } from './layout.js';
+
+/**
+ * Returns the monitor that contains the anchor, so menus and previews opened
+ * from a dock on a secondary screen stay on that screen instead of jumping to
+ * the primary monitor.
+ */
+export function monitorForActor(actor) {
+    const layout = Main.layoutManager;
+    const monitors = layout.monitors ?? [];
+    const fallback = layout.primaryMonitor ?? monitors[0] ?? null;
+    if (!actor || !monitors.length)
+        return fallback;
+
+    try {
+        const [x, y] = actor.get_transformed_position();
+        const width = actor.width ?? 0;
+        const height = actor.height ?? 0;
+        const cx = x + width / 2;
+        const cy = y + height / 2;
+        return monitors.find((monitor) =>
+            cx >= monitor.x && cx < monitor.x + monitor.width &&
+            cy >= monitor.y && cy < monitor.y + monitor.height) ?? fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 /**
  * Lightweight popup surface used by the applications menu, the dock previews
  * and the quick menu. It draws a dismiss layer over the monitor, grabs input
@@ -29,7 +57,7 @@ export class Popup {
             return Clutter.EVENT_STOP;
         });
 
-        this.actor = new St.BoxLayout({
+        this.actor = createBox({
             vertical: true,
             reactive: true,
             can_focus: true,
@@ -70,7 +98,10 @@ export class Popup {
         if (!anchor)
             return;
 
-        const monitor = Main.layoutManager.primaryMonitor ?? Main.layoutManager.currentMonitor;
+        const monitor = monitorForActor(anchor) ?? Main.layoutManager.currentMonitor;
+        if (!monitor)
+            return;
+
         const [ax, ay] = anchor.get_transformed_position();
         const aw = anchor.width ?? 0;
         const ah = anchor.height ?? 0;

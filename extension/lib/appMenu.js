@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -6,6 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { resolveLanguage, t } from './i18n.js';
+import { box as createBox } from './layout.js';
 import { launchTerminal, openSettings, openUri, powerAction } from './power.js';
 import { Popup } from './popup.js';
 import { appRow, appTile, divider, grid, iconButton, scrollArea, sectionLabel } from './widgets.js';
@@ -309,9 +311,9 @@ export class AppMenu {
     }
 
     _linkRow(iconName, label, callback, styleClass = 'pad2ps-dock-row-button') {
-        const box = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-link-row-box' });
+        const box = createBox({ vertical: false, style_class: 'pad2ps-dock-link-row-box' });
         box.add_child(new St.Icon({ icon_name: iconName, icon_size: 16, style_class: 'pad2ps-dock-link-icon' }));
-        box.add_child(new St.Label({ text: label, style_class: 'pad2ps-dock-link-label', x_expand: true, x_align: St.Align.START }));
+        box.add_child(new St.Label({ text: label, style_class: 'pad2ps-dock-link-label', x_expand: true, x_align: Clutter.ActorAlign.START }));
         const button = new St.Button({
             style_class: styleClass,
             can_focus: true,
@@ -339,7 +341,7 @@ export class AppMenu {
     }
 
     _placeRows() {
-        const box = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-link-list' });
+        const box = createBox({ vertical: true, style_class: 'pad2ps-dock-link-list' });
         for (const [key, directory, icon, explicitPath] of this._places()) {
             const file = explicitPath ? Gio.File.new_for_path(explicitPath) : specialDir(directory);
             box.add_child(this._linkRow(icon, t(this._lang, key), () => openUri(file.get_uri())));
@@ -348,7 +350,7 @@ export class AppMenu {
     }
 
     _systemRows() {
-        const box = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-link-list' });
+        const box = createBox({ vertical: true, style_class: 'pad2ps-dock-link-list' });
         box.add_child(this._linkRow('applications-system-symbolic', t(this._lang, 'menu.settings'), () => openSettings()));
         box.add_child(this._linkRow('utilities-terminal-symbolic', t(this._lang, 'menu.terminal'), () => launchTerminal()));
         box.add_child(this._linkRow('preferences-other-symbolic', t(this._lang, 'menu.dockSettings'), () => this._extension.openPreferences()));
@@ -357,7 +359,7 @@ export class AppMenu {
     }
 
     _powerRow() {
-        const box = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-power' });
+        const box = createBox({ vertical: false, style_class: 'pad2ps-dock-power' });
         for (const [action, icon] of POWER_ACTIONS) {
             const button = iconButton({
                 iconName: icon,
@@ -375,12 +377,12 @@ export class AppMenu {
     }
 
     _header(title) {
-        const box = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-menu-header' });
+        const box = createBox({ vertical: false, style_class: 'pad2ps-dock-menu-header' });
         box.add_child(new St.Icon({
             gicon: Gio.icon_new_for_string(`${this._extension.path}/icons/pad2ps-dock.svg`),
             icon_size: 22,
         }));
-        box.add_child(new St.Label({ text: title, style_class: 'pad2ps-dock-menu-title', x_expand: true, x_align: St.Align.START }));
+        box.add_child(new St.Label({ text: title, style_class: 'pad2ps-dock-menu-title', x_expand: true, x_align: Clutter.ActorAlign.START }));
         return box;
     }
 
@@ -394,7 +396,7 @@ export class AppMenu {
     }
 
     _listBody(apps) {
-        const list = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-list' });
+        const list = createBox({ vertical: true, style_class: 'pad2ps-dock-list' });
         for (const app of apps) {
             const button = this._appButton(app, { size: 28 });
             list.add_child(button);
@@ -404,7 +406,7 @@ export class AppMenu {
     }
 
     _alphabeticalBody(apps, { page = null, columns = 1 } = {}) {
-        const container = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-list' });
+        const container = createBox({ vertical: true, style_class: 'pad2ps-dock-list' });
         let currentLetter = '';
 
         for (const app of apps) {
@@ -446,15 +448,15 @@ export class AppMenu {
 
     _buildWindows7() {
         const apps = listApplications();
-        const root = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win7' });
+        const root = createBox({ vertical: false, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win7' });
 
-        const mainColumn = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-column', x_expand: true });
+        const mainColumn = createBox({ vertical: true, style_class: 'pad2ps-dock-column', x_expand: true });
         mainColumn.add_child(this._label('menu.allApps'));
         mainColumn.add_child(scrollArea(this._listBody(apps)));
         mainColumn.add_child(this._searchEntry());
         mainColumn.add_child(this._empty());
 
-        const sideColumn = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-side pad2ps-dock-column' });
+        const sideColumn = createBox({ vertical: true, style_class: 'pad2ps-dock-side pad2ps-dock-column' });
         sideColumn.add_child(this._label('menu.places'));
         sideColumn.add_child(this._placeRows());
 
@@ -481,15 +483,15 @@ export class AppMenu {
             .filter((app, index, list) => list.indexOf(app) === index)
             .slice(0, 9);
 
-        const root = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win10' });
+        const root = createBox({ vertical: false, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win10' });
 
-        const listColumn = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-column', x_expand: true });
+        const listColumn = createBox({ vertical: true, style_class: 'pad2ps-dock-column', x_expand: true });
         listColumn.add_child(this._header('Pad2PS'));
         listColumn.add_child(this._searchEntry());
         listColumn.add_child(scrollArea(this._alphabeticalBody(apps)));
         listColumn.add_child(this._empty());
 
-        const tilesColumn = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-side pad2ps-dock-column' });
+        const tilesColumn = createBox({ vertical: true, style_class: 'pad2ps-dock-side pad2ps-dock-column' });
         tilesColumn.add_child(this._label('menu.pinned'));
         if (tileApps.length)
             tilesColumn.add_child(this._tilesBody(tileApps, { columns: 3 }));
@@ -514,9 +516,9 @@ export class AppMenu {
         const pinned = [...favorites, ...apps.filter((app) => !favorites.includes(app))].slice(0, 18);
         const recommended = [...running, ...apps.filter((app) => !running.includes(app))].slice(0, 6);
 
-        const root = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win11' });
+        const root = createBox({ vertical: true, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-win11' });
 
-        const header = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-win11-header' });
+        const header = createBox({ vertical: false, style_class: 'pad2ps-dock-win11-header' });
         header.add_child(this._header(GLib.get_real_name() ?? GLib.get_user_name()));
         const shutdown = iconButton({ iconName: 'system-shutdown-symbolic', size: 16, styleClass: 'pad2ps-dock-power-button' });
         shutdown.accessible_name = t(this._lang, 'power.shutdown');
@@ -539,9 +541,9 @@ export class AppMenu {
         recommendedLabel.style = 'margin-top: 12px;';
         root.add_child(recommendedLabel);
 
-        const recGrid = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-recommended' });
+        const recGrid = createBox({ vertical: true, style_class: 'pad2ps-dock-recommended' });
         for (let index = 0; index < recommended.length; index += 2) {
-            const row = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-grid-row' });
+            const row = createBox({ vertical: false, style_class: 'pad2ps-dock-grid-row' });
             row.style = 'spacing: 8px;';
             const rowApps = recommended.slice(index, index + 2);
             const entries = rowApps.map((app) => {
@@ -557,7 +559,7 @@ export class AppMenu {
         root.add_child(recGrid);
         root.add_child(this._empty());
 
-        const footer = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-win11-footer' });
+        const footer = createBox({ vertical: false, style_class: 'pad2ps-dock-win11-footer' });
         footer.add_child(this._linkRow('preferences-other-symbolic', t(this._lang, 'menu.dockSettings'), () => this._extension.openPreferences()));
         footer.add_child(new St.Widget({ x_expand: true }));
         footer.add_child(this._powerRow());
@@ -574,21 +576,21 @@ export class AppMenu {
             ? allApps.filter((app) => folders.get(this._folder)?.includes(app))
             : allApps;
 
-        const root = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-gnome' });
+        const root = createBox({ vertical: true, style_class: 'pad2ps-dock-menu-panel pad2ps-dock-gnome' });
 
-        const header = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-gnome-header' });
+        const header = createBox({ vertical: false, style_class: 'pad2ps-dock-gnome-header' });
         header.add_child(this._header('Pad2PS Dock'));
         header.add_child(this._searchEntry());
         root.add_child(header);
 
-        const folderStrip = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-folders' });
+        const folderStrip = createBox({ vertical: false, style_class: 'pad2ps-dock-folders' });
         const folderButton = (key, label, icon) => {
             const button = new St.Button({
                 style_class: 'pad2ps-dock-folder',
                 can_focus: true,
                 track_hover: true,
             });
-            const box = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-folder-box' });
+            const box = createBox({ vertical: true, style_class: 'pad2ps-dock-folder-box' });
             box.add_child(new St.Icon({ icon_name: icon, icon_size: 30 }));
             box.add_child(new St.Label({ text: label, style_class: 'pad2ps-dock-folder-label' }));
             button.child = box;
@@ -611,13 +613,11 @@ export class AppMenu {
         }
         root.add_child(scrollArea(folderStrip, { hscroll: true }));
 
-        const rowsContainer = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-dock-grid' });
-        rowsContainer.spacing = 8;
+        const rowsContainer = createBox({ vertical: true, style_class: 'pad2ps-dock-grid', spacing: 8 });
         const columns = 6;
         for (let index = 0; index < apps.length; index += columns) {
             const rowApps = apps.slice(index, index + columns);
-            const row = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-grid-row' });
-            row.spacing = 8;
+            const row = createBox({ vertical: false, style_class: 'pad2ps-dock-grid-row', spacing: 8 });
             const entries = rowApps.map((app) => {
                 const button = this._appButton(app, { tile: true, size: 38, width: 104, height: 100 });
                 row.add_child(button);
@@ -633,10 +633,10 @@ export class AppMenu {
         root.add_child(gridView);
         root.add_child(this._empty());
 
-        this._pageBar = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-pages' });
+        this._pageBar = createBox({ vertical: false, style_class: 'pad2ps-dock-pages' });
         this._pagesLabel = new St.Label({ text: '', style_class: 'pad2ps-dock-pages-label' });
 
-        const footer = new St.BoxLayout({ vertical: false, style_class: 'pad2ps-dock-gnome-footer' });
+        const footer = createBox({ vertical: false, style_class: 'pad2ps-dock-gnome-footer' });
         const previous = iconButton({ iconName: 'go-previous-symbolic', size: 16, styleClass: 'pad2ps-dock-page-arrow' });
         previous.connect('clicked', () => this._goToPage(-1));
         const next = iconButton({ iconName: 'go-next-symbolic', size: 16, styleClass: 'pad2ps-dock-page-arrow' });

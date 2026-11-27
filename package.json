@@ -1,0 +1,24 @@
+{
+  "name": "pad2ps-dock",
+  "version": "1.0.1",
+  "description": "Pad2PS Dock — dock modular para GNOME Shell com menu de aplicativos, multi-monitor e suporte ao Reversal Icon Theme.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://pad2ps.com.br/dock",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RbtSwift/Pad2PS-Dock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RbtSwift/Pad2PS-Dock/issues"
+  },
+  "scripts": {
+    "build": "bash scripts/build-packages.sh",
+    "packages": "bash scripts/build-packages.sh",
+    "install": "bash scripts/install-local.sh",
+    "uninstall": "bash scripts/uninstall-local.sh",
+    "check": "make check",
+    "clean": "make clean"
+  }
+}
