@@ -75,6 +75,9 @@ export class IconProvider {
 
     createAppIcon(app, size) {
         const framed = this._settings.get_boolean('circularize-icons') && !this.hasThemedIcon(app);
+        // Icons float bare on the surface: the bin is exactly the icon box and
+        // carries no plate, border or background at rest. Menus and the dock
+        // paint the hover highlight themselves.
         const tile = new St.Bin({
             style_class: 'pad2ps-dock-icon-tile',
             x_align: Clutter.ActorAlign.CENTER,
@@ -82,7 +85,7 @@ export class IconProvider {
             x_expand: false,
             y_expand: false,
         });
-        tile.set_size(size + 10, size + 10);
+        tile.set_size(size, size);
 
         const icon = app.create_icon_texture(size);
         if (!icon)
@@ -95,9 +98,9 @@ export class IconProvider {
                 x_align: Clutter.ActorAlign.CENTER,
                 y_align: Clutter.ActorAlign.CENTER,
             });
-            plate.set_size(size + 8, size + 8);
-            plate.style = `border-radius: ${Math.round((size + 8) / 2)}px; border: 1px solid ${rgba(accent, 0.35)}; background-color: ${rgba(accent, 0.12)};`;
-            icon.icon_size = Math.round(size * 0.78);
+            plate.set_size(size, size);
+            plate.style = `border-radius: ${Math.round(size / 2)}px; border: 1px solid ${rgba(accent, 0.32)}; background-color: ${rgba(accent, 0.10)};`;
+            icon.icon_size = Math.round(size * 0.76);
             plate.child = icon;
             tile.child = plate;
         } else {

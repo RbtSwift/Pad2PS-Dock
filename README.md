@@ -6,7 +6,7 @@
 
 **Dock modular para GNOME Shell com quatro menus de aplicativos, dois modos de barra e suporte nativo ao Reversal Icon Theme.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.3-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-121218?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
@@ -37,24 +37,36 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 
 - **Logo oficial no painel:** o botão principal usa a logo do Pad2PS Dock (colorida ou simbólica), com clique
   esquerdo para abrir o menu de aplicativos e clique direito para o menu rápido do ecossistema.
+- **Superfície sólida e bem definida por padrão:** `#16161f` com borda sutil de 1px, sombra suave e acentos
+  em magenta `#ec4899` / roxo `#a855f7`. O controle **Opacidade / Transparência** das preferências deixa a dock
+  translúcida para quem preferir o efeito de vidro.
 - **Dois modos de barra, troca instantânea:**
-  - **Flutuante** (estilo Deepin Fashion / macOS): ilha centralizada, cantos arredondados, fundo translúcido,
-    separador entre fixados e janelas abertas e realce suave ao passar o mouse.
-  - **Barra completa** (estilo Windows / Deepin Efficient): ocupa 100% da borda escolhida (inferior, superior,
-    esquerda ou direita), com relógio/calendário, controles rápidos e alinhamento centralizado ou à esquerda.
+  - **Flutuante** (estilo Deepin Fashion / macOS): cápsula centralizada com raio de 18px, logo de 38px,
+    divisor vertical fino, ícones de 40px sem caixas em repouso e indicador em pílula magenta sob o app aberto.
+  - **Barra completa** (estilo Windows / Deepin Efficient): 100% da borda escolhida, altura de 46px, relógio de
+    duas linhas, ações rápidas de Rede/Som/Energia e alinhamento centralizado ou à esquerda.
+- **Zoom de hover fluido:** os ícones crescem a partir da borda da dock (escala 1.2 + leve elevação, 180ms) e
+  voltam suavemente, sem cortes, no espírito do magnifier do Dhruva.
 - **Quatro presets de menu de aplicativos, alternáveis em um clique:**
-  - **Windows 7:** duas colunas com todos os aplicativos e busca à esquerda; locais, Configurações, Terminal,
-    configurações do dock e botões de energia à direita.
-  - **Windows 10:** lista alfabética à esquerda e grade de blocos com os aplicativos fixados à direita.
-  - **Windows 11:** painel centralizado com busca, grade de fixados e seção *Recomendados*.
-  - **GNOME / iOS:** gaveta translúcida paginada, com pastas automáticas por categoria (Jogos, Internet,
-    Multimídia, Gráficos, Escritório, Desenvolvimento, Sistema e Utilitários).
+  - **Windows 7:** coluna esquerda com Fixados, Recentes, botão **Todos os Programas** e busca; coluna direita
+    com usuário, locais, Sistema/Extensões/Terminal e botão dividido Desligar/Bloquear/Reiniciar.
+  - **Windows 10:** rail de ações simbólicas, lista alfabética com busca e tiles estilo Metro em
+    *Produtividade*, *Jogos & Mídia* e *Ecossistema Pad2PS*.
+  - **Windows 11:** busca em pílula, grade de 18 fixados sem cartões, seção *Recomendados* e rodapé com usuário
+    e energia.
+  - **GNOME / iOS:** gaveta arejada paginada (24 apps por página) com busca centralizada, pílulas compactas de
+    categoria (Todas, Jogos, Internet, Multimídia, Escritório, Sistema) e indicadores de página minimalistas.
+- **Ícones limpos em todos os presets:** nenhum cartão, fundo cinza ou borda em repouso — apenas o realce suave
+  no hover e um anel de foco magenta para navegação por teclado.
 - **Compatibilidade total com o [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme):**
   todos os ícones são resolvidos pelo `St.IconTheme` ativo e recarregados no evento `changed::icon-theme`,
   sem reiniciar o Shell. A opção **“Enquadrar ícones sem suporte no estilo circular”** padroniza aplicativos
   de terceiros sem ícone próprio no tema.
 - **Intellihide, agrupamento e pré-visualizações:** ocultação inteligente quando uma janela cobre a dock,
   agrupamento por aplicativo, contagem de janelas no indicador e miniaturas ao vivo ao passar o mouse.
+- **Tela cheia por monitor:** a dock se oculta completamente e libera os struts quando há jogo, vídeo ou VM em
+  tela cheia naquele monitor (`get_monitor_in_fullscreen` + varredura de janelas visíveis, como no Dhruva),
+  voltando a aparecer ao sair da tela cheia.
 - **Multi-monitor:** exibe a dock no **monitor principal**, em um **monitor específico** ou em **todos os monitores**,
   com posicionamento e ocultação independentes por tela. Menus, menus de contexto e pré-visualizações abrem sempre
   no monitor do botão clicado, respeitando a resolução e as coordenadas de cada tela.
@@ -71,9 +83,9 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.2-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.2_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.2.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.3-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.3.zip` |
 
 **2. Instalação local a partir do código**
 
@@ -101,7 +113,7 @@ Requisitos: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq
 e `ar`/`tar` (para `.deb`).
 
 ```bash
-make build        # compila o schema e gera dist/pad2ps-dock-1.0.2.zip
+make build        # compila o schema e gera dist/pad2ps-dock-1.0.3.zip
 make packages     # gera .zip, .rpm e .deb em dist/
 make install      # instala localmente e habilita a extensão
 make clean        # remove artefatos de build
@@ -158,23 +170,34 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 
 - **Official logo in the panel:** the main button uses the Pad2PS Dock logo (full colour or symbolic); left click
   opens the applications menu, right click opens the ecosystem quick menu.
+- **Solid, well-defined surface by default:** `#16161f` with a subtle 1px border, a soft shadow and magenta
+  `#ec4899` / purple `#a855f7` accents. The **Opacity / Transparency** preference turns the dock translucent
+  for anyone who prefers the glass look.
 - **Two bar modes, switched instantly:**
-  - **Floating** (Deepin Fashion / macOS style): centred island, configurable corners, translucent background,
-    separator between pinned and open windows, and a soft hover highlight.
-  - **Full bar** (Windows / Deepin Efficient style): spans 100% of the chosen edge (bottom, top, left or right),
-    with clock/calendar, quick settings and centred or start alignment.
+  - **Floating** (Deepin Fashion / macOS style): centred capsule with an 18px radius, 38px logo, thin vertical
+    divider, bare 40px icons and a magenta pill indicator under running apps.
+  - **Full bar** (Windows / Deepin Efficient style): spans 100% of the chosen edge at a 46px height, with a
+    two-line clock, Network/Sound/Power quick actions and centred or start alignment.
+- **Fluid hover zoom:** icons grow from the dock edge (1.2 scale plus a small lift, 180ms) and settle back
+  smoothly without clipping, following Dhruva's magnifier feel.
 - **Four applications-menu presets, one click apart:**
-  - **Windows 7:** two columns with all applications and search on the left; places, Settings, Terminal, dock
-    preferences and power controls on the right.
-  - **Windows 10:** alphabetical list on the left, pinned tile grid on the right.
-  - **Windows 11:** centred panel with search, pinned grid and a *Recommended* section.
-  - **GNOME / iOS:** translucent paginated drawer with automatic category folders (Games, Internet, Multimedia,
-    Graphics, Office, Development, System and Utilities).
+  - **Windows 7:** left column with Pinned, Recent, an **All Programs** button and search; right column with the
+    user, places, System/Extensions/Terminal and a split Shut Down/Lock/Restart button.
+  - **Windows 10:** symbolic action rail, alphabetical list with search, and Metro tiles under *Productivity*,
+    *Games & Media* and *Pad2PS Ecosystem*.
+  - **Windows 11:** pill search, a grid of 18 bare pinned icons, a *Recommended* section and a user/power footer.
+  - **GNOME / iOS:** airy paginated drawer (24 apps per page) with centred search, compact category pills (All,
+    Games, Internet, Multimedia, Office, System) and minimal page dots.
+- **Clean icons in every preset:** no card, grey background or resting border — only the soft hover highlight
+  and a magenta focus ring for keyboard navigation.
 - **Full [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme) compatibility:** every icon
   resolves through the active `St.IconTheme` and refreshes on `changed::icon-theme`, with no Shell restart.
   **“Frame unsupported icons in circular style”** standardizes third-party apps without a dedicated theme icon.
 - **Intellihide, grouping and previews:** hides the dock when a window covers it, groups windows per app, shows
   window counts on the indicator and renders live thumbnails on hover.
+- **Per-monitor fullscreen:** the dock hides completely and releases its struts while a game, video or VM is
+  fullscreen on that monitor (`get_monitor_in_fullscreen` plus a visible-window scan, as Dhruva does), then
+  returns when fullscreen ends.
 - **Multi-monitor:** shows the dock on the **primary monitor**, on a **specific monitor** or on **every monitor**,
   with independent positioning and intellihide per screen. Menus, context menus and previews always open on the
   monitor of the clicked button, honouring each screen's resolution and coordinates.
@@ -191,9 +214,9 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 
 | Format | Command |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.2-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.2_all.deb` |
-| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.2.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.3-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
+| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.3.zip` |
 
 **2. Local installation from source**
 
@@ -220,7 +243,7 @@ Requirements: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `
 and `ar`/`tar` (for `.deb`).
 
 ```bash
-make build        # compiles the schema and writes dist/pad2ps-dock-1.0.2.zip
+make build        # compiles the schema and writes dist/pad2ps-dock-1.0.3.zip
 make packages     # builds .zip, .rpm and .deb into dist/
 make install      # installs locally and enables the extension
 make clean        # removes build artefacts

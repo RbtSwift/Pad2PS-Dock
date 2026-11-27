@@ -51,13 +51,13 @@
         <choice value="solid"/>
         <choice value="gradient"/>
       </choices>
-      <default>'pad2ps'</default>
+      <default>'solid'</default>
       <summary>Background style</summary>
       <description>Official Pad2PS dark/magenta, a solid color, or a gradient built from the background and accent colors.</description>
     </key>
 
     <key name="background-color" type="s">
-      <default>'#121218'</default>
+      <default>'#16161f'</default>
       <summary>Background color</summary>
       <description>Base color used by solid and gradient backgrounds.</description>
     </key>
@@ -69,21 +69,21 @@
     </key>
 
     <key name="opacity" type="d">
-      <default>0.92</default>
+      <default>1.0</default>
       <range min="0.30" max="1.0"/>
       <summary>Background opacity</summary>
       <description>Opacity of the dock background, from 0.30 to 1.0.</description>
     </key>
 
     <key name="corner-radius" type="i">
-      <default>22</default>
+      <default>18</default>
       <range min="0" max="40"/>
       <summary>Corner radius</summary>
       <description>Corner radius of the floating dock, in pixels.</description>
     </key>
 
     <key name="icon-size" type="i">
-      <default>32</default>
+      <default>40</default>
       <range min="20" max="64"/>
       <summary>Icon size</summary>
       <description>Size of dock application icons, in pixels.</description>
@@ -115,7 +115,7 @@
     </key>
 
     <key name="margin" type="i">
-      <default>12</default>
+      <default>8</default>
       <range min="0" max="64"/>
       <summary>Screen margin</summary>
       <description>Distance between the floating dock and the screen edge, in pixels.</description>
@@ -158,7 +158,7 @@
     </key>
 
     <key name="circularize-icons" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Circular framing for unsupported icons</summary>
       <description>Place applications without a themed icon inside a circular accent frame to match Reversal-style icon sets.</description>
     </key>

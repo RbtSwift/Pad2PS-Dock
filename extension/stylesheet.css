@@ -1,67 +1,83 @@
-/* Pad2PS Dock — official dark/magenta shell theme */
+/* Pad2PS Dock 1.0.3 — solid Deepin-inspired dock and four clean app menus */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DOCK
+   ══════════════════════════════════════════════════════════════════════════ */
 
 .pad2ps-dock-bar {
-    color: #fafafa;
-    font-family: "Cantarell", "Inter", sans-serif;
-    transition-duration: 140ms;
+    color: #f4f4f8;
+    background-color: #16161f;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    font-family: "Cantarell", "Inter", "Noto Sans", sans-serif;
 }
 
-.pad2ps-dock-floating {
-    border-radius: 22px;
+.pad2ps-dock-full {
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 .pad2ps-dock-logo {
-    border-radius: 14px;
-    padding: 4px 6px;
     background-color: transparent;
+    border: none;
+    border-radius: 12px;
+    padding: 0;
     transition-duration: 140ms;
 }
 
 .pad2ps-dock-logo:hover {
-    background-color: rgba(236, 72, 153, 0.18);
+    background-color: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 0 14px rgba(236, 72, 153, 0.35);
 }
 
 .pad2ps-dock-logo:active {
-    background-color: rgba(236, 72, 153, 0.3);
+    background-color: rgba(255, 255, 255, 0.16);
 }
 
 .pad2ps-dock-separator-vertical {
     width: 1px;
-    background-color: rgba(255, 255, 255, 0.14);
-    margin: 6px 4px;
+    height: 24px;
+    background-color: rgba(255, 255, 255, 0.12);
+    margin: 0 4px;
 }
 
 .pad2ps-dock-separator-horizontal {
     height: 1px;
-    background-color: rgba(255, 255, 255, 0.14);
-    margin: 4px 6px;
+    width: 24px;
+    background-color: rgba(255, 255, 255, 0.12);
+    margin: 4px 0;
 }
 
 .pad2ps-dock-inner-separator-vertical {
     width: 1px;
     background-color: rgba(255, 255, 255, 0.12);
-    margin: 4px 2px;
+    margin: 7px 3px;
 }
 
 .pad2ps-dock-inner-separator-horizontal {
     height: 1px;
     background-color: rgba(255, 255, 255, 0.12);
-    margin: 2px 4px;
+    margin: 3px 7px;
 }
 
 .pad2ps-dock-apps {
     background-color: transparent;
 }
 
+/* Bare icons: no plate, no border, only a soft hover highlight */
 .pad2ps-dock-item {
-    border-radius: 14px;
-    padding: 2px;
     background-color: transparent;
+    border: none;
+    border-radius: 12px;
+    padding: 2px;
     transition-duration: 120ms;
 }
 
 .pad2ps-dock-item:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.10);
 }
 
 .pad2ps-dock-item:active {
@@ -69,8 +85,16 @@
 }
 
 .pad2ps-dock-item-focused {
-    background-color: rgba(236, 72, 153, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.32);
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.pad2ps-dock-full .pad2ps-dock-item {
+    border-radius: 8px;
+    padding: 1px 3px;
+}
+
+.pad2ps-dock-full .pad2ps-dock-item-focused {
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
 .pad2ps-dock-item-box {
@@ -78,42 +102,70 @@
 }
 
 .pad2ps-dock-icon-tile {
-    transition-duration: 140ms;
+    background-color: transparent;
+}
+
+.pad2ps-dock-icon-frame {
+    background-color: rgba(236, 72, 153, 0.10);
 }
 
 .pad2ps-dock-indicator {
-    border-radius: 3px;
-    margin-top: 1px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.40);
+    margin-top: 3px;
 }
 
+/* Full-bar clock: time in bold above a short date */
 .pad2ps-dock-clock {
-    border-radius: 12px;
-    padding: 4px 10px;
     background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 3px 10px;
+    transition-duration: 120ms;
 }
 
 .pad2ps-dock-clock:hover {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-.pad2ps-dock-clock-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #ededf2;
+.pad2ps-dock-clock-box {
+    spacing: 0;
+}
+
+.pad2ps-dock-clock-time {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pad2ps-dock-clock-date {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.62);
 }
 
 .pad2ps-dock-quick {
-    border-radius: 12px;
-    padding: 6px;
     background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 6px;
+    transition-duration: 120ms;
 }
 
 .pad2ps-dock-quick:hover {
-    background-color: rgba(236, 72, 153, 0.2);
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.pad2ps-dock-quick:active {
+    background-color: rgba(255, 255, 255, 0.16);
 }
 
 .pad2ps-dock-quick-icon {
-    color: #fafafa;
+    color: #e8e8ef;
+}
+
+.pad2ps-dock-quick-box {
+    spacing: 2px;
 }
 
 .pad2ps-panel-button {
@@ -130,92 +182,95 @@
     background-color: rgba(236, 72, 153, 0.34);
 }
 
-/* Popup surfaces */
+/* ══════════════════════════════════════════════════════════════════════════
+   SHARED MENU PIECES
+   ══════════════════════════════════════════════════════════════════════════ */
 
 .pad2ps-dock-dismiss {
     background-color: transparent;
 }
 
 .pad2ps-dock-menu {
-    background-color: rgba(14, 14, 20, 0.98);
-    border: 1px solid rgba(236, 72, 153, 0.28);
+    background-color: #111118;
+    border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    padding: 0;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+    color: #f4f4f8;
     /* Hard floor so the applications menu can never collapse into a strip. */
-    min-width: 560px;
-    min-height: 360px;
+    min-width: 420px;
+    min-height: 320px;
 }
 
 .pad2ps-dock-menu-panel {
-    spacing: 14px;
-}
-
-.pad2ps-dock-column {
-    spacing: 8px;
-    min-width: 200px;
-}
-
-.pad2ps-dock-side {
-    spacing: 6px;
-    min-width: 220px;
-}
-
-.pad2ps-dock-menu-header {
-    spacing: 8px;
-    padding-bottom: 6px;
-}
-
-.pad2ps-dock-menu-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #fafafa;
+    spacing: 0;
 }
 
 .pad2ps-dock-section-label {
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #b9b9c6;
-    padding: 4px 2px;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.48);
+    padding: 6px 4px 4px 4px;
+}
+
+.pad2ps-dock-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pad2ps-dock-section-header {
+    padding: 8px 22px 6px 22px;
+    spacing: 8px;
 }
 
 .pad2ps-dock-letter {
     font-size: 11px;
     font-weight: 800;
     color: #ec4899;
-    padding: 6px 2px 2px 2px;
+    padding: 8px 4px 2px 4px;
 }
 
 .pad2ps-dock-divider {
     height: 1px;
-    background-color: rgba(255, 255, 255, 0.1);
-    margin: 6px 0;
+    background-color: rgba(255, 255, 255, 0.08);
+    margin: 8px 0;
 }
 
 .pad2ps-dock-divider-vertical {
     width: 1px;
-    background-color: rgba(255, 255, 255, 0.1);
-    margin: 0 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    margin: 0 8px;
 }
 
 .pad2ps-dock-scroll {
-    padding-right: 4px;
+    padding: 0;
 }
 
 .pad2ps-dock-list {
     spacing: 1px;
 }
 
+.pad2ps-dock-alphabetical {
+    spacing: 1px;
+}
+
+/* Rows: clean text + bare icon, highlight only on hover */
 .pad2ps-dock-row-button {
+    background-color: transparent;
+    border: none;
     border-radius: 10px;
     padding: 5px 8px;
-    background-color: transparent;
     transition-duration: 100ms;
 }
 
 .pad2ps-dock-row-button:hover {
     background-color: rgba(255, 255, 255, 0.08);
+}
+
+.pad2ps-dock-row-button:active {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
 .pad2ps-dock-app-row-box {
@@ -228,210 +283,536 @@
 
 .pad2ps-dock-app-row-title {
     font-size: 13px;
-    font-weight: 600;
-    color: #f4f4f7;
+    font-weight: 500;
+    color: #f1f1f5;
 }
 
 .pad2ps-dock-app-row-subtitle {
     font-size: 11px;
-    color: #a1a1aa;
+    color: rgba(255, 255, 255, 0.45);
 }
 
 .pad2ps-dock-link-row-box {
-    spacing: 9px;
+    spacing: 8px;
 }
 
 .pad2ps-dock-link-icon {
-    color: #ec4899;
+    color: rgba(255, 255, 255, 0.52);
 }
 
 .pad2ps-dock-link-label {
     font-size: 12.5px;
     font-weight: 500;
-    color: #e4e4ea;
+    color: #e6e6ec;
 }
 
 .pad2ps-dock-link-list {
     spacing: 1px;
 }
 
+/* Search */
 .pad2ps-dock-search {
-    border-radius: 10px;
-    padding: 6px 10px;
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #fafafa;
+    border-radius: 10px;
+    padding: 0 12px;
+    color: #ffffff;
+    caret-size: 1px;
     selection-background-color: #ec4899;
+    font-size: 12.5px;
+    transition-duration: 120ms;
 }
 
 .pad2ps-dock-search:focus {
-    border-color: rgba(236, 72, 153, 0.65);
+    border-color: rgba(236, 72, 153, 0.55);
     background-color: rgba(255, 255, 255, 0.09);
 }
 
+.pad2ps-dock-search-pill {
+    background-color: #1e1e2a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 0 16px;
+}
+
+.pad2ps-dock-search-pill:focus {
+    background-color: #242432;
+    border-color: rgba(236, 72, 153, 0.60);
+    box-shadow: inset 0 -2px 0 rgba(236, 72, 153, 0.75);
+}
+
 .pad2ps-dock-search-icon {
-    color: #a1a1aa;
+    color: rgba(255, 255, 255, 0.55);
+    padding-right: 10px;
+}
+
+.pad2ps-dock-search .hint-text {
+    color: rgba(255, 255, 255, 0.46);
 }
 
 .pad2ps-dock-empty {
     font-size: 12px;
-    color: #a1a1aa;
-    padding: 12px 4px;
+    color: rgba(255, 255, 255, 0.45);
+    padding: 12px 8px;
 }
 
-.pad2ps-dock-tile {
+/* Clean grid tiles used by Windows 11 and GNOME/iOS */
+.pad2ps-dock-app-tile {
+    background-color: transparent;
+    border: none;
     border-radius: 14px;
-    padding: 8px 4px;
-    background-color: rgba(255, 255, 255, 0.04);
     transition-duration: 120ms;
 }
 
-.pad2ps-dock-tile:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+.pad2ps-dock-app-tile:hover {
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
-.pad2ps-dock-tile-accent {
-    background-color: rgba(236, 72, 153, 0.14);
-    border: 1px solid rgba(236, 72, 153, 0.24);
+.pad2ps-dock-app-tile:active {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
 .pad2ps-dock-tile-box {
-    spacing: 4px;
+    spacing: 8px;
+    padding: 6px 2px;
 }
 
 .pad2ps-dock-tile-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: #ededf2;
-    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #e8e8ee;
 }
 
-.pad2ps-dock-power {
-    spacing: 4px;
+/* ══════════════════════════════════════════════════════════════════════════
+   PRESET A — WINDOWS 7
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.pad2ps-dock-win7 {
+    background-color: #15151d;
+    border-radius: 18px;
 }
 
-.pad2ps-dock-power-button {
+.pad2ps-dock-win7-left {
+    background-color: #1b1b26;
+    border-radius: 18px 0 0 18px;
+    padding: 14px 14px 12px 14px;
+    spacing: 8px;
+}
+
+.pad2ps-dock-win7-body {
+    spacing: 2px;
+}
+
+.pad2ps-dock-win7-right {
+    background-color: #111118;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 18px 18px 0;
+    padding: 14px;
+    spacing: 6px;
+    min-width: 253px;
+}
+
+.pad2ps-dock-win7-all {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 9px;
-    padding: 6px;
-    background-color: rgba(255, 255, 255, 0.04);
+    padding: 9px 12px;
+    transition-duration: 120ms;
 }
 
-.pad2ps-dock-power-button:hover {
-    background-color: rgba(236, 72, 153, 0.24);
+.pad2ps-dock-win7-all:hover {
+    background-color: rgba(255, 255, 255, 0.09);
 }
 
-.pad2ps-dock-icon-button-label {
-    font-size: 10px;
-    color: #ededf2;
-}
-
-/* Windows 11 preset */
-
-.pad2ps-dock-win11 {
-    spacing: 6px;
-}
-
-.pad2ps-dock-win11-header {
+.pad2ps-dock-win7-all-box {
     spacing: 8px;
-    padding: 4px 12px;
 }
 
-.pad2ps-dock-win11-footer {
-    spacing: 8px;
-    padding: 10px 4px 0 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+.pad2ps-dock-win7-all-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f0f0f5;
 }
 
-.pad2ps-dock-recommended {
-    spacing: 6px;
+/* Account header */
+.pad2ps-dock-avatar {
+    border-radius: 999px;
+    background-color: rgba(236, 72, 153, 0.18);
+    border: 1px solid rgba(236, 72, 153, 0.32);
 }
 
-/* GNOME / iOS preset */
+.pad2ps-dock-avatar-icon {
+    color: #f8cede;
+}
 
-.pad2ps-dock-gnome {
+.pad2ps-dock-user-header {
     spacing: 10px;
+    padding: 2px 2px 6px 2px;
 }
 
-.pad2ps-dock-gnome-header {
-    spacing: 14px;
+.pad2ps-dock-user-text {
+    spacing: 0;
 }
 
-.pad2ps-dock-folders {
-    spacing: 8px;
+.pad2ps-dock-user-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
 }
 
-.pad2ps-dock-folder {
-    border-radius: 14px;
-    padding: 8px 10px;
-    background-color: rgba(255, 255, 255, 0.04);
-}
-
-.pad2ps-dock-folder:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.pad2ps-dock-folder-active {
-    background-color: rgba(236, 72, 153, 0.2);
-    border: 1px solid rgba(236, 72, 153, 0.4);
-}
-
-.pad2ps-dock-folder-box {
-    spacing: 4px;
-}
-
-.pad2ps-dock-folder-label {
+.pad2ps-dock-user-sub {
     font-size: 10.5px;
-    font-weight: 600;
-    color: #f0f0f4;
+    color: rgba(255, 255, 255, 0.45);
 }
 
-.pad2ps-dock-pages {
+/* Split power button */
+.pad2ps-dock-split {
+    background-color: rgba(255, 255, 255, 0.045);
+    border-radius: 10px;
+    spacing: 0;
+}
+
+.pad2ps-dock-split-inner {
     spacing: 6px;
-    padding: 2px 8px;
 }
 
-.pad2ps-dock-pages-label {
-    font-size: 10.5px;
-    color: #a1a1aa;
-    padding-left: 8px;
+.pad2ps-dock-split-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #ececf2;
 }
 
-.pad2ps-dock-page-dot {
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.22);
-    margin: 0 2px;
+.pad2ps-dock-split-button {
+    background-color: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    padding: 8px 6px;
+    transition-duration: 120ms;
 }
 
-.pad2ps-dock-page-dot-active {
-    background-color: #ec4899;
-}
-
-.pad2ps-dock-page-arrow {
-    border-radius: 9px;
-    padding: 5px;
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-.pad2ps-dock-page-arrow:hover {
+.pad2ps-dock-split-button:hover {
     background-color: rgba(236, 72, 153, 0.22);
 }
 
-.pad2ps-dock-gnome-footer {
-    spacing: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 8px;
+.pad2ps-dock-split-button-first {
+    border-left: none;
+    border-radius: 10px 0 0 10px;
 }
 
-/* Preview and context surfaces */
+.pad2ps-dock-split-button-last {
+    border-radius: 0 10px 10px 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRESET B — WINDOWS 10
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.pad2ps-dock-win10 {
+    background-color: #13131b;
+    border-radius: 18px;
+}
+
+.pad2ps-dock-win10-rail {
+    background-color: #101017;
+    border-radius: 18px 0 0 18px;
+    min-width: 48px;
+    padding: 10px 0;
+    spacing: 4px;
+}
+
+.pad2ps-dock-rail-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 8px;
+    color: rgba(255, 255, 255, 0.65);
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-rail-button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.pad2ps-dock-win10-list {
+    background-color: #161620;
+    min-width: 236px;
+    padding: 12px;
+    spacing: 8px;
+}
+
+.pad2ps-dock-win10-tiles {
+    background-color: #13131b;
+    border-radius: 0 18px 18px 0;
+    spacing: 14px;
+}
+
+.pad2ps-dock-metro-section {
+    spacing: 8px;
+}
+
+.pad2ps-dock-metro-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0 2px;
+}
+
+.pad2ps-dock-metro-row {
+    spacing: 8px;
+}
+
+.pad2ps-dock-metro {
+    background-color: #232334;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-metro:hover {
+    background-color: #2e2e44;
+}
+
+.pad2ps-dock-metro:active {
+    background-color: #383853;
+}
+
+.pad2ps-dock-metro-accent {
+    background-color: #ec4899;
+}
+
+.pad2ps-dock-metro-accent:hover {
+    background-color: #f261a7;
+}
+
+.pad2ps-dock-metro-accent:active {
+    background-color: #d93c88;
+}
+
+.pad2ps-dock-metro-box {
+    spacing: 6px;
+}
+
+.pad2ps-dock-metro-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f6f6fa;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRESET C — WINDOWS 11
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.pad2ps-dock-win11 {
+    background-color: #181822;
+    border-radius: 18px;
+    spacing: 0;
+}
+
+.pad2ps-dock-win11-grid {
+    padding: 0 22px;
+    spacing: 10px;
+}
+
+.pad2ps-dock-win11-row {
+    spacing: 8px;
+}
+
+.pad2ps-dock-compact-button {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 8px;
+    padding: 5px 9px;
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-compact-button:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.pad2ps-dock-compact-box {
+    spacing: 4px;
+}
+
+.pad2ps-dock-compact-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ececf2;
+}
+
+.pad2ps-dock-recommended-header {
+    padding-top: 14px;
+}
+
+.pad2ps-dock-win11-recommended {
+    padding: 0 22px;
+    spacing: 2px;
+}
+
+.pad2ps-dock-recommended-row {
+    spacing: 8px;
+}
+
+.pad2ps-dock-recommended-item {
+    background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 8px;
+    transition-duration: 100ms;
+}
+
+.pad2ps-dock-recommended-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.pad2ps-dock-win11-footer {
+    background-color: #111118;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 0 18px 18px;
+    min-height: 52px;
+    padding: 0 18px;
+    spacing: 10px;
+}
+
+.pad2ps-dock-footer-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f2f2f7;
+}
+
+.pad2ps-dock-footer-power {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 7px;
+    color: rgba(255, 255, 255, 0.70);
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-footer-power:hover {
+    background-color: rgba(236, 72, 153, 0.24);
+    color: #ffffff;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRESET D — GNOME / iOS
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.pad2ps-dock-gnome {
+    background-color: #16161f;
+    border-radius: 18px;
+    padding: 14px 0 8px 0;
+    spacing: 10px;
+}
+
+.pad2ps-dock-gnome-search-row {
+    padding: 0 24px;
+}
+
+.pad2ps-dock-pills {
+    spacing: 8px;
+    padding: 0 24px;
+}
+
+.pad2ps-dock-pill {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+    border-radius: 999px;
+    padding: 0 14px;
+    min-height: 28px;
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-pill:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.pad2ps-dock-pill-active {
+    background-color: #ec4899;
+}
+
+.pad2ps-dock-pill-active:hover {
+    background-color: #f261a7;
+}
+
+.pad2ps-dock-pill-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.76);
+}
+
+.pad2ps-dock-pill-active .pad2ps-dock-pill-label {
+    color: #ffffff;
+}
+
+.pad2ps-dock-app-grid {
+    spacing: 20px;
+}
+
+.pad2ps-dock-app-grid-row {
+    spacing: 24px;
+}
+
+.pad2ps-dock-gnome-footer {
+    padding: 2px 18px 0 18px;
+    spacing: 6px;
+}
+
+.pad2ps-dock-dots {
+    spacing: 0;
+}
+
+.pad2ps-dock-dot {
+    background-color: rgba(255, 255, 255, 0.22);
+    border: none;
+    border-radius: 99px;
+    padding: 0;
+    margin: 0 4px;
+    transition-duration: 140ms;
+}
+
+.pad2ps-dock-dot:hover {
+    background-color: rgba(255, 255, 255, 0.42);
+}
+
+.pad2ps-dock-dot-active {
+    background-color: #ec4899;
+}
+
+.pad2ps-dock-dot-active:hover {
+    background-color: #ec4899;
+}
+
+.pad2ps-dock-footer-icon {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.62);
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-footer-icon:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CONTEXT, PREVIEW AND QUICK MENUS
+   ══════════════════════════════════════════════════════════════════════════ */
 
 .pad2ps-dock-preview,
 .pad2ps-dock-context,
 .pad2ps-dock-quick-menu {
-    background-color: rgba(12, 12, 18, 0.98);
-    border: 1px solid rgba(236, 72, 153, 0.28);
-    border-radius: 16px;
+    background-color: #16161f;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
     padding: 10px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+    color: #f2f2f7;
 }
 
 .pad2ps-dock-preview-content {
@@ -441,7 +822,7 @@
 .pad2ps-dock-preview-title {
     font-size: 12px;
     font-weight: 700;
-    color: #fafafa;
+    color: #ffffff;
 }
 
 .pad2ps-dock-preview-row {
@@ -449,13 +830,15 @@
 }
 
 .pad2ps-dock-preview-card {
+    background-color: transparent;
+    border: none;
     border-radius: 10px;
     padding: 4px;
-    background-color: rgba(255, 255, 255, 0.04);
+    transition-duration: 120ms;
 }
 
 .pad2ps-dock-preview-card:hover {
-    background-color: rgba(236, 72, 153, 0.18);
+    background-color: rgba(255, 255, 255, 0.09);
 }
 
 .pad2ps-dock-preview-card-box {
@@ -469,13 +852,13 @@
 
 .pad2ps-dock-preview-caption {
     font-size: 10.5px;
-    color: #d4d4dd;
+    color: #d6d6de;
     padding: 2px 2px 0 2px;
 }
 
 .pad2ps-dock-context-content {
     spacing: 2px;
-    min-width: 220px;
+    min-width: 210px;
 }
 
 .pad2ps-dock-quick-content {
@@ -485,11 +868,100 @@
 
 .pad2ps-dock-quick-header {
     spacing: 8px;
-    padding-bottom: 6px;
+    padding: 2px 4px 8px 4px;
 }
 
 .pad2ps-dock-quick-title {
     font-size: 14px;
-    font-weight: 800;
-    color: #fafafa;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pad2ps-dock-power {
+    spacing: 4px;
+    padding: 2px;
+}
+
+.pad2ps-dock-power-button {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 8px;
+    padding: 6px;
+    color: rgba(255, 255, 255, 0.72);
+    transition-duration: 120ms;
+}
+
+.pad2ps-dock-power-button:hover {
+    background-color: rgba(236, 72, 153, 0.24);
+    color: #ffffff;
+}
+
+.pad2ps-dock-icon-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.pad2ps-dock-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.pad2ps-dock-icon-button-label {
+    font-size: 10px;
+    color: #ececf2;
+}
+
+.pad2ps-dock-icon-button-box {
+    spacing: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FINISH — thin scrollbars and keyboard focus rings
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.pad2ps-dock-scroll StScrollBar {
+    width: 4px;
+    min-width: 4px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background-color: transparent;
+}
+
+.pad2ps-dock-scroll StScrollBar StBin#trough {
+    width: 4px;
+    min-width: 4px;
+    border: none;
+    background-color: transparent;
+}
+
+.pad2ps-dock-scroll StScrollBar StButton#vhandle {
+    width: 3px;
+    min-width: 3px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+.pad2ps-dock-scroll StScrollBar StButton#vhandle:hover,
+.pad2ps-dock-scroll StScrollBar StButton#vhandle:active {
+    background-color: rgba(236, 72, 153, 0.65);
+}
+
+.pad2ps-dock-row-button:focus,
+.pad2ps-dock-app-tile:focus,
+.pad2ps-dock-pill:focus,
+.pad2ps-dock-metro:focus,
+.pad2ps-dock-recommended-item:focus,
+.pad2ps-dock-win7-all:focus,
+.pad2ps-dock-compact-button:focus,
+.pad2ps-dock-split-button:focus,
+.pad2ps-dock-rail-button:focus,
+.pad2ps-dock-footer-power:focus,
+.pad2ps-dock-footer-icon:focus,
+.pad2ps-dock-dot:focus,
+.pad2ps-dock-logo:focus {
+    box-shadow: inset 0 0 0 2px rgba(236, 72, 153, 0.55);
 }

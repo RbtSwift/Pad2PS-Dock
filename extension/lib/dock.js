@@ -14,7 +14,7 @@ import { IconProvider } from './icons.js';
 import { box as createBox, setVertical } from './layout.js';
 import { Popup } from './popup.js';
 import { launchTerminal, openSettings, openUri, powerAction } from './power.js';
-import { accentColor, backgroundCss, rgba } from './theme.js';
+import { accentColor, backgroundCss } from './theme.js';
 
 const UUID = 'pad2ps-dock@rbtswift';
 const PANEL_BUTTON_NAME = 'pad2ps-dock-menu';
@@ -40,6 +40,7 @@ export class Dock {
         this._panelIcon = null;
         this._menu = new AppMenu(extension, settings, this._icons);
         this._quickMenu = null;
+        this._powerMenu = null;
         this._preview = null;
         this._previewApp = null;
         this._previewTimeout = 0;
@@ -123,6 +124,8 @@ export class Dock {
         this._menu?.close();
         this._quickMenu?.destroy();
         this._quickMenu = null;
+        this._powerMenu?.destroy();
+        this._powerMenu = null;
         this._closePreview();
 
         for (const bar of this._bars) {
@@ -159,8 +162,11 @@ export class Dock {
             logoButton: null,
             logoIcon: null,
             clockButton: null,
-            clockLabel: null,
-            quickButton: null,
+            clockBox: null,
+            clockTime: null,
+            clockDate: null,
+            quickBox: null,
+            leadSpacer: null,
             separator: null,
             spacer: null,
             styleBase: '',
@@ -182,14 +188,16 @@ export class Dock {
             return Clutter.EVENT_PROPAGATE;
         });
 
+        // 38x38 logo capsule on the left, followed by a hairline divider.
         bar.logoButton = new St.Button({
             style_class: 'pad2ps-dock-logo',
             can_focus: true,
             track_hover: true,
         });
+        bar.logoButton.set_size(38, 38);
         bar.logoIcon = new St.Icon({
             gicon: Gio.icon_new_for_string(`${this._extension.path}/icons/pad2ps-dock.svg`),
-            icon_size: 28,
+            icon_size: 26,
             style_class: 'pad2ps-dock-logo-icon',
         });
         bar.logoButton.child = bar.logoIcon;
@@ -209,38 +217,56 @@ export class Dock {
             vertical: false,
         });
 
+        // Two-line clock: bold time on top, short date underneath.
+        bar.clockBox = createBox({ vertical: true, style_class: 'pad2ps-dock-clock-box' });
+        bar.clockTime = new St.Label({ text: '', style_class: 'pad2ps-dock-clock-time' });
+        bar.clockDate = new St.Label({ text: '', style_class: 'pad2ps-dock-clock-date' });
+        bar.clockTime.x_align = Clutter.ActorAlign.CENTER;
+        bar.clockDate.x_align = Clutter.ActorAlign.CENTER;
+        bar.clockBox.add_child(bar.clockTime);
+        bar.clockBox.add_child(bar.clockDate);
         bar.clockButton = new St.Button({
             style_class: 'pad2ps-dock-clock',
             can_focus: true,
             track_hover: true,
+            child: bar.clockBox,
         });
-        bar.clockLabel = new St.Label({ text: '', style_class: 'pad2ps-dock-clock-label' });
-        bar.clockButton.child = bar.clockLabel;
         bar.clockButton.accessible_name = t(this._lang, 'dock.quickSettings');
         bar.clockButton.connect('clicked', () => this._toggleDateMenu());
 
-        bar.quickButton = new St.Button({
-            style_class: 'pad2ps-dock-quick',
-            can_focus: true,
-            track_hover: true,
-        });
-        bar.quickButton.child = new St.Icon({
-            icon_name: 'preferences-system-symbolic',
-            icon_size: 16,
-            style_class: 'pad2ps-dock-quick-icon',
-        });
-        bar.quickButton.accessible_name = t(this._lang, 'dock.quickSettings');
-        bar.quickButton.connect('clicked', () => this._toggleQuickSettings());
+        // Quick actions on the right edge of the full bar.
+        bar.quickBox = createBox({ vertical: false, style_class: 'pad2ps-dock-quick-box' });
+        const quickButton = (iconName, label, callback) => {
+            const button = new St.Button({
+                style_class: 'pad2ps-dock-quick',
+                can_focus: true,
+                track_hover: true,
+                child: new St.Icon({
+                    icon_name: iconName,
+                    icon_size: 16,
+                    style_class: 'pad2ps-dock-quick-icon',
+                }),
+            });
+            button.accessible_name = label;
+            button.connect('clicked', callback);
+            return button;
+        };
+        bar.quickBox.add_child(quickButton('network-wireless-symbolic', t(this._lang, 'menu.quickNetwork'), () => this._toggleQuickSettings()));
+        bar.quickBox.add_child(quickButton('audio-volume-high-symbolic', t(this._lang, 'menu.quickSound'), () => this._toggleQuickSettings()));
+        const powerButton = quickButton('system-shutdown-symbolic', t(this._lang, 'menu.power'), () => this._openPowerMenu(powerButton));
+        bar.quickBox.add_child(powerButton);
 
         bar.separator = new St.Widget({ style_class: 'pad2ps-dock-separator' });
         bar.spacer = new St.Widget({ x_expand: true, y_expand: false, style_class: 'pad2ps-dock-spacer' });
+        bar.leadSpacer = new St.Widget({ x_expand: false, y_expand: false });
 
+        actor.add_child(bar.leadSpacer);
         actor.add_child(bar.logoButton);
         actor.add_child(bar.separator);
         actor.add_child(bar.appsBox);
         actor.add_child(bar.spacer);
         actor.add_child(bar.clockButton);
-        actor.add_child(bar.quickButton);
+        actor.add_child(bar.quickBox);
 
         this._addChrome(bar);
 
@@ -349,31 +375,45 @@ export class Dock {
 
     _applyStyle(bar) {
         const mode = this._settings.get_string('bar-mode');
-        const floating = mode === 'floating';
+        const floating = mode !== 'full';
         const radius = floating ? this._settings.get_int('corner-radius') : 0;
-        const accent = accentColor(this._settings);
         const vertical = !['bottom', 'top'].includes(this._settings.get_string('bar-position'));
         const spacing = this._settings.get_int('spacing');
+        const centered = this._settings.get_string('bar-alignment') === 'center';
 
         bar.vertical = vertical;
         setVertical(bar.actor, vertical);
         setVertical(bar.appsBox, vertical);
         bar.spacer.x_expand = !vertical;
         bar.spacer.y_expand = vertical;
+        bar.leadSpacer.x_expand = !vertical && !floating && centered;
+        bar.leadSpacer.y_expand = vertical && !floating && centered;
 
+        // Solid, well-defined surface by default; the opacity preference is
+        // still honoured by backgroundCss() for translucent setups.
         bar.styleBase = [
             `background: ${backgroundCss(this._settings)};`,
             `border-radius: ${radius}px;`,
-            `border: 1px solid ${rgba(accent, floating ? 0.26 : 0.14)};`,
-            `box-shadow: 0 ${floating ? 12 : 3}px ${floating ? 32 : 12}px rgba(0, 0, 0, ${floating ? 0.5 : 0.35});`,
+            floating
+                ? 'border: 1px solid rgba(255, 255, 255, 0.12);'
+                : 'border: none; border-top: 1px solid rgba(255, 255, 255, 0.10);',
+            floating
+                ? 'box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);'
+                : 'box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);',
             `spacing: ${spacing}px;`,
         ].join(' ');
         bar.actor.style = bar.styleBase;
         bar.appsBox.style = `spacing: ${spacing}px;`;
 
+        // Keep the content vertically centred inside the fixed 46px full bar.
+        for (const child of [bar.logoButton, bar.separator, bar.appsBox, bar.clockButton, bar.quickBox]) {
+            if (!child)
+                continue;
+            child.x_align = vertical ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
+            child.y_align = Clutter.ActorAlign.CENTER;
+        }
+
         bar.separator.style_class = 'pad2ps-dock-separator';
-        bar.separator.remove_style_class_name('pad2ps-dock-separator-horizontal');
-        bar.separator.remove_style_class_name('pad2ps-dock-separator-vertical');
         bar.separator.add_style_class_name(vertical ? 'pad2ps-dock-separator-horizontal' : 'pad2ps-dock-separator-vertical');
 
         bar.actor.remove_style_class_name('pad2ps-dock-floating');
@@ -412,8 +452,12 @@ export class Dock {
         if (!bar.appsBox)
             return;
 
-        const iconSize = this._settings.get_int('icon-size');
-        const accent = accentColor(this._settings);
+        const configured = this._settings.get_int('icon-size');
+        // The full bar is 46px tall, so its icons are capped to keep the pill
+        // indicator visible without stretching the surface.
+        const iconSize = this._settings.get_string('bar-mode') === 'full'
+            ? Math.min(configured, 30)
+            : configured;
         const favorites = [];
         for (const id of this._shellSettings.get_strv('favorite-apps')) {
             const app = this._appSystem.lookup_app(id);
@@ -430,13 +474,13 @@ export class Dock {
         bar.items = [];
 
         for (const app of favorites)
-            bar.appsBox.add_child(this._createAppItem(bar, app, iconSize, accent));
+            bar.appsBox.add_child(this._createAppItem(bar, app, iconSize));
 
         if (extra.length && this._settings.get_boolean('show-separator'))
             bar.appsBox.add_child(this._createInnerSeparator(bar));
 
         for (const app of extra)
-            bar.appsBox.add_child(this._createAppItem(bar, app, iconSize, accent));
+            bar.appsBox.add_child(this._createAppItem(bar, app, iconSize));
 
         this._updateIndicators();
         this._updateGeometry(bar);
@@ -450,21 +494,25 @@ export class Dock {
         return line;
     }
 
-    _createAppItem(bar, app, iconSize, accent) {
+    _createAppItem(bar, app, iconSize) {
         const button = new St.Button({
             style_class: 'pad2ps-dock-item',
             can_focus: true,
             track_hover: true,
+            y_align: Clutter.ActorAlign.CENTER,
         });
 
         const content = createBox({ vertical: true, style_class: 'pad2ps-dock-item-box' });
         const icon = this._icons.createAppIcon(app, iconSize);
+        // Grows from the dock edge like Dhruva's magnifier, so the zoom reads as
+        // the icon lifting out of the bar instead of expanding around its middle.
+        icon.set_pivot_point(0.5, 1.0);
         content.add_child(icon);
 
+        // Pill under the icon: 4x4 dim dot when idle, 14x3 magenta pill while
+        // the application is running, 20x3 when it holds the focus.
         const indicator = new St.Widget({ style_class: 'pad2ps-dock-indicator' });
         indicator.set_size(4, 4);
-        indicator.style = `background-color: ${accent};`;
-        indicator.visible = false;
         content.add_child(indicator);
 
         button.child = content;
@@ -485,10 +533,11 @@ export class Dock {
             bar.hovered = true;
             this._revealBar(bar);
             icon.ease({
-                scale_x: 1.12,
-                scale_y: 1.12,
-                duration: 130,
-                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                scale_x: 1.2,
+                scale_y: 1.2,
+                translation_y: -4,
+                duration: 180,
+                mode: Clutter.AnimationMode.EASE_OUT_BACK,
             });
             this._schedulePreview(item);
             return Clutter.EVENT_PROPAGATE;
@@ -498,7 +547,8 @@ export class Dock {
             icon.ease({
                 scale_x: 1,
                 scale_y: 1,
-                duration: 130,
+                translation_y: 0,
+                duration: 150,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             });
             this._cancelPreview();
@@ -509,6 +559,9 @@ export class Dock {
     }
 
     _updateIndicators() {
+        const full = this._settings.get_string('bar-mode') === 'full';
+        const accent = accentColor(this._settings);
+
         for (const bar of this._bars) {
             for (const item of bar.items) {
                 let windows = [];
@@ -519,10 +572,20 @@ export class Dock {
                 }
                 const count = windows.length;
                 item.windows = windows;
-                item.indicator.visible = count > 0;
-                item.indicator.set_size(count > 1 ? 12 : 4, 4);
 
                 const focused = this._windowTracker.focus_app === item.app;
+                const indicator = item.indicator;
+
+                if (count === 0) {
+                    indicator.set_size(4, 4);
+                    indicator.style = 'background-color: rgba(255, 255, 255, 0.38);';
+                } else if (focused) {
+                    indicator.set_size(full ? 20 : 16, 3);
+                    indicator.style = `background-color: ${accent};`;
+                } else {
+                    indicator.set_size(14, 3);
+                    indicator.style = `background-color: ${accent};`;
+                }
                 if (focused)
                     item.button.add_style_class_name('pad2ps-dock-item-focused');
                 else
@@ -736,10 +799,13 @@ export class Dock {
 
     _updateClock() {
         const now = GLib.DateTime.new_now_local();
-        const text = now.format('%a %e %b · %H:%M');
+        const time = now.format('%H:%M');
+        const date = now.format('%a %e %b');
         for (const bar of this._bars) {
-            if (bar.clockLabel)
-                bar.clockLabel.text = text;
+            if (bar.clockTime)
+                bar.clockTime.text = time;
+            if (bar.clockDate)
+                bar.clockDate.text = date;
         }
     }
 
@@ -748,10 +814,10 @@ export class Dock {
             return;
         const full = this._settings.get_string('bar-mode') === 'full';
         bar.clockButton.visible = full && this._settings.get_boolean('show-clock');
-        bar.quickButton.visible = full && this._settings.get_boolean('show-quick-settings');
+        bar.quickBox.visible = full && this._settings.get_boolean('show-quick-settings');
 
         bar.actor.remove_style_class_name('pad2ps-dock-with-extras');
-        if (bar.clockButton.visible || bar.quickButton.visible)
+        if (bar.clockButton.visible || bar.quickBox.visible)
             bar.actor.add_style_class_name('pad2ps-dock-with-extras');
     }
 
@@ -772,6 +838,43 @@ export class Dock {
         }
     }
 
+    _openPowerMenu(anchor) {
+        if (this._powerMenu?.isOpen) {
+            this._powerMenu.close();
+            return;
+        }
+
+        this._powerMenu?.destroy();
+        const popup = new Popup({
+            styleClass: 'pad2ps-dock-context',
+            autoDestroy: true,
+            onClose: () => {
+                if (this._powerMenu === popup)
+                    this._powerMenu = null;
+            },
+        });
+        const content = createBox({ vertical: true, style_class: 'pad2ps-dock-context-content' });
+        for (const [action, icon] of [
+            ['lock', 'system-lock-screen-symbolic'],
+            ['logout', 'system-log-out-symbolic'],
+            ['suspend', 'system-suspend-symbolic'],
+            ['restart', 'system-reboot-symbolic'],
+            ['shutdown', 'system-shutdown-symbolic'],
+        ]) {
+            const label = t(this._lang, `power.${action}`);
+            content.add_child(this._contextRow(icon, label, () => {
+                popup.close();
+                powerAction(action);
+            }));
+        }
+        popup.setContent(content);
+        popup.open(anchor, {
+            side: this._settings.get_string('bar-position') === 'top' ? 'below' : 'above',
+            gap: 8,
+        });
+        this._powerMenu = popup;
+    }
+
     // -------------------------------------------------------------- geometry
 
     _updateGeometry(bar) {
@@ -779,7 +882,7 @@ export class Dock {
             return;
 
         const monitor = bar.monitor;
-        const mode = this._settings.get_string('bar-mode');
+        const full = this._settings.get_string('bar-mode') === 'full';
         const position = this._settings.get_string('bar-position');
         const alignment = this._settings.get_string('bar-alignment');
         const margin = this._settings.get_int('margin');
@@ -787,9 +890,13 @@ export class Dock {
             ? (this._layout.panelBox?.height ?? 0)
             : 0;
         const horizontal = position === 'bottom' || position === 'top';
-        const padding = Math.max(6, Math.round(this._settings.get_int('spacing') * 0.9));
 
-        bar.actor.style = `${bar.styleBase} padding: ${padding}px ${padding + 6}px;`;
+        // Floating: capsule padding (6px 10px). Full bar: taskbar edge padding
+        // and the fixed 46px height required by the design.
+        const padding = full
+            ? (horizontal ? '0 14px' : '14px 0')
+            : (horizontal ? '6px 10px' : '10px 6px');
+        bar.actor.style = `${bar.styleBase} padding: ${padding};`;
 
         const [, naturalWidth] = bar.actor.get_preferred_width(-1);
         const [, naturalHeight] = bar.actor.get_preferred_height(-1);
@@ -800,36 +907,31 @@ export class Dock {
         let y;
 
         if (horizontal) {
-            width = mode === 'full' ? monitor.width : Math.max(naturalWidth, this._settings.get_int('icon-size') * 2);
-            height = naturalHeight;
-            x = mode === 'full' || alignment === 'center'
-                ? Math.round(monitor.x + (monitor.width - width) / 2)
+            const available = Math.max(160, monitor.width - 2 * margin);
+            width = full ? monitor.width : Math.min(naturalWidth, available);
+            height = full ? 46 : naturalHeight;
+            x = full || alignment === 'center'
+                ? monitor.x + Math.round((monitor.width - width) / 2)
                 : monitor.x + margin;
 
             if (position === 'bottom')
-                y = monitor.y + monitor.height - height - (mode === 'floating' ? margin : 0);
+                y = monitor.y + monitor.height - height - (full ? 0 : margin);
             else
-                y = monitor.y + panelHeight + (mode === 'floating' ? margin : 0);
+                y = monitor.y + panelHeight + (full ? 0 : margin);
         } else {
-            const available = monitor.height - panelHeight;
-            width = Math.max(naturalWidth, this._settings.get_int('icon-size') + 2 * padding + 12);
-            height = mode === 'full' ? available : naturalHeight;
-            x = position === 'left' ? monitor.x : monitor.x + monitor.width - width;
-            y = mode === 'full'
+            const available = Math.max(160, monitor.height - panelHeight - 2 * margin);
+            width = full ? 46 : naturalWidth;
+            height = full ? monitor.height - panelHeight : Math.min(naturalHeight, available);
+            x = position === 'left'
+                ? monitor.x + (full ? 0 : margin)
+                : monitor.x + monitor.width - width - (full ? 0 : margin);
+            y = full
                 ? monitor.y + panelHeight
-                : monitor.y + panelHeight + Math.max(0, Math.round((available - height) / 2));
-
-            if (mode === 'floating' && position === 'left')
-                x += margin;
-            if (mode === 'floating' && position === 'right')
-                x -= margin;
+                : monitor.y + panelHeight + Math.max(0, Math.round((available - height) / 2)) + margin;
         }
 
         bar.actor.set_position(Math.round(x), Math.round(y));
         bar.actor.set_size(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
-
-        const radius = mode === 'floating' ? this._settings.get_int('corner-radius') : 0;
-        bar.actor.style = `${bar.styleBase} padding: ${padding}px ${padding + 6}px; border-radius: ${radius}px;`;
         bar.separator.visible = bar.items.length > 0;
     }
 
@@ -865,10 +967,30 @@ export class Dock {
     /** True when any window is fullscreen on the given monitor index. */
     _monitorFullscreen(index) {
         try {
-            return Boolean(global.display.get_monitor_in_fullscreen(index));
+            // A monitor unplug can leave the remembered index outside the
+            // compositor range for a frame; Mutter asserts on that.
+            if (index >= 0 && index < global.display.get_n_monitors() &&
+                global.display.get_monitor_in_fullscreen(index))
+                return true;
+        } catch {
+            // Fall through to the window scan below
+        }
+
+        // Same safety net Dhruva uses: some games and VMs never flip the
+        // display-level flag, so the visible windows of that monitor are
+        // checked as well. Only NORMAL windows are considered.
+        try {
+            const workspace = global.workspace_manager.get_active_workspace();
+            for (const win of global.display.get_tab_list(Meta.TabList.NORMAL, workspace)) {
+                if (win.minimized || win.is_skip_taskbar())
+                    continue;
+                if (win.get_monitor() === index && win.is_fullscreen())
+                    return true;
+            }
         } catch {
             return false;
         }
+        return false;
     }
 
     _connectFullscreenSignals() {
@@ -1211,6 +1333,8 @@ export class Dock {
         this._destroyBars();
         this._menu?.destroy();
         this._menu = null;
+        this._powerMenu?.destroy();
+        this._powerMenu = null;
 
         for (const id of [this._appsSyncId, this._previewTimeout, this._clockId, this._intellihideId, this._fullscreenCheckId]) {
             if (!id)

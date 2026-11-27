@@ -46,6 +46,14 @@ glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
 %{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 
 %changelog
+* Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.3-1
+- Visual rework of the dock and the four applications-menu presets, using the
+  Dhruva dock as a technical reference: solid #16161f surface by default, 18px
+  capsule, bare 40px icons with a magenta pill indicator, 46px full bar with a
+  two-line clock and quick actions, fluid edge-pivot hover zoom, clean menus
+  without resting icon boxes, thin scrollbars, focus rings and per-monitor
+  fullscreen detection.
+
 * Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.2-1
 - Applications menu: explicit preset geometry clamped to the monitor (no more
   collapsed strip) and dismissal without a modal grab, so the dock/panel button

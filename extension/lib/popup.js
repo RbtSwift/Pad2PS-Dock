@@ -160,8 +160,20 @@ export class Popup {
         this.actor.set_size(widthPx, heightPx);
         this.actor.show();
         this.actor.queue_relayout();
+
+        // Dhruva-style menu entrance: the bubble fades in while growing from
+        // the edge it is anchored to, which keeps the opening feeling attached
+        // to the clicked button instead of popping into place.
+        this.actor.set_pivot_point(0.5, side === 'above' ? 1.0 : 0.0);
+        this.actor.set_scale(0.985, 0.985);
         this.actor.opacity = 0;
-        this.actor.ease({ opacity: 255, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD });
+        this.actor.ease({
+            opacity: 255,
+            scale_x: 1,
+            scale_y: 1,
+            duration: 160,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
 
         // No Main.pushModal()/stage grab here on purpose. A modal grab redirects
         // every button press to the popup, so the dock/panel button that opened
@@ -205,6 +217,7 @@ export class Popup {
         this._dismiss.hide();
         this.actor.hide();
         this.actor.opacity = 255;
+        this.actor.set_scale(1, 1);
 
         if (this._modal) {
             try {

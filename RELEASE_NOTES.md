@@ -1,71 +1,139 @@
-# Pad2PS Dock 1.0.2
+# Pad2PS Dock 1.0.3
 
-Correção dos dois bugs do **Menu de Apps** encontrados na versão 1.0.1 em uso real no
-**GNOME Shell 51.1** (Fedora 45 / Wayland).
+Redesenho completo do acabamento visual da **dock** e dos **quatro presets de menu de
+aplicativos**, inspirado na arquitetura e no polimento do dock **Dhruva** (GJS/CSS no
+GNOME Shell 45–51) e mantendo a identidade Pad2PS.
 
-## Correções
+## Dock
 
-- **Largura colapsada:** o menu abria como uma tira vertical de poucos pixels. O tamanho da
-  superfície era derivado da largura preferida do conteúdo, que é praticamente zero enquanto as
-  `St.ScrollView` estão ocultas. Agora cada preset tem geometria explícita — 760×540 (Windows 7),
-  860×560 (Windows 10), 760×660 (Windows 11) e 780×660 (GNOME/iOS) — limitada a 90% da largura e
-  85% da altura do monitor do botão clicado, com piso de segurança em CSS (`min-width: 560px`,
-  `min-height: 360px`). O conteúdo do popup passou a preencher a alocação (`x_expand`/`y_expand`),
-  e as colunas internas têm largura mínima para que grades, busca e paginação não colapsem.
-- **Menu travado aberto:** o popup usava `Main.pushModal()`, e o grab modal redirecionava todos os
-  cliques para o próprio popup. O segundo clique no botão da dock/painel nunca chegava ao botão e
-  clicar na área de trabalho não fechava nada. O grab modal foi removido: uma camada de dispensa
-  cobre o monitor inteiro, fica acima da dock e abaixo do menu, e consome o clique no botão
-  acionador fechando o menu — sem reabri-lo e sem abrir instâncias duplicadas.
-- **Fechamento por teclado:** `Escape` agora é tratado por um handler no `global.stage` além do
-  handler do próprio popup, funcionando mesmo sem grab modal.
-- **Toggle:** `AppMenu.toggle()` fecha imediatamente quando `isOpen` é verdadeiro e tem guarda de
-  reentrância contra cliques rápidos.
+- **Superfície sólida por padrão:** `#16161f` com borda `1px solid rgba(255,255,255,0.12)`
+  e sombra `0 8px 28px rgba(0,0,0,0.55)`. A dock deixa de nascer translúcida; o controle
+  **Opacidade / Transparência** nas preferências segue disponível para quem quiser o efeito de vidro.
+- **Modo flutuante (Deepin Fashion):** cápsula centralizada, raio `18px`, `padding: 6px 10px`,
+  margem de `8px` da borda, logo Pad2PS de `38×38` com brilho suave no hover, divisor vertical
+  de `1px × 24px` e ícones de `40px` sem caixas ou bordas em repouso.
+- **Indicadores em pílula:** aplicativo aberto mostra pílula magenta de `14×3` (`#ec4899`,
+  raio `99px`) sob o ícone; o app em foco usa `20×3` na barra completa; aplicativos fechados
+  mostram apenas um ponto discreto de `4×4`.
+- **Modo barra completa (Deepin Efficient / Windows):** 100% da largura, raio `0`, borda superior
+  de `1px`, altura fixa de `46px`, ícones limitados a `30px`, relógio de duas linhas (hora em
+  negrito sobre a data curta) e ações rápidas de **Rede**, **Som** e **Energia** à direita.
+- **Zoom de hover fluido:** os ícones crescem a partir da borda da dock (pivô inferior, escala
+  `1.2` + leve elevação, `180ms`) e voltam com `150ms`, no espírito do magnifier do Dhruva,
+  sem cortar o ícone ampliado.
+- **Menu de energia dedicado** no botão de energia da barra completa (Bloquear, Sair, Suspender,
+  Reiniciar, Desligar).
 
-## Compatibilidade
+## Menu de aplicativos
 
-Mantidas todas as correções da 1.0.1 para GNOME Shell 45–51 (orientação via
-`Clutter.Orientation`, espaçamento por CSS, `PanelMenu.Button`, `addChrome` do Shell 51,
-`Clutter.ActorAlign`) e o suporte multi-monitor (`primary`, `specific`, `all`).
+- **Regra comum aos quatro presets:** nenhum cartão, fundo cinza ou borda em volta dos ícones em
+  repouso. Os ícones flutuam limpos e recebem apenas o realce suave `rgba(255,255,255,0.08)` com
+  raio `14px` no `:hover`, além de anel de foco magenta para navegação por teclado.
+- **Windows 7 (740×520):** coluna esquerda `#1b1b26` com Fixados, Recentes, botão
+  **Todos os Programas** que alterna para a árvore alfabética e busca com lupa à direita;
+  coluna direita `#111118` com avatar/nome do usuário, locais, Sistema/Extensões/Terminal e botão
+  dividido **Desligar / Bloquear / Reiniciar**.
+- **Windows 10 (840×540):** rail estreito de `48px` com ações simbólicas na base, coluna central de
+  `260px` com busca e lista alfabética, e área de tiles estilo Metro com seções
+  *Produtividade*, *Jogos & Mídia* e *Ecossistema Pad2PS*.
+- **Windows 11 (660×640):** busca em pílula de `40px`, cabeçalho **Fixados** com atalho
+  **Todos os apps**, grade de 6×3 ícones de `44px` sem cartões, **Recomendados** em 2×3 linhas
+  compactas e rodapé de `52px` com avatar, nome e energia.
+- **GNOME/iOS (820×620):** busca centralizada de `360×38`, pílulas compactas de categoria
+  (Todas, Jogos, Internet, Multimídia, Escritório, Sistema), grade de 6×4 ícones de `52px` com
+  espaçamento generoso e rodapé com bolinhas de paginação, Configurações e Bloquear.
+- **Superfícies e tipografia:** raio de `18px` nas bordas, barras de rolagem finas de `4px`,
+  entrada animada (fade + escala a partir da borda ancorada), dicas de busca legíveis e
+  espaçamento derivado da escala tipográfica usada no Dhruva.
+
+## Comportamento
+
+- **Tela cheia por monitor:** além de `global.display.get_monitor_in_fullscreen()`, a dock agora
+  varre as janelas visíveis daquele monitor (`is_fullscreen()`), como o Dhruva, cobrindo jogos e
+  VMs que não acionam o sinal do display. Os struts são suspensos enquanto a dock está oculta.
+- **Multi-monitor (`primary`, `specific`, `all`)** preservado no GNOME Shell 51.1 / Wayland, com
+  menu, menus de contexto e previews sempre no monitor do botão clicado.
+- **Compatibilidade com o Reversal Icon Theme:** ícones grandes (44–52px nos menus, 40px na dock)
+  resolvidos pelo `St.IconTheme` ativo, atualizados em `changed::icon-theme` sem reiniciar o Shell.
+- **Logo oficial Pad2PS:** clique esquerdo abre o menu de aplicativos, clique direito abre o menu
+  rápido do ecossistema.
 
 ## Pacotes
 
 | Arquivo | Uso |
 | --- | --- |
-| `pad2ps-dock-1.0.2-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
-| `pad2ps-dock_1.0.2_all.deb` | Ubuntu, Debian, Mint |
-| `pad2ps-dock-1.0.2.zip` | Extensão para qualquer distro com GNOME Shell 45+ |
+| `pad2ps-dock-1.0.3-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
+| `pad2ps-dock_1.0.3_all.deb` | Ubuntu, Debian, Mint |
+| `pad2ps-dock-1.0.3.zip` | Extensão para qualquer distro com GNOME Shell 45+ |
 
 Instalação local a partir do código: `./scripts/install-local.sh` (Wayland exige sair e entrar na sessão).
 
 ---
 
-# Pad2PS Dock 1.0.2 (English)
+# Pad2PS Dock 1.0.3 (English)
 
-Fixes for the two **Applications Menu** bugs reported while running 1.0.1 on
-**GNOME Shell 51.1** (Fedora 45 / Wayland).
+A complete visual finish pass over the **dock** and the **four applications-menu presets**,
+using the **Dhruva** dock (GJS/CSS on GNOME Shell 45–51) as a technical and visual reference
+while keeping the Pad2PS identity.
 
-## Fixes
+## Dock
 
-- **Collapsed width:** the menu opened as a vertical strip a few pixels wide. Its size came from the
-  content's preferred width, which is almost zero while `St.ScrollView` children are hidden. Each
-  preset now has explicit geometry — 760×540 (Windows 7), 860×560 (Windows 10), 760×660
-  (Windows 11) and 780×660 (GNOME/iOS) — clamped to 90% of the clicked monitor's width and 85% of
-  its height, with a CSS safety floor (`min-width: 560px`, `min-height: 360px`). The popup content
-  fills the allocation (`x_expand`/`y_expand`) and inner columns keep a minimum width so grids,
-  search and pagination cannot collapse.
-- **Stuck-open menu:** the popup used `Main.pushModal()`, and the modal grab redirected every click
-  to the popup itself. The second click on the dock/panel button never reached the button and
-  clicking the desktop closed nothing. The modal grab is gone: a dismiss layer covers the monitor,
-  sits above the dock and below the menu, and consumes the trigger click to close the menu — without
-  reopening it and without duplicate instances.
-- **Keyboard dismissal:** `Escape` is handled by a `global.stage` handler in addition to the
-  popup's own handler, so it works without a modal grab.
-- **Toggle:** `AppMenu.toggle()` closes immediately when `isOpen` is true and has a re-entrancy
-  guard against rapid clicks.
+- **Solid surface by default:** `#16161f` with a `1px solid rgba(255,255,255,0.12)` border and a
+  `0 8px 28px rgba(0,0,0,0.55)` shadow. The dock no longer starts translucent; the
+  **Opacity / Transparency** preference remains for anyone who prefers the glass look.
+- **Floating mode (Deepin Fashion):** centred capsule, `18px` radius, `6px 10px` padding, an `8px`
+  edge margin, a `38×38` Pad2PS logo with a soft hover glow, a `1px × 24px` divider and `40px`
+  icons with no resting plate or border.
+- **Pill indicators:** a running app shows a `14×3` magenta pill (`#ec4899`, `99px` radius) under
+  its icon, the focused app uses `20×3` in the full bar, and closed apps show only a discreet
+  `4×4` dot.
+- **Full bar mode (Deepin Efficient / Windows):** 100% width, `0` radius, `1px` top border, fixed
+  `46px` height, icons capped at `30px`, a two-line clock (bold time above a short date) and
+  **Network**, **Sound** and **Power** quick actions on the right.
+- **Fluid hover zoom:** icons grow from the dock edge (bottom pivot, `1.2` scale plus a small lift,
+  `180ms`) and settle back in `150ms`, following Dhruva's magnifier feel without clipping.
+- **Dedicated power menu** on the full-bar power button (Lock, Log Out, Suspend, Restart, Shut Down).
 
-## Compatibility
+## Applications menu
 
-All 1.0.1 fixes for GNOME Shell 45–51 are preserved (orientation through
-`Clutter.Orientation`, CSS spacing, `PanelMenu.Button`, Shell 51 `addChrome`,
-`Clutter.ActorAlign`) together with multi-monitor support (`primary`, `specific`, `all`).
+- **Shared rule across all four presets:** no card, grey background or border around resting icons.
+  Icons float clean and only receive the soft `rgba(255,255,255,0.08)` highlight with a `14px`
+  radius on `:hover`, plus a magenta focus ring for keyboard navigation.
+- **Windows 7 (740×520):** left column `#1b1b26` with Pinned, Recent, an **All Programs** button
+  that swaps to the alphabetical tree and a search field with its magnifier on the right; right
+  column `#111118` with avatar/user name, places, System/Extensions/Terminal and a split
+  **Shut Down / Lock / Restart** button.
+- **Windows 10 (840×540):** a narrow `48px` rail with symbolic actions at the bottom, a `260px`
+  centre column with search and the alphabetical list, and a Metro-style tile area with
+  *Productivity*, *Games & Media* and *Pad2PS Ecosystem* sections.
+- **Windows 11 (660×640):** `40px` pill search, a **Pinned** header with an **All apps** shortcut,
+  a 6×3 grid of bare `44px` icons, **Recommended** in 2×3 compact rows and a `52px` footer with
+  avatar, name and power.
+- **GNOME/iOS (820×620):** centred `360×38` search, compact category pills (All, Games, Internet,
+  Multimedia, Office, System), a 6×4 grid of `52px` icons with generous spacing, and a footer with
+  pagination dots, Settings and Lock.
+- **Surfaces and typography:** `18px` outer radius, thin `4px` scrollbars, an entrance animation
+  (fade plus scale from the anchored edge), readable search hints and spacing derived from
+  Dhruva's type scale.
+
+## Behaviour
+
+- **Per-monitor fullscreen:** on top of `global.display.get_monitor_in_fullscreen()`, the dock now
+  scans the visible windows of that monitor (`is_fullscreen()`) like Dhruva, covering games and VMs
+  that never flip the display flag. Struts are released while the dock is hidden.
+- **Multi-monitor (`primary`, `specific`, `all`)** preserved on GNOME Shell 51.1 / Wayland, with
+  menus, context menus and previews always on the monitor of the clicked button.
+- **Reversal Icon Theme compatibility:** large icons (44–52px in menus, 40px on the dock) resolved
+  through the active `St.IconTheme` and refreshed on `changed::icon-theme` without a Shell restart.
+- **Official Pad2PS logo:** left click opens the applications menu, right click opens the ecosystem
+  quick menu.
+
+## Packages
+
+| File | Use |
+| --- | --- |
+| `pad2ps-dock-1.0.3-1.fc45.noarch.rpm` | Fedora, Nobara, openSUSE |
+| `pad2ps-dock_1.0.3_all.deb` | Ubuntu, Debian, Mint |
+| `pad2ps-dock-1.0.3.zip` | Extension for any distro with GNOME Shell 45+ |
+
+Local install from source: `./scripts/install-local.sh` (Wayland requires logging out and back in).
