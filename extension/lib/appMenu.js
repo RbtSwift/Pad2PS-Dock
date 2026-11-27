@@ -132,6 +132,14 @@ export class AppMenu {
     }
 
     _rebuild() {
+        // Drop references to actors destroyed by setContent() before rebuilding.
+        this._rows = [];
+        this._searchEntries = [];
+        this._emptyLabel = null;
+        this._pageBar = null;
+        this._pagesLabel = null;
+        this._query = '';
+
         const preset = this._settings.get_string('menu-preset');
         let actor;
         if (preset === 'windows7')
