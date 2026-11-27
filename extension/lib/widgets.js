@@ -27,6 +27,8 @@ export function scrollArea(child, { hscroll = false } = {}) {
     });
     if (typeof view.set_child === 'function')
         view.set_child(child);
+    else if (typeof view.add_actor === 'function')
+        view.add_actor(child);
     else
         view.add_child(child);
     return view;

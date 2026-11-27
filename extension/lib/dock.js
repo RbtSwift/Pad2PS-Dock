@@ -878,7 +878,8 @@ export class Dock {
         content.add_child(power);
 
         this._quickMenu.setContent(content);
-        this._quickMenu.open(this._panelButton ?? this._logoButton, {
+        const anchor = this._settings.get_boolean('panel-button') ? this._panelButton : this._logoButton;
+        this._quickMenu.open(anchor ?? this._logoButton, {
             side: 'below',
             alignStart: true,
         });
