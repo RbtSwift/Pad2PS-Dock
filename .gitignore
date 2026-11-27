@@ -6,3 +6,4 @@ dist/
 extension/schemas/gschemas.compiled
 node_modules/
 .DS_Store
+extension/locale/

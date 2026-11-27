@@ -9,7 +9,8 @@ build:
 	glib-compile-schemas extension/schemas
 	gnome-extensions pack extension \
 		--schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
-		--extra-source=lib --extra-source=icons \
+		--extra-source=src --extra-source=icons --extra-source=po \
+		\
 		--out-dir=dist --force
 	mv dist/$(UUID).shell-extension.zip dist/pad2ps-dock-$(VERSION).zip
 

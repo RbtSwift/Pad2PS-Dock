@@ -4,8 +4,8 @@
 Name:           pad2ps-dock
 Version:        %{pad2ps_version}
 Release:        1%{?dist}
-Summary:        Pad2PS Dock for GNOME Shell
-License:        MIT
+Summary:        Pad2PS Dock for GNOME Shell (based on the Dhruva engine)
+License:        GPL-3.0-or-later
 URL:            https://pad2ps.com.br/dock
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
@@ -46,6 +46,19 @@ glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
 %{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 
 %changelog
+* Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.1.0-1
+- Rebuilt on the complete Dhruva engine (GPL-3.0, by NarkAgni): native search
+  focus, hover zoom, window previews, multi-monitor docks and fullscreen
+  hiding, renamed to the Pad2PS UUID/schema.
+- Pad2PS identity over the engine: official logo on the app button, right-click
+  ecosystem quick menu (Controller, Launcher, Connect, Dock and GNOME settings),
+  solid #16161f surface with magenta/purple accents by default.
+- Applications menu styles: Windows 7 (two columns), Windows 10 (list + tiles),
+  Windows 11 (pinned + recommended) and GNOME (paginated with category pills).
+  "All apps" always switches inside the panel, never opens the GNOME overview.
+- GPL-3.0 attribution preserved in every inherited file, with the Pad2PS
+  modification notice added above the original Dhruva copyright.
+
 * Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.0.3-1
 - Visual rework of the dock and the four applications-menu presets, using the
   Dhruva dock as a technical reference: solid #16161f surface by default, 18px

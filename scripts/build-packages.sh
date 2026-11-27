@@ -23,8 +23,9 @@ rm -f extension/schemas/gschemas.compiled
 glib-compile-schemas extension/schemas
 gnome-extensions pack extension \
     --schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
-    --extra-source=lib \
+    --extra-source=src \
     --extra-source=icons \
+    --extra-source=po \
     --out-dir="$OUT" \
     --force
 

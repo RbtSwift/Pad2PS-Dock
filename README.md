@@ -6,8 +6,8 @@
 
 **Dock modular para GNOME Shell com quatro menus de aplicativos, dois modos de barra e suporte nativo ao Reversal Icon Theme.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.3-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-A855F7?style=flat-square)](LICENSE)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.0-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPLv3-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-121218?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
 
@@ -33,8 +33,18 @@ Ele faz parte da suíte gratuita e open-source **Pad2PS**, junto de:
 
 Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **GNOME Shell 45, 46, 47, 48, 49, 50 e 51**.
 
+> **Base open-source:** o **Pad2PS Dock** é construído sobre a arquitetura do
+> **[Dhruva](https://github.com/NarkAgni/dhruva)**, desenvolvido por **NarkAgni** e distribuído sob a
+> **GNU General Public License v3.0 (GPL-3.0)**. O Pad2PS adapta e estende esse motor com identidade visual
+> própria, suporte ao **Reversal Icon Theme** e presets adicionais de menu (Windows 7, Windows 10, Windows 11
+> e GNOME). Os créditos e avisos originais são preservados em todos os arquivos herdados.
+
 ### Principais recursos
 
+- **Motor Dhruva completo:** busca instantânea que mantém o foco do teclado, hover zoom com estilos de
+  movimento, pré-visualizações reais de janelas, múltiplos monitores e ocultação automática em tela cheia.
+- **Menu rápido do ecossistema:** clique direito na logo abre atalhos para **Pad2PS Controller**, **Pad2PS
+  Launcher**, **Pad2PS Connect**, **Configurações do Dock** e **Configurações do GNOME**.
 - **Logo oficial no painel:** o botão principal usa a logo do Pad2PS Dock (colorida ou simbólica), com clique
   esquerdo para abrir o menu de aplicativos e clique direito para o menu rápido do ecossistema.
 - **Superfície sólida e bem definida por padrão:** `#16161f` com borda sutil de 1px, sombra suave e acentos
@@ -48,14 +58,14 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 - **Zoom de hover fluido:** os ícones crescem a partir da borda da dock (escala 1.2 + leve elevação, 180ms) e
   voltam suavemente, sem cortes, no espírito do magnifier do Dhruva.
 - **Quatro presets de menu de aplicativos, alternáveis em um clique:**
-  - **Windows 7:** coluna esquerda com Fixados, Recentes, botão **Todos os Programas** e busca; coluna direita
-    com usuário, locais, Sistema/Extensões/Terminal e botão dividido Desligar/Bloquear/Reiniciar.
-  - **Windows 10:** rail de ações simbólicas, lista alfabética com busca e tiles estilo Metro em
-    *Produtividade*, *Jogos & Mídia* e *Ecossistema Pad2PS*.
-  - **Windows 11:** busca em pílula, grade de 18 fixados sem cartões, seção *Recomendados* e rodapé com usuário
-    e energia.
-  - **GNOME / iOS:** gaveta arejada paginada (24 apps por página) com busca centralizada, pílulas compactas de
-    categoria (Todas, Jogos, Internet, Multimídia, Escritório, Sistema) e indicadores de página minimalistas.
+  - **Windows 7:** duas colunas — lista alfabética completa à esquerda (ícones e textos estritamente
+    alinhados à esquerda) e, à direita, Fixados, Locais e Configurações.
+  - **Windows 10:** lista alfabética à esquerda e área de *tiles* de Fixados + Recentes à direita, sem
+    caixas pesadas em volta dos ícones.
+  - **Windows 11:** busca em pílula, **Fixados** em grade paginada de 6 colunas, **Recomendados** e arquivos
+    recentes, com o botão **Todos os apps ›** abrindo a lista completa **dentro do painel**.
+  - **GNOME / iOS:** gaveta paginada com pílulas de categoria (Todas, Internet, Escritório, Multimídia,
+    Gráficos, Desenvolvimento, Jogos, Sistema, Utilitários) e indicadores de página minimalistas.
 - **Ícones limpos em todos os presets:** nenhum cartão, fundo cinza ou borda em repouso — apenas o realce suave
   no hover e um anel de foco magenta para navegação por teclado.
 - **Compatibilidade total com o [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme):**
@@ -83,9 +93,9 @@ Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.3-1.*.noarch.rpm` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.1.0-1.*.noarch.rpm` |
 | Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.0.3.zip` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.1.0.zip` |
 
 **2. Instalação local a partir do código**
 
@@ -113,7 +123,7 @@ Requisitos: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq
 e `ar`/`tar` (para `.deb`).
 
 ```bash
-make build        # compila o schema e gera dist/pad2ps-dock-1.0.3.zip
+make build        # compila o schema e gera dist/pad2ps-dock-1.1.0.zip
 make packages     # gera .zip, .rpm e .deb em dist/
 make install      # instala localmente e habilita a extensão
 make clean        # remove artefatos de build
@@ -122,7 +132,7 @@ make clean        # remove artefatos de build
 Estrutura do repositório:
 
 ```text
-extension/            Código GJS (extension.js, prefs.js, lib/, schemas/, stylesheet.css, icons/)
+extension/            Código GJS (extension.js, prefs.js, src/, schemas/, stylesheet.css, icons/)
 assets/               Logo oficial, variante simbólica e monocromática
 scripts/              install-local.sh, uninstall-local.sh, build-packages.sh
 packaging/rpm/        Spec RPM noarch
@@ -137,16 +147,27 @@ desfoque de fundo para extensões. As pré-visualizações usam `Clutter.Clone` 
 ao vivo. O painel superior do GNOME permanece; em modo “barra completa” na borda superior, a dock é ancorada
 logo abaixo dele.
 
-### Comunidade, suporte & créditos
+### Créditos, licença & comunidade
+
+O **Pad2PS Dock** é distribuído sob a **GNU General Public License v3.0 ou posterior (GPL-3.0-or-later)**,
+a mesma licença do projeto que lhe serve de base.
+
+- **Dhruva** — arquitetura, motor de dock, menu de aplicativos, preferências e CSS originais, desenvolvidos por
+  **[NarkAgni](https://github.com/NarkAgni)** e publicados em **[github.com/NarkAgni/dhruva](https://github.com/NarkAgni/dhruva)**
+  sob a **GPL-3.0**. O Pad2PS Dock é um trabalho derivado: preserva os cabeçalhos de copyright e os avisos
+  GPL-3.0 originais em cada arquivo herdado e acrescenta, acima deles, a linha de modificação da equipe Pad2PS.
+- **Pad2PS (Ravi Rosa / RbtSwift)** — identidade visual, logo oficial, paleta `#16161f` com acentos magenta e
+  roxo, menu rápido do ecossistema, presets Windows 7, Windows 10, Windows 11 e GNOME, integração com o
+  Reversal Icon Theme, documentação e empacotamento `.rpm` / `.deb`.
 
 - **Discord:** [discord.gg/TWfKNvGkcj](https://discord.gg/TWfKNvGkcj)
 - **Issues:** [github.com/RbtSwift/Pad2PS-Dock/issues](https://github.com/RbtSwift/Pad2PS-Dock/issues)
 - **Portal:** [pad2ps.com.br](https://pad2ps.com.br) · **X:** [@Pad2PS](https://x.com/Pad2PS) · **Paçoca:** [@Pad2PS](https://pacoca.net/@Pad2PS)
 - **Contato:** [contato@pad2ps.com.br](mailto:contato@pad2ps.com.br)
 
-Desenvolvido por **Pad2PS (Ravi Rosa)** sob licença **MIT**. Projeto independente, sem vínculo oficial com
-GNOME Foundation, Sony Interactive Entertainment, Microsoft ou Nintendo. Marcas citadas pertencem aos seus
-respectivos proprietários e aparecem apenas como referência de layout.
+Projeto independente, sem vínculo oficial com a GNOME Foundation, Sony Interactive Entertainment,
+Microsoft ou Nintendo. Marcas citadas pertencem aos seus respectivos proprietários e aparecem apenas como
+referência de layout.
 
 ---
 
@@ -166,8 +187,18 @@ It is part of the free, open-source **Pad2PS** suite, alongside:
 
 Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME Shell 45, 46, 47, 48, 49, 50 and 51**.
 
+> **Open-source base:** **Pad2PS Dock** is built on the architecture of
+> **[Dhruva](https://github.com/NarkAgni/dhruva)**, developed by **NarkAgni** and distributed under the
+> **GNU General Public License v3.0 (GPL-3.0)**. Pad2PS adapts and extends that engine with its own visual
+> identity, **Reversal Icon Theme** support and additional menu presets (Windows 7, Windows 10, Windows 11
+> and GNOME). The original copyright and licence notices are preserved in every inherited file.
+
 ### Highlights
 
+- **Complete Dhruva engine:** instant search that keeps keyboard focus, hover zoom with motion styles, real
+  window previews, multiple monitors and automatic fullscreen hiding.
+- **Ecosystem quick menu:** right-clicking the logo opens shortcuts to **Pad2PS Controller**, **Pad2PS
+  Launcher**, **Pad2PS Connect**, **Dock Settings** and **GNOME Settings**.
 - **Official logo in the panel:** the main button uses the Pad2PS Dock logo (full colour or symbolic); left click
   opens the applications menu, right click opens the ecosystem quick menu.
 - **Solid, well-defined surface by default:** `#16161f` with a subtle 1px border, a soft shadow and magenta
@@ -181,13 +212,14 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 - **Fluid hover zoom:** icons grow from the dock edge (1.2 scale plus a small lift, 180ms) and settle back
   smoothly without clipping, following Dhruva's magnifier feel.
 - **Four applications-menu presets, one click apart:**
-  - **Windows 7:** left column with Pinned, Recent, an **All Programs** button and search; right column with the
-    user, places, System/Extensions/Terminal and a split Shut Down/Lock/Restart button.
-  - **Windows 10:** symbolic action rail, alphabetical list with search, and Metro tiles under *Productivity*,
-    *Games & Media* and *Pad2PS Ecosystem*.
-  - **Windows 11:** pill search, a grid of 18 bare pinned icons, a *Recommended* section and a user/power footer.
-  - **GNOME / iOS:** airy paginated drawer (24 apps per page) with centred search, compact category pills (All,
-    Games, Internet, Multimedia, Office, System) and minimal page dots.
+  - **Windows 7:** two columns — the full alphabetical list on the left (icons and text strictly
+    left-aligned) and Pinned, Places and Settings on the right.
+  - **Windows 10:** alphabetical list on the left and a Pinned + Recent tiles area on the right, with no
+    heavy boxes around icons.
+  - **Windows 11:** pill search, paginated 6-column **Pinned** grid, **Recommended** and recent files, with
+    **All apps ›** opening the full list **inside the panel**.
+  - **GNOME / iOS:** paginated drawer with category pills (All, Internet, Office, Multimedia, Graphics,
+    Development, Games, System, Utilities) and minimal page indicators.
 - **Clean icons in every preset:** no card, grey background or resting border — only the soft hover highlight
   and a magenta focus ring for keyboard navigation.
 - **Full [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme) compatibility:** every icon
@@ -214,9 +246,9 @@ Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME 
 
 | Format | Command |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.0.3-1.*.noarch.rpm` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.1.0-1.*.noarch.rpm` |
 | Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
-| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.0.3.zip` |
+| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.1.0.zip` |
 
 **2. Local installation from source**
 
@@ -243,7 +275,7 @@ Requirements: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `
 and `ar`/`tar` (for `.deb`).
 
 ```bash
-make build        # compiles the schema and writes dist/pad2ps-dock-1.0.3.zip
+make build        # compiles the schema and writes dist/pad2ps-dock-1.1.0.zip
 make packages     # builds .zip, .rpm and .deb into dist/
 make install      # installs locally and enables the extension
 make clean        # removes build artefacts
@@ -252,7 +284,7 @@ make clean        # removes build artefacts
 Repository layout:
 
 ```text
-extension/            GJS source (extension.js, prefs.js, lib/, schemas/, stylesheet.css, icons/)
+extension/            GJS source (extension.js, prefs.js, src/, schemas/, stylesheet.css, icons/)
 assets/               Official logo, symbolic and monochrome variants
 scripts/              install-local.sh, uninstall-local.sh, build-packages.sh
 packaging/rpm/        noarch RPM spec
@@ -266,13 +298,23 @@ Errors are logged in `journalctl --user -f -o cat /usr/bin/gnome-shell`.
 blur API to extensions. Previews use `Clutter.Clone` of real windows, so they are live. The GNOME top panel stays;
 in full-bar mode on the top edge the dock is anchored right below it.
 
-### Community, support & credits
+### Credits, licence & community
+
+**Pad2PS Dock** is released under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**, the
+same licence as the project it is built on.
+
+- **Dhruva** — original architecture, dock engine, applications menu, preferences and CSS, developed by
+  **[NarkAgni](https://github.com/NarkAgni)** and published at **[github.com/NarkAgni/dhruva](https://github.com/NarkAgni/dhruva)**
+  under **GPL-3.0**. Pad2PS Dock is a derivative work: it preserves the original copyright headers and GPL-3.0
+  notices in every inherited file and adds the Pad2PS modification line above them.
+- **Pad2PS (Ravi Rosa / RbtSwift)** — visual identity, official logo, the `#16161f` surface with magenta and
+  purple accents, the ecosystem quick menu, the Windows 7, Windows 10, Windows 11 and GNOME presets, Reversal
+  Icon Theme integration, documentation and `.rpm` / `.deb` packaging.
 
 - **Discord:** [discord.gg/TWfKNvGkcj](https://discord.gg/TWfKNvGkcj)
 - **Issues:** [github.com/RbtSwift/Pad2PS-Dock/issues](https://github.com/RbtSwift/Pad2PS-Dock/issues)
 - **Portal:** [pad2ps.com.br](https://pad2ps.com.br) · **X:** [@Pad2PS](https://x.com/Pad2PS) · **Paçoca:** [@Pad2PS](https://pacoca.net/@Pad2PS)
 - **Contact:** [contato@pad2ps.com.br](mailto:contato@pad2ps.com.br)
 
-Built by **Pad2PS (Ravi Rosa)** under the **MIT** license. Independent project, not affiliated with the GNOME
-Foundation, Sony Interactive Entertainment, Microsoft or Nintendo. Trademarks belong to their respective owners
-and appear only as layout references.
+Independent project, not affiliated with the GNOME Foundation, Sony Interactive Entertainment, Microsoft
+or Nintendo. Trademarks belong to their respective owners and appear only as layout references.

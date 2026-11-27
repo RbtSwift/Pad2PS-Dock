@@ -1,11 +1,18 @@
 {
-  "uuid": "pad2ps-dock@rbtswift",
   "name": "Pad2PS Dock",
-  "description": "Dock modular para GNOME Shell com menu de aplicativos em quatro presets (Windows 7, 10, 11 e GNOME/iOS), modos flutuante e barra completa, ícones adaptativos ao tema ativo e suporte nativo ao Reversal Icon Theme.",
-  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "description": "A dock completa do ecossistema Pad2PS para o GNOME Shell.\n\nRecursos:\n• Motor Dhruva: hover zoom, previews de janela, multi-monitor e ocultação em tela cheia\n• Menu de aplicativos com quatro estilos: Windows 7, Windows 10, Windows 11 e GNOME\n• Busca instantânea com foco de teclado preservado\n• Logo oficial Pad2PS com menu rápido do ecossistema\n• Paleta sólida #16161f com indicadores magenta e roxo\n• Compatível com o Reversal Icon Theme e com o tema de ícones ativo\n• Pastas de apps, lixeira, relógio, pill de música e temas\n\nBaseado no Dhruva Dock (GPL-3.0) por NarkAgni.",
+  "uuid": "pad2ps-dock@rbtswift",
+  "gettext-domain": "pad2ps-dock@rbtswift",
   "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
-  "gettext-domain": "pad2ps-dock",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
   "url": "https://github.com/RbtSwift/Pad2PS-Dock",
-  "version": 5,
-  "version-name": "1.0.3"
+  "version-name": "1.1.0"
 }
