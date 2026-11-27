@@ -181,6 +181,13 @@ export class Dock {
             // Older shells may not expose monitors-changed
         }
 
+        try {
+            this._signals.push([Main.overview, Main.overview.connect('showing', () => this._bar?.hide())]);
+            this._signals.push([Main.overview, Main.overview.connect('hidden', () => this._reveal())]);
+        } catch {
+            // Overview signals are optional
+        }
+
         this._iconUnsubscribe = this._icons.connect(() => this._syncApps());
     }
 
