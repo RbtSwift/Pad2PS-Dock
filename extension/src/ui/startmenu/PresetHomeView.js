@@ -320,6 +320,9 @@ export class PresetHomeView {
         for (const app of apps) {
             const letter = letterOf(app.get_name());
             if (letter !== currentLetter) {
+                if (currentLetter !== null) {
+                    list.add_child(new St.Widget({ style_class: 'pad2ps-start-letter-rule', x_expand: true }));
+                }
                 currentLetter = letter;
                 list.add_child(label(letter, 'pad2ps-win7-letter', {
                     x_align: Clutter.ActorAlign.START, x_expand: true,
@@ -957,6 +960,9 @@ export class PresetHomeView {
         for (const app of apps) {
             const letter = letterOf(app.get_name());
             if (letter !== currentLetter) {
+                if (currentLetter !== null) {
+                    list.add_child(new St.Widget({ style_class: 'pad2ps-start-letter-rule', x_expand: true }));
+                }
                 currentLetter = letter;
                 list.add_child(label(letter, 'pad2ps-win10-letter', { x_align: Clutter.ActorAlign.START }));
             }

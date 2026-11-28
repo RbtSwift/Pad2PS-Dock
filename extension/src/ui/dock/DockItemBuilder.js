@@ -31,6 +31,7 @@ import FolderMenu from '../folder-menu/FolderMenu.js';
 import ScrollManager from '../../core/ScrollManager.js';
 import { Settings } from '../../core/SettingsManager.js';
 import AppContextMenu from '../context-menu/AppContextMenu.js';
+import { WindowPreviewPopup } from '../preview/WindowPreviewPopup.js';
 import { animateIconClick } from '../effects/IconClickEffect.js';
 import { setupDragAndDrop, applyIconFilter } from '../DragDrop.js';
 import { setMagnifierPauseState } from '../magnifier/MagnifierState.js';
@@ -88,11 +89,50 @@ export function createPlateIcon(iconSize, renderSize, color = DEFAULT_PLATE_COLO
     return plate;
 }
 
+const HOVER_PREVIEW_DELAY_MS = 420;
+
+/* Prévia ao passar o ponteiro: mesmo comportamento do show-window-previews do
+   Zorin Taskbar — abre os cartões das janelas sem roubar o foco de teclado. */
+function setupHoverPreview(dockUI, btn, app) {
+    const cancelTimer = () => {
+        if (!dockUI._hoverPreviewId) return;
+        dockUI.registry.remove(dockUI._hoverPreviewId);
+        dockUI._hoverPreviewId = 0;
+    };
+
+    btn.connectObject('enter-event', () => {
+        if (!Settings.showAppsPreview || dockUI.activeContextMenu) return Clutter.EVENT_PROPAGATE;
+        cancelTimer();
+        dockUI._hoverPreviewId = dockUI.registry.addTimeout(GLib.PRIORITY_DEFAULT, HOVER_PREVIEW_DELAY_MS, () => {
+            dockUI._hoverPreviewId = 0;
+            if (!isActorAlive(btn) || dockUI.activeContextMenu) return GLib.SOURCE_REMOVE;
+
+            const [px, py] = global.get_pointer();
+            const [bx, by] = btn.get_transformed_position();
+            const [bw, bh] = btn.get_transformed_size();
+            if (px < bx || px > bx + bw || py < by || py > by + bh) return GLib.SOURCE_REMOVE;
+
+            if (!dockUI._windowPreview) dockUI._windowPreview = new WindowPreviewPopup(dockUI);
+            dockUI._windowPreview.openFor(app, btn);
+            return GLib.SOURCE_REMOVE;
+        });
+        return Clutter.EVENT_PROPAGATE;
+    }, dockUI.actor);
+
+    btn.connectObject('leave-event', () => {
+        cancelTimer();
+        if (dockUI._windowPreview) dockUI._windowPreview.scheduleClose();
+        return Clutter.EVENT_PROPAGATE;
+    }, dockUI.actor);
+}
+
 function setupCommonEvents(btn, dockUI) {
     btn.connectObject('button-press-event', (_actor, event) => {
         const [px, py] = event.get_coords();
         btn._pressX = px;
         btn._pressY = py;
+
+        if (dockUI._windowPreview) dockUI._windowPreview.close();
 
         if (event.get_button() === 2) {
             return Clutter.EVENT_STOP;
@@ -274,6 +314,7 @@ export function buildAppButton(dockUI, app, isRunning, finalActiveWindows, isFoc
     if (hoverZoom) applyIconFilter(btn);
 
     setupCommonEvents(btn, dockUI);
+    setupHoverPreview(dockUI, btn, app);
     ScrollManager.setupAppScroll(btn, () => app.get_windows());
 
     btn._activateCallback = (buttonNum, state = 0) => {

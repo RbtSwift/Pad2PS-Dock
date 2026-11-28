@@ -151,6 +151,13 @@ export function buildClockModule(dockUI) {
 
     /* Format changes (24h/12h and seconds) repaint right away instead of
        waiting for the next tick or a Shell restart. */
+    if (!iface && dockUI.settings) {
+        dockUI.settings.connectObject('changed::use-24h-clock', () => {
+            timeFormat = clockFormat(null);
+            refresh(true);
+        }, clockBtn);
+    }
+
     if (iface) {
         iface.connectObject(
             'changed::clock-format', () => {

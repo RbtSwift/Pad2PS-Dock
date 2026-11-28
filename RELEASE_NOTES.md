@@ -1,3 +1,34 @@
+# Pad2PS Dock 1.1.9
+
+Três defeitos reais, encontrados lendo os repositórios de referência inteiros em
+vez de comparar só as funções do menu.
+
+## Prévia das janelas ao passar o ponteiro
+
+- `show-apps-preview` ("Prévia ao passar o ponteiro") só ligava tooltips: nunca
+  mostrou miniatura nenhuma. Agora o ponteiro sobre um ícone da dock abre, depois
+  de 420 ms, um cartão com a **miniatura ao vivo** de cada janela do app, o nome
+  e a contagem — o mesmo `show-window-previews` do Zorin Taskbar.
+- Clique na miniatura ativa a janela; **botão do meio** fecha a janela; o cartão
+  fecha ao sair com o ponteiro e nunca rouba o foco do teclado nem pausa o zoom.
+- A opção de menu do 1.1.8 (**Ver prévias das N janelas abertas**) continua no
+  menu de contexto do Iniciar.
+
+## Relógio em 24 h
+
+- O controle "Formato 24 horas" estava ligado à chave **booleana**
+  `use-24h-clock` com `get_string`/`set_string`: o GLib recusava a escrita e o
+  valor nunca mudava. Agora o switch grava `clock-format` em
+  `org.gnome.desktop.interface` (fonte real do painel) e espelha o booleano, com
+  o relógio da dock reagindo na hora.
+
+## Letras A-Z legíveis
+
+- Os separadores alfabéticos estavam em 8,25–12 **px** e sumiam como pontinhos.
+  Agora são 9,5–10,5 pt em negrito, com espaçamento de letra, filete separador
+  entre as seções e trilha A-Z mais larga — na lista "Todos os apps", no
+  Windows 7 e no Windows 10.
+
 # Pad2PS Dock 1.1.8
 
 Fecha o que faltava no menu de contexto: prévia das janelas dos apps abertos,

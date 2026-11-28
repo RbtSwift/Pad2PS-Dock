@@ -145,6 +145,9 @@ export class AllAppsView {
         this._viewToggle.child.icon_name = this._isGrid ? 'view-list-symbolic' : 'view-grid-symbolic';
 
         for (const [key, apps] of this._groups()) {
+            if (this._headers.size > 0) {
+                this._list.add_child(new St.Widget({ style_class: 'pad2ps-start-letter-rule', x_expand: true }));
+            }
             const heading = label(key, 'pad2ps-start-letter', { x_align: Clutter.ActorAlign.START });
             this._headers.set(key, heading);
             this._list.add_child(heading);

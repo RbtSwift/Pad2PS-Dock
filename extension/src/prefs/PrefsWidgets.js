@@ -335,6 +335,31 @@ export function bindChoice(settings, key, buttonsByValue) {
     sync();
 }
 
+/* Linha de "Formato 24 horas": o valor real vive em org.gnome.desktop.interface
+   (string '12h'/'24h'), então um ToggleButton ligado direto na chave booleana
+   do Pad2PS estourava o GLib e nunca aplicava nada. Aqui o switch escreve a
+   string no GNOME e espelha no booleano, mantendo os dois em sincronia. */
+export function addTimeFormatRow(parent, settings, iface, boolKey, title, subtitle = '') {
+    const row = new Adw.SwitchRow({ title, subtitle });
+    const is24 = () => iface.get_string('clock-format') !== '12h';
+
+    const syncFromInterface = () => {
+        const value = is24();
+        if (row.active !== value) row.active = value;
+        if (settings.get_boolean(boolKey) !== value) settings.set_boolean(boolKey, value);
+    };
+
+    row.connect('notify::active', () => {
+        const wanted = row.active ? '24h' : '12h';
+        if (iface.get_string('clock-format') !== wanted) iface.set_string('clock-format', wanted);
+        if (settings.get_boolean(boolKey) !== row.active) settings.set_boolean(boolKey, row.active);
+    });
+    iface.connect('changed::clock-format', syncFromInterface);
+    syncFromInterface();
+
+    return appendRow(parent, row);
+}
+
 export function addSegmentedRow(parent, settings, key, title, subtitle, options) {
     const row = new Adw.ActionRow({ title, subtitle: subtitle ?? '' });
     const box = new Gtk.Box({ valign: Gtk.Align.CENTER, css_classes: ['linked'] });

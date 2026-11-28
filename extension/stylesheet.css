@@ -469,7 +469,14 @@
 .pad2ps-start-app-name { font-size: 10.5pt; color: #ffffff; }
 .pad2ps-start-user { font-size: 10.5pt; font-weight: bold; color: #ffffff; }
 .pad2ps-start-empty { font-size: 9.75pt; color: rgba(255, 255, 255, 0.62); padding: 24px 0; }
-.pad2ps-start-letter { font-size: 9.75pt; font-weight: bold; color: #ffffff; padding: 8px 10px 2px; }
+.pad2ps-start-letter {
+    font-size: 10.5pt;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.95);
+    padding: 12px 10px 4px;
+}
+.pad2ps-start-letter-rule { height: 1px; background-color: rgba(255, 255, 255, 0.09); margin: 4px 10px 0; }
 
 .pad2ps-start-item {
     padding: 12px 2px 10px;
@@ -571,8 +578,9 @@
 }
 .pad2ps-start-rail { padding: 0 2px; }
 .pad2ps-start-rail-key {
-    width: 22px;
-    font-size: 8.25pt;
+    width: 26px;
+    padding: 1px 0;
+    font-size: 9.75pt;
     font-weight: bold;
     color: rgba(255, 255, 255, 0.45);
     background-color: transparent;
@@ -647,6 +655,33 @@
 .pad2ps-start-folder-layer { border-radius: 24px; background-color: rgba(0, 0, 0, 0.4); }
 
 .pad2ps-start-preview { padding: 16px; min-width: 220px; }
+
+.pad2ps-window-preview {
+    padding: 12px;
+    border-radius: 16px;
+    background-color: rgba(24, 24, 30, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.pad2ps-window-preview-app-name { font-size: 10pt; font-weight: 600; color: #ffffff; }
+.pad2ps-window-preview-count { font-size: 8.5pt; color: rgba(255, 255, 255, 0.55); }
+.pad2ps-window-preview-card {
+    padding: 6px;
+    border-radius: 12px;
+    background-color: transparent;
+    border: 1px solid transparent;
+}
+.pad2ps-window-preview-card:hover {
+    background-color: rgba(248, 105, 153, 0.16);
+    border-color: rgba(248, 105, 153, 0.45);
+}
+.pad2ps-window-preview-thumb {
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pad2ps-window-preview-title { font-size: 8.5pt; color: rgba(255, 255, 255, 0.9); }
+.pad2ps-window-preview-fallback { color: rgba(255, 255, 255, 0.5); }
 .pad2ps-start-preview-thumb {
     border-radius: 10px;
     background-color: rgba(255, 255, 255, 0.06);
@@ -795,11 +830,11 @@
 .pad2ps-win7-row:focus { background-color: rgba(248, 105, 153, 0.16); }
 .pad2ps-win7-label { font-size: 13px; color: #ffffff; }
 .pad2ps-win7-letter {
-    font-size: 10.5px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: rgba(248, 105, 153, 0.85);
-    padding: 10px 6px 3px;
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(248, 105, 153, 0.9);
+    padding: 12px 6px 4px;
 }
 .pad2ps-win7-divider {
     height: 1px;
@@ -891,10 +926,11 @@
 .pad2ps-win10-row:focus { background-color: rgba(255, 255, 255, 0.08); }
 .pad2ps-win10-app { font-size: 13px; color: #ffffff; }
 .pad2ps-win10-letter {
-    font-size: 12px;
-    font-weight: bold;
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 1.5px;
     color: #ec4899;
-    padding: 8px 6px 4px;
+    padding: 10px 6px 4px;
 }
 .pad2ps-win10-tiles {
     padding: 12px;

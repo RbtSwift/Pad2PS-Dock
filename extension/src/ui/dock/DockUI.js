@@ -936,6 +936,15 @@ export default class DockUI {
         if (this._iconThemeSettings) this._iconThemeSettings.disconnectObject(this);
         this._teardownTrashMonitor();
 
+        if (this._hoverPreviewId) {
+            this.registry.remove(this._hoverPreviewId);
+            this._hoverPreviewId = 0;
+        }
+        if (this._windowPreview) {
+            this._windowPreview.destroy();
+            this._windowPreview = null;
+        }
+
         if (this.boxActor) this.boxActor.disconnectObject(this);
         if (this.bgActor) this.bgActor.disconnectObject(this);
         if (this.actor) {

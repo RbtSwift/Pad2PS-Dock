@@ -25,7 +25,7 @@ import { _ } from '../../i18n.js';
 import { onSettingChanged } from '../SettingsSignals.js';
 import {
     fmt, addGroup, addGroupReset, addSwitchRow, addSliderRow, addSegmentedRow, addComboRow,
-    addColorRow, addToggleExpander, showWhen,
+    addColorRow, addToggleExpander, showWhen, addTimeFormatRow,
 } from '../PrefsWidgets.js';
 
 
@@ -174,17 +174,8 @@ function buildClockSection(page, settings) {
     addGroupReset(group, settings, ['panel-date-format']);
 
     if (iface && iface.settings_schema.has_key('clock-format')) {
-        addSegmentedRow(group, settings, 'use-24h-clock', _('Formato 24 horas'), null, [
-            { name: '12 h', value: '12h' },
-            { name: '24 h', value: '24h' },
-        ]);
-        const sync = () => {
-            const is24 = settings.get_boolean('use-24h-clock');
-            const wanted = is24 ? '24h' : '12h';
-            if (iface.get_string('clock-format') !== wanted) iface.set_string('clock-format', wanted);
-        };
-        onSettingChanged(settings, 'use-24h-clock', sync);
-        sync();
+        addTimeFormatRow(group, settings, iface, 'use-24h-clock', _('Formato 24 horas'),
+            _('O mesmo ajuste do GNOME, então painel, dock e tela de bloqueio seguem juntos'));
     }
 }
 
