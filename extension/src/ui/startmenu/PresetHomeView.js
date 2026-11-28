@@ -290,8 +290,10 @@ export class PresetHomeView {
     /* ------------------------------------------------------------ Windows 7 */
 
     _buildWindows7() {
+        /* The surface border eats 1 px on each side, so the columns use the
+           remaining height instead of overflowing (and clipping) by 2 px. */
         const body = hbox('spacing: 0;', {
-            x_expand: true, y_expand: true, width: WIN7_WIDTH, height: WIN7_HEIGHT,
+            x_expand: true, y_expand: true, width: WIN7_WIDTH, height: WIN7_HEIGHT - 2,
         });
         body.add_child(this._win7Left());
         body.add_child(this._win7Right());
@@ -375,7 +377,7 @@ export class PresetHomeView {
             const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
             wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else if (this._win7Mode === 'category' && this._win7Category) {
-            wrap.add_child(this._win7Back(_('Voltar às categorias'), () => this._win7ShowCategories()));
+            wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
             wrap.add_child(this._win7Scroll(this._letteredTree(this._appsForCategory(this._win7Category))));
         } else if (this._win7Mode === 'all') {
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
