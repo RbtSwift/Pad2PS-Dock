@@ -1,3 +1,8 @@
+# Pad2PS Dock 1.1.4
+
+Fecha a aplicação da identidade visual: a página **Sobre** (preferências da extensão)
+passa a exibir o logo oficial do Pad2PS Dock no lugar do símbolo antigo de quatro blocos.
+
 # Pad2PS Dock 1.1.3
 
 O menu **Windows 7** foi refeito do zero para seguir a arquitetura do menu do
