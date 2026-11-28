@@ -26,6 +26,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import Clutter from 'gi://Clutter';
 import GdkPixbuf from 'gi://GdkPixbuf';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { _, ngettext } from '../../i18n.js';
 
 import { setBoxVertical, isActorAlive } from '../../core/Utils.js';
@@ -469,4 +470,105 @@ export function relativeTime(unixSeconds) {
 export function prettyLocation(path) {
     const home = GLib.get_home_dir();
     return path.startsWith(home) ? `~${path.slice(home.length)}` : path;
+}
+
+/* O menu corta nomes longos com reticência; o ArcMenu resolve isso com um
+   tooltip flutuante que só aparece quando o texto foi realmente truncado
+   (`label.get_layout().is_ellipsized()`). */
+const TOOLTIP_DELAY_MS = 500;
+const TOOLTIP_MARGIN = 6;
+
+export class NameTooltip {
+    constructor() {
+        this._timers = new TimeoutTracker();
+        this._pendingId = 0;
+        this._from = null;
+        this._actor = new St.Label({
+            style_class: 'pad2ps-start-tooltip',
+            visible: false,
+            reactive: false,
+        });
+        Main.uiGroup.add_child(this._actor);
+    }
+
+    bind(source, nameLabel) {
+        if (!source || !nameLabel) return;
+        source.connectObject(
+            'notify::hover', () => this._onHover(source, nameLabel),
+            'destroy', () => this._hideFrom(source),
+            this
+        );
+    }
+
+    _onHover(source, nameLabel) {
+        if (!source.hover) {
+            this._cancel();
+            if (this._from === source) this.hide();
+            return;
+        }
+
+        this._cancel();
+        this._pendingId = this._timers.addTimeout(GLib.PRIORITY_DEFAULT, TOOLTIP_DELAY_MS, () => {
+            this._pendingId = 0;
+            if (isActorAlive(source) && source.hover) this._show(source, nameLabel);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _show(source, nameLabel) {
+        const text = (nameLabel.text || '').trim();
+        if (!text) return;
+
+        const layout = nameLabel.clutter_text.get_layout();
+        if (!layout || !layout.is_ellipsized()) return;
+
+        this._actor.text = text;
+        this._actor.show();
+        this._from = source;
+        this._position(source);
+    }
+
+    _position(source) {
+        const [x, y] = source.get_transformed_position();
+        const [width, height] = source.get_transformed_size();
+        const [, tooltipWidth] = this._actor.get_preferred_width(-1);
+        const [, tooltipHeight] = this._actor.get_preferred_height(tooltipWidth);
+
+        let left = Math.round(x + width / 2 - tooltipWidth / 2);
+        let top = Math.round(y + height + TOOLTIP_MARGIN);
+
+        const monitor = Main.layoutManager.findMonitorForActor(source) || Main.layoutManager.primaryMonitor;
+        if (monitor) {
+            left = Math.min(Math.max(left, monitor.x + TOOLTIP_MARGIN),
+                monitor.x + monitor.width - tooltipWidth - TOOLTIP_MARGIN);
+            if (top + tooltipHeight > monitor.y + monitor.height - TOOLTIP_MARGIN)
+                top = Math.round(y - tooltipHeight - TOOLTIP_MARGIN);
+        }
+        this._actor.set_position(left, top);
+    }
+
+    _hideFrom(source) {
+        if (this._from === source) this.hide();
+    }
+
+    _cancel() {
+        if (!this._pendingId) return;
+        this._timers.remove(this._pendingId);
+        this._pendingId = 0;
+    }
+
+    hide() {
+        this._cancel();
+        this._from = null;
+        if (isActorAlive(this._actor)) this._actor.hide();
+    }
+
+    destroy() {
+        this._cancel();
+        this._timers.destroy();
+        this._timers = null;
+        this._from = null;
+        if (isActorAlive(this._actor)) this._actor.destroy();
+        this._actor = null;
+    }
 }

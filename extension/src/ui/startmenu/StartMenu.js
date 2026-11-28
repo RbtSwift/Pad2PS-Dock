@@ -44,6 +44,7 @@ import { resolvePopupBubbleColors } from '../dock/DockThemeResolver.js';
 import { setMagnifierPauseState } from '../magnifier/MagnifierState.js';
 import {
     vbox, hbox, label, iconButton, button, appIcon, onSecondaryClick, preloadPreviews, isKeyboardEvent, CONTENT_WIDTH, EDGE_PADDING,
+    NameTooltip,
 } from './StartMenuWidgets.js';
 
 
@@ -166,6 +167,7 @@ export class StartMenu {
         Main.uiGroup.add_child(this._overlay);
 
         this._buildContent();
+        this.tooltip = new NameTooltip();
         this._box.set_child(this._root);
         global.focus_manager.add_group(this._box);
         this._box.connectObject(
@@ -816,6 +818,7 @@ export class StartMenu {
     _onClosed() {
         this.hideContextMenu();
         this.hideFolder();
+        this.tooltip.hide();
         setMagnifierPauseState(this._dockUI.actor, PAUSE_KEY, false);
         if (this._dockUI.autoHideManager) this._dockUI.autoHideManager.scheduleCheck(100);
         this._destroyViews();
@@ -1094,6 +1097,10 @@ export class StartMenu {
         Main.sessionMode.disconnectObject(this);
         this._root.disconnectObject(this);
         this._entry.clutter_text.disconnectObject(this);
+        if (this.tooltip) {
+            this.tooltip.destroy();
+            this.tooltip = null;
+        }
         if (this._blur) {
             this._blur.destroy();
             this._blur = null;

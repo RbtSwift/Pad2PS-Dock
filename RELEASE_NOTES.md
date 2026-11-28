@@ -12,6 +12,21 @@ de cada app editável.
 - Preferências → Menu ganhou a seção **Categorias do menu Windows 7**, que
   mostra quantos apps estão classificados à mão e restaura tudo de uma vez.
 
+## O que veio do ArcMenu
+
+- **Tooltip de nome cortado**: linha do Windows 7/10 e célula do GNOME agora
+  mostram o nome completo num balão quando o texto foi truncado pela
+  reticência — mesma ideia do `Tooltip` do ArcMenu, que consulta
+  `label.get_layout().is_ellipsized()` antes de aparecer.
+- **Área de fixados no Windows 7**: os apps (e pastas) fixados no Iniciar
+  aparecem no topo do painel esquerdo, como no menu do Windows 7 e no layout
+  Redmond do ArcMenu. Some ao entrar numa categoria, em Todos os Apps e
+  enquanto se pesquisa; reage a fixar/desafixar na hora.
+- **Opções de sessão completas**: o Win7 ganhou o botão **⋯** ao lado dos quatro
+  atalhos de energia, abrindo trocar de usuário, suspender, hibernar, sair,
+  bloquear, reiniciar e desligar — o mesmo conjunto do `PowerOptionsBox` do
+  ArcMenu, sem espremer a fileira de ícones.
+
 ## Menu Windows 7
 
 - A superfície arredondada única pinta fundo, borda e sombra (como o

@@ -55,6 +55,7 @@ const WIN7_ICON_SIZE = 22;
 const WIN7_LINK_ICON = 16;
 const WIN7_POWER_SIZE = 34;
 const WIN7_POWER_GAP = 12;
+const WIN7_PINNED_MAX = 5;
 const WIN7_CATEGORIES = [
     {
         id: 'accessories', name: 'Acessórios', icon: 'applications-accessories-symbolic',
@@ -271,13 +272,15 @@ export class PresetHomeView {
         const icon = appIcon(app, WIN7_ICON_SIZE);
         icon.y_align = Clutter.ActorAlign.CENTER;
         content.add_child(icon);
-        content.add_child(label(app.get_name(), 'pad2ps-win7-label', {
+        const name = label(app.get_name(), 'pad2ps-win7-label', {
             x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
-        }));
+        });
+        content.add_child(name);
         const row = button('pad2ps-win7-row', content, () => this._menu.launchApp(app), this, {
             x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
         });
         onSecondaryClick(row, (x, y) => this._win7AppMenu(app, x, y), this);
+        this._menu.tooltip?.bind(row, name);
         return row;
     }
 
@@ -321,6 +324,14 @@ export class PresetHomeView {
             x_align: Clutter.ActorAlign.FILL,
             y_expand: true,
         });
+
+        /* Área de fixados no topo, como no menu do Windows 7 (e no Redmond do
+           ArcMenu): some quando o usuário entra numa categoria ou pesquisa. */
+        this._win7PinnedBox = vbox('spacing: 1px;', { x_expand: true });
+        col.add_child(this._win7PinnedBox);
+        this._win7PinnedDivider = new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true });
+        col.add_child(this._win7PinnedDivider);
+        this._win7RefreshPinned();
 
         this._win7Body = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
@@ -447,6 +458,7 @@ export class PresetHomeView {
 
         this._win7VisibleApps = apps || [];
         this._win7Body.add_child(wrap);
+        this._syncWin7Pinned();
     }
 
     _win7SearchApps(query) {
@@ -461,6 +473,45 @@ export class PresetHomeView {
             return sortedApps(this._apps.filter(app =>
                 appCategories(app).some(name => category.match.includes(name))));
         }
+    }
+
+    _win7RefreshPinned() {
+        if (!isActorAlive(this._win7PinnedBox)) return;
+        this._win7PinnedBox.destroy_all_children();
+
+        const items = this._pinnedItems().slice(0, WIN7_PINNED_MAX);
+        for (const item of items) {
+            if (item.app) this._win7PinnedBox.add_child(this._appRow(item.app));
+            else if (item.folder) this._win7PinnedBox.add_child(this._win7FolderRow(item));
+        }
+        this._win7PinnedCount = items.length;
+        this._syncWin7Pinned();
+    }
+
+    _win7FolderRow(item) {
+        const content = hbox('spacing: 10px;', { x_expand: true, x_align: Clutter.ActorAlign.FILL });
+        content.add_child(folderIcon(item.apps, WIN7_ICON_SIZE));
+        const name = label(item.folder.name, 'pad2ps-win7-label', {
+            x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
+        });
+        content.add_child(name);
+
+        const row = button('pad2ps-win7-row', content, () => this._menu.showFolder(item.key), this, {
+            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
+        });
+        this._menu.tooltip?.bind(row, name);
+        return row;
+    }
+
+    _syncWin7Pinned() {
+        const show = this._win7Mode === 'categories' && !this._win7Query && this._win7PinnedCount > 0;
+        if (isActorAlive(this._win7PinnedBox)) this._win7PinnedBox.visible = show;
+        if (isActorAlive(this._win7PinnedDivider)) this._win7PinnedDivider.visible = show;
+    }
+
+    /* O StartMenu chama refreshPinned() quando a lista de fixados muda. */
+    refreshPinned() {
+        this._win7RefreshPinned();
     }
 
     _win7Scroll(child) {
@@ -720,6 +771,15 @@ export class PresetHomeView {
                     width: WIN7_POWER_SIZE, height: WIN7_POWER_SIZE, accessible_name: name,
                 }));
         });
+
+        /* O ArcMenu mostra todas as opções de energia; aqui elas ficam num
+           menu extra para não espremer os quatro botões principais. */
+        const more = button('pad2ps-win7-power', new St.Icon({ icon_name: 'view-more-symbolic', icon_size: 16 }),
+            () => this._showSessionMenu(more), this, {
+                width: WIN7_POWER_SIZE, height: WIN7_POWER_SIZE, accessible_name: _('Mais opções da sessão'),
+            });
+        power.add_child(more);
+
         box.add_child(power);
         return box;
     }
@@ -836,13 +896,15 @@ export class PresetHomeView {
             }
             const content = hbox('spacing: 8px;', { x_expand: true, x_align: Clutter.ActorAlign.START });
             content.add_child(appIcon(app, WIN10_LIST_ICON));
-            content.add_child(label(app.get_name(), 'pad2ps-win10-app', {
+            const name = label(app.get_name(), 'pad2ps-win10-app', {
                 x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
-            }));
+            });
+            content.add_child(name);
             const row = button('pad2ps-win10-row', content, () => this._menu.launchApp(app), this, {
                 x_expand: true, x_align: Clutter.ActorAlign.FILL, height: 36,
             });
             onSecondaryClick(row, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(app), x, y), this);
+            this._menu.tooltip?.bind(row, name);
             list.add_child(row);
         }
         if (apps.length === 0) list.add_child(label(_('Nenhum app encontrado'), 'pad2ps-start-empty'));
@@ -1063,12 +1125,14 @@ export class PresetHomeView {
     _gnomeCell(app, width) {
         const content = vbox('spacing: 6px; padding: 10px 4px 8px;', { x_expand: true });
         content.add_child(appIcon(app, GNOME_ICON_SIZE));
-        content.add_child(label(app.get_name(), 'pad2ps-start-cell-label', { x_align: Clutter.ActorAlign.CENTER }));
+        const name = label(app.get_name(), 'pad2ps-start-cell-label', { x_align: Clutter.ActorAlign.CENTER });
+        content.add_child(name);
         const cell = button('pad2ps-start-item', content, () => this._menu.launchApp(app), this, {
             width,
             height: GNOME_CELL_HEIGHT,
         });
         onSecondaryClick(cell, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(app), x, y), this);
+        this._menu.tooltip?.bind(cell, name);
         return cell;
     }
 

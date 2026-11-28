@@ -721,6 +721,17 @@
 .pad2ps-start-app-name { text-align: left; }
 .pad2ps-start-tile StLabel { text-align: left; }
 
+/* Tooltip dos nomes cortados (mesma ideia do Tooltip do ArcMenu). */
+.pad2ps-start-tooltip {
+    padding: 5px 10px;
+    border-radius: 10px;
+    background-color: rgba(16, 16, 24, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 12px;
+    max-width: 380px;
+}
+
 /* ==================== Windows 7 start menu (estilo Zorin OS) ==================== */
 /* Radius 15 = 16 da superfície menos a borda de 1 px, então as metades
    encaixam exatamente dentro do contorno arredondado, sem pontas quadradas. */
