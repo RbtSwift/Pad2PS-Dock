@@ -20,7 +20,7 @@
 */
 
 
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../i18n.js';
 
 
 let folderIdCounter = 0;

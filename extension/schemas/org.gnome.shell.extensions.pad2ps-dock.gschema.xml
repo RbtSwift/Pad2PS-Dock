@@ -731,6 +731,12 @@
       <description>What scrolling over the music pill does: change volume, seek within the track, switch tracks, or nothing.</description>
     </key>
 
+    <key name="ui-language" type="s">
+      <default>'auto'</default>
+      <summary>Interface language</summary>
+      <description>auto follows the system language. pt_BR and en force Brazilian Portuguese or English for the dock menus, dialogs and the preferences window.</description>
+    </key>
+
     <key name="active-preset" type="s">
       <default>'fresh'</default>
       <summary>Active preset</summary>

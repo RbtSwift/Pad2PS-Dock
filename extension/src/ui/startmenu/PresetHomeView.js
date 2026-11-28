@@ -24,43 +24,43 @@ import Clutter from 'gi://Clutter';
 import AccountsService from 'gi://AccountsService';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 import * as UserWidget from 'resource:///org/gnome/shell/ui/userWidget.js';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 import { isActorAlive } from '../../core/Utils.js';
 import { TimeoutTracker } from '../../core/TimeoutTracker.js';
 import {
     vbox, hbox, label, button, iconButton, pillButton, sectionLabel, sectionHeader,
-    appIcon, folderIcon, onSecondaryClick, isKeyboardEvent, CONTENT_WIDTH,
+    appIcon, folderIcon, onSecondaryClick, isKeyboardEvent,
 } from './StartMenuWidgets.js';
 
 
-const GNOME_ICON_SIZE = 52;
+/* GNOME / iOS — 820 x 580, grade 6 x 4 */
+const GNOME_ICON_SIZE = 48;
 const GNOME_COLUMNS = 6;
-const GNOME_PAGE_SIZE = GNOME_COLUMNS * 4;
+const GNOME_ROWS = 4;
+const GNOME_PAGE_SIZE = GNOME_COLUMNS * GNOME_ROWS;
 const GNOME_SPACING = 4;
+const GNOME_CELL_HEIGHT = 86;
 const PAGE_MS = 260;
 
 /* Windows 7 — 540 x 490 */
 const WIN7_WIDTH = 540;
-const WIN7_HEIGHT = 490;
 const WIN7_LEFT_WIDTH = 320;
 const WIN7_RIGHT_WIDTH = 220;
-const WIN7_ROW_HEIGHT = 36;
-const WIN7_BODY_HEIGHT = 356;
+const WIN7_ROW_HEIGHT = 34;
+const WIN7_PINNED_ROWS = 10;
 const WIN7_ICON_SIZE = 26;
 
 /* Windows 10 — 780 x 520 */
 const WIN10_WIDTH = 780;
-const WIN10_HEIGHT = 520;
 const WIN10_RAIL_WIDTH = 48;
-const WIN10_RAIL_EXPANDED = 132;
 const WIN10_LIST_WIDTH = 250;
 const WIN10_TILES_WIDTH = 482;
 const WIN10_LIST_ICON = 24;
-const WIN10_TILE_ICON = 36;
-const WIN10_TILE_MEDIUM = 144;
-const WIN10_TILE_WIDE = 294;
-const WIN10_TILE_HEIGHT = 96;
+const WIN10_TILE_ICON = 32;
+const WIN10_TILE_MEDIUM = 136;
+const WIN10_TILE_WIDE = 278;
+const WIN10_TILE_HEIGHT = 90;
 const WIN10_TILE_GAP = 6;
 
 const SIDE_LINKS = [
@@ -214,8 +214,8 @@ export class PresetHomeView {
         this._win7Body = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
             style_class: 'pad2ps-win7-body',
-            height: WIN7_BODY_HEIGHT,
             x_expand: true,
+            y_expand: true,
             clip_to_allocation: true,
         });
         col.add_child(this._win7Body);
@@ -265,41 +265,40 @@ export class PresetHomeView {
         if (!isActorAlive(this._win7Body)) return;
         this._win7Body.destroy_all_children();
 
-        if (this._win7Query) {
-            const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
-            const scroll = new St.ScrollView({
-                x_expand: true,
-                y_expand: true,
-                hscrollbar_policy: St.PolicyType.NEVER,
-                vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            });
-            scroll.set_child(this._letteredTree(apps));
-            this._win7Body.add_child(scroll);
-            return;
-        }
-
-        if (!this._win7AllPrograms) {
-            const list = vbox('spacing: 2px;', { x_expand: true });
-            const pinned = this._pinnedItems().slice(0, 10);
-            const rows = [...pinned];
-            if (rows.length < 10) {
-                const taken = new Set(pinned.filter(item => item.app).map(item => item.app.get_id()));
-                const extra = this._apps.filter(app => !taken.has(app.get_id()));
-                extra.slice(0, 10 - rows.length).forEach(app => rows.push({ app }));
-            }
-            rows.forEach(item => list.add_child(this._pinnedRow(item)));
-            this._win7Body.add_child(list);
-            return;
-        }
-
         const scroll = new St.ScrollView({
+            style_class: 'pad2ps-start-scroll',
             x_expand: true,
             y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
         });
-        scroll.set_child(this._letteredTree(this._apps));
+
+        if (this._win7Query) {
+            const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
+            scroll.set_child(this._letteredTree(apps));
+        } else if (this._win7AllPrograms) {
+            scroll.set_child(this._letteredTree(this._apps));
+        } else {
+            scroll.set_child(this._win7PinnedList());
+        }
+
         this._win7Body.add_child(scroll);
+    }
+
+    _win7PinnedList() {
+        const list = vbox('spacing: 0;', { x_expand: true });
+        const pinned = this._pinnedItems().slice(0, WIN7_PINNED_ROWS);
+        const rows = [...pinned];
+
+        if (rows.length < WIN7_PINNED_ROWS) {
+            const taken = new Set(pinned.filter(item => item.app).map(item => item.app.get_id()));
+            const extra = this._apps.filter(app => !taken.has(app.get_id()));
+            extra.slice(0, WIN7_PINNED_ROWS - rows.length).forEach(app => rows.push({ app }));
+        }
+
+        rows.forEach(item => list.add_child(this._pinnedRow(item)));
+        return list;
     }
 
     _toggleWin7List() {
@@ -397,18 +396,16 @@ export class PresetHomeView {
         });
 
         const burger = button('pad2ps-win10-rail-btn', new St.Icon({ icon_name: 'open-menu-symbolic', icon_size: 18 }),
-            () => this._toggleRail(), this, { height: 44, width: WIN10_RAIL_WIDTH });
+            () => this._showRailMenu(burger), this, { height: 44, width: WIN10_RAIL_WIDTH, accessible_name: _('Mais') });
         this._rail.add_child(burger);
         this._rail.add_child(new St.Widget({ y_expand: true }));
 
-        [
-            ['document-open-symbolic', _('Documentos'), GLib.UserDirectory.DIRECTORY_DOCUMENTS],
-            ['folder-pictures-symbolic', _('Imagens'), GLib.UserDirectory.DIRECTORY_PICTURES],
-        ].forEach(([icon, name, dir]) => this._rail.add_child(this._railButton(icon, name, () => {
-            const path = GLib.get_user_special_dir(dir);
-            if (path) this._menu.openUri(Gio.File.new_for_path(path).get_uri());
-        })));
-
+        this._rail.add_child(this._railButton('user-home-symbolic', _('Pasta pessoal'),
+            () => this._menu.openUri(Gio.File.new_for_path(GLib.get_home_dir()).get_uri())));
+        this._rail.add_child(this._railButton('document-open-symbolic', _('Documentos'),
+            () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DOCUMENTS)));
+        this._rail.add_child(this._railButton('folder-pictures-symbolic', _('Imagens'),
+            () => this._openSpecial(GLib.UserDirectory.DIRECTORY_PICTURES)));
         this._rail.add_child(this._railButton('emblem-system-symbolic', _('Configurações'),
             () => this._menu.launchAppId('org.gnome.Settings.desktop')));
         this._rail.add_child(this._railButton('system-shutdown-symbolic', _('Energia'),
@@ -417,28 +414,37 @@ export class PresetHomeView {
     }
 
     _railButton(icon, name, onClick, extraClass = null) {
-        const content = hbox('spacing: 8px;', { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
-        content.add_child(new St.Icon({ icon_name: icon, icon_size: 18, y_align: Clutter.ActorAlign.CENTER }));
-        const text = label(name, 'pad2ps-win10-rail-label', {
-            visible: this._railExpanded, y_align: Clutter.ActorAlign.CENTER,
+        const content = new St.Bin({
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({ icon_name: icon, icon_size: 18 }),
         });
-        content.add_child(text);
         const btn = button(extraClass ? `pad2ps-win10-rail-btn ${extraClass}` : 'pad2ps-win10-rail-btn', content,
-            () => onClick(btn), this, { height: 44, width: this._railExpanded ? WIN10_RAIL_EXPANDED : WIN10_RAIL_WIDTH });
-        btn._label = text;
+            () => onClick(btn), this, {
+                height: 44, width: WIN10_RAIL_WIDTH, accessible_name: name, can_focus: true,
+            });
         return btn;
     }
 
-    _toggleRail() {
-        this._railExpanded = !this._railExpanded;
-        this._rail.width = this._railExpanded ? WIN10_RAIL_EXPANDED : WIN10_RAIL_WIDTH;
-        for (const child of this._rail.get_children()) {
-            if (!child._label) continue;
-            child._label.visible = this._railExpanded;
-            child.width = this._railExpanded ? WIN10_RAIL_EXPANDED : WIN10_RAIL_WIDTH;
-        }
-        const list = this._rail.get_last_child();
-        if (list) list.width = this._railExpanded ? WIN10_RAIL_EXPANDED : WIN10_RAIL_WIDTH;
+    _openSpecial(directory) {
+        const path = GLib.get_user_special_dir(directory);
+        if (path) this._menu.openUri(Gio.File.new_for_path(path).get_uri());
+    }
+
+    /* Windows 10 opens the rail shortcuts in a small flyout, so the three
+       columns inside the menu keep their exact widths. */
+    _showRailMenu(actor) {
+        const [x, y] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
+        const items = [
+            { text: _('Pasta pessoal'), icon: 'user-home-symbolic', run: () => this._menu.openUri(Gio.File.new_for_path(GLib.get_home_dir()).get_uri()) },
+            { text: _('Documentos'), icon: 'document-open-symbolic', run: () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DOCUMENTS) },
+            { text: _('Imagens'), icon: 'folder-pictures-symbolic', run: () => this._openSpecial(GLib.UserDirectory.DIRECTORY_PICTURES) },
+            { text: _('Músicas'), icon: 'folder-music-symbolic', run: () => this._openSpecial(GLib.UserDirectory.DIRECTORY_MUSIC) },
+            { text: _('Configurações'), icon: 'emblem-system-symbolic', run: () => this._menu.launchAppId('org.gnome.Settings.desktop') },
+            { text: _('Desligar / Sair'), icon: 'system-shutdown-symbolic', run: () => this._showSessionMenu(actor) },
+        ];
+        this._menu.showContextMenu(items, x + width, y + height);
     }
 
     _win10List() {
@@ -504,7 +510,18 @@ export class PresetHomeView {
             col.add_child(label(group.title, 'pad2ps-win10-group', { x_align: Clutter.ActorAlign.START }));
             col.add_child(this._tileGrid(group.items));
         }
-        return col;
+
+        const scroll = new St.ScrollView({
+            style_class: 'pad2ps-start-scroll',
+            width: WIN10_TILES_WIDTH,
+            x_expand: true,
+            y_expand: true,
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+        });
+        scroll.set_child(col);
+        return scroll;
     }
 
     _tileGrid(items) {
@@ -567,9 +584,19 @@ export class PresetHomeView {
     /* ---------------------------------------------------------------- GNOME */
 
     _buildGnome() {
-        this._pillRow = hbox('spacing: 6px;', { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
+        this._pagerWidth = this._menu.contentWidth;
+        this._pillRow = hbox('spacing: 6px; padding: 0 2px;', { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
         this._categoryPills = [];
-        this.actor.add_child(this._pillRow);
+
+        this._pillScroll = new St.ScrollView({
+            x_expand: true,
+            hscrollbar_policy: St.PolicyType.EXTERNAL,
+            vscrollbar_policy: St.PolicyType.NEVER,
+            overlay_scrollbars: true,
+            clip_to_allocation: true,
+        });
+        this._pillScroll.set_child(this._pillRow);
+        this.actor.add_child(this._pillScroll);
 
         this._pagerView = new St.Widget({
             layout_manager: new Clutter.BinLayout(),
@@ -578,7 +605,7 @@ export class PresetHomeView {
             x_expand: true,
             x_align: Clutter.ActorAlign.FILL,
             y_expand: true,
-            width: CONTENT_WIDTH,
+            width: this._pagerWidth,
         });
         this._pagerView.connectObject('scroll-event', (_actor, event) => this._onPagerScroll(event), this);
         this._pager = hbox('spacing: 0;', { x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.START });
@@ -610,7 +637,7 @@ export class PresetHomeView {
     _buildPills() {
         this._pillRow.destroy_all_children();
         this._categoryPills = [];
-        const entries = [{ id: 'all', name: _('Tudo') }, ...this._categoryGroups().map(group => ({ id: group.id, name: group.name }))];
+        const entries = [{ id: 'all', name: _('Todas') }, ...this._categoryGroups().map(group => ({ id: group.id, name: group.name }))];
 
         entries.forEach(entry => {
             const pill = button('pad2ps-start-cat-pill', new St.Label({ text: entry.name }), () => this._selectCategory(entry.id), this, {
@@ -655,10 +682,10 @@ export class PresetHomeView {
         this._pages = [];
         const apps = this._categoryApps();
         const pageCount = Math.max(1, Math.ceil(apps.length / GNOME_PAGE_SIZE));
-        const cellWidth = Math.floor((CONTENT_WIDTH - GNOME_SPACING * (GNOME_COLUMNS - 1)) / GNOME_COLUMNS);
+        const cellWidth = Math.floor((this._pagerWidth - GNOME_SPACING * (GNOME_COLUMNS - 1)) / GNOME_COLUMNS);
 
         for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
-            const page = vbox(`spacing: ${GNOME_SPACING}px;`, { width: CONTENT_WIDTH });
+            const page = vbox(`spacing: ${GNOME_SPACING}px;`, { width: this._pagerWidth });
             const slice = apps.slice(pageIndex * GNOME_PAGE_SIZE, (pageIndex + 1) * GNOME_PAGE_SIZE);
             for (let start = 0; start < slice.length; start += GNOME_COLUMNS) {
                 const row = hbox(`spacing: ${GNOME_SPACING}px;`, { x_align: Clutter.ActorAlign.CENTER });
@@ -671,7 +698,7 @@ export class PresetHomeView {
         }
 
         this._page = Math.min(this._page, pageCount - 1);
-        this._pager.translation_x = -this._page * CONTENT_WIDTH;
+        this._pager.translation_x = -this._page * this._pagerWidth;
         this._buildDots();
     }
 
@@ -679,7 +706,10 @@ export class PresetHomeView {
         const content = vbox('spacing: 6px; padding: 10px 4px 8px;', { x_expand: true });
         content.add_child(appIcon(app, GNOME_ICON_SIZE));
         content.add_child(label(app.get_name(), 'pad2ps-start-cell-label', { x_align: Clutter.ActorAlign.CENTER }));
-        const cell = button('pad2ps-start-item', content, () => this._menu.launchApp(app), this, { width });
+        const cell = button('pad2ps-start-item', content, () => this._menu.launchApp(app), this, {
+            width,
+            height: GNOME_CELL_HEIGHT,
+        });
         onSecondaryClick(cell, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(app), x, y), this);
         return cell;
     }
@@ -712,7 +742,7 @@ export class PresetHomeView {
         if (page === this._page) return false;
         this._page = page;
         this._pager.remove_transition('translation-x');
-        this._pager.ease({ translation_x: -page * CONTENT_WIDTH, duration: PAGE_MS, mode: Clutter.AnimationMode.EASE_OUT_CUBIC });
+        this._pager.ease({ translation_x: -page * this._pagerWidth, duration: PAGE_MS, mode: Clutter.AnimationMode.EASE_OUT_CUBIC });
         this._syncDots();
         return true;
     }

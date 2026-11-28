@@ -27,7 +27,7 @@ import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 import { HomeView } from './HomeView.js';
 import { SearchView } from './SearchView.js';
@@ -49,15 +49,20 @@ import {
 
 const PAUSE_KEY = 'start-menu';
 const MENU_RADIUS = 26;
+/* Each style keeps the real proportions of its system. The Windows layouts are
+   full bleed, so their columns can fill the whole surface; the others keep an
+   even margin around the content. */
 const STYLE_SIZES = {
-    windows11: { width: 760, height: 560, search: true },
-    windows10: { width: 780, height: 520, search: false },
-    windows7: { width: 540, height: 490, search: false },
-    gnome: { width: 760, height: 560, search: true },
+    windows11: { width: 760, height: 560, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
+    windows10: { width: 780, height: 520, search: false, padding: 0, radius: 12 },
+    windows7: { width: 540, height: 490, search: false, padding: 0, radius: 14 },
+    gnome: { width: 820, height: 580, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
 };
 const MENU_SCREEN_RATIO = 0.82;
+const MENU_BORDER_WIDTH = 2;
 const MENU_SURFACE = 'rgba(20, 20, 30, 0.97)';
 const MENU_BORDER = 'rgba(255, 255, 255, 0.12)';
+const GNOME_SEARCH_WIDTH = 520;
 const CONTENT_SPACING = 14;
 const VIEW_MIN_HEIGHT = 200;
 const BLUR_BASE_PAD = 2;
@@ -309,16 +314,25 @@ export class StartMenu {
         return STYLE_SIZES[style] ?? STYLE_SIZES.windows11;
     }
 
+    get contentHeight() {
+        return this._contentHeight();
+    }
+
     _menuHeight() {
         const height = this._styleSize().height;
-        const monitor = Main.layoutManager.findMonitorForActor(this._box) || Main.layoutManager.primaryMonitor;
+        const dockActor = this._dockUI ? this._dockUI.bgActor : null;
+        const monitor = (isActorAlive(dockActor) && Main.layoutManager.findMonitorForActor(dockActor)) ||
+            Main.layoutManager.primaryMonitor;
         if (!monitor) return height;
         return Math.round(Math.min(height, monitor.height * MENU_SCREEN_RATIO));
     }
 
     _contentHeight() {
-        const chrome = this._searchRow.visible ? this._searchRow.get_preferred_height(CONTENT_WIDTH + EDGE_PADDING)[1] + CONTENT_SPACING : 0;
-        return Math.max(VIEW_MIN_HEIGHT, Math.round(this._menuHeight() - 2 * EDGE_PADDING - chrome));
+        const size = this._styleSize();
+        const chrome = this._searchRow.visible
+            ? this._searchRow.get_preferred_height(size.width)[1] + CONTENT_SPACING
+            : 0;
+        return Math.max(VIEW_MIN_HEIGHT, Math.round(this._menuHeight() - 2 * size.padding - MENU_BORDER_WIDTH - chrome));
     }
 
     _fitViews() {
@@ -331,18 +345,27 @@ export class StartMenu {
         const colors = resolvePopupBubbleColors(this._dockUI);
         const strokeWidth = Math.max(1, colors.strokeWidth);
         const size = this._styleSize();
+        const style = this.settings.get_string('start-menu-style');
         this._searchRow.visible = size.search;
         this._content.width = size.width;
-        const radius = size.width === 540 ? 14 : size.width === 780 ? 12 : MENU_RADIUS;
         this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
             `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
-            `border-radius: ${radius}px; ` +
-            `padding: ${EDGE_PADDING}px 0 ${EDGE_PADDING}px ${EDGE_PADDING}px;`);
-        this._box.set_size(size.width + EDGE_PADDING, this._menuHeight());
+            `border-radius: ${size.radius}px; ` +
+            `padding: ${size.padding}px;`);
+        this._box.set_size(size.width + 2 * size.padding + MENU_BORDER_WIDTH, this._menuHeight());
+        this._layoutSearchRow(style);
         this._entry.set_style(`background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
         this._backButton.set_style(`border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
         this._folderBox.set_style(`background-color: #171725; border: ${strokeWidth}px solid ${MENU_BORDER}; border-radius: ${MENU_RADIUS}px;`);
         this._contextBox.set_style(`background-color: #171725; border: ${strokeWidth}px solid ${MENU_BORDER};`);
+    }
+
+    _layoutSearchRow(style) {
+        const centered = style === 'gnome';
+        this._brand.visible = !centered;
+        this._entry.x_align = centered ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL;
+        this._entry.width = centered ? GNOME_SEARCH_WIDTH : -1;
+        this._entry.x_expand = true;
     }
 
     _syncBlur() {
@@ -659,7 +682,7 @@ export class StartMenu {
 
     _pushView(from, to) {
         const isForward = to === 'all';
-        const width = CONTENT_WIDTH + EDGE_PADDING;
+        const width = this.contentWidth + this._styleSize().padding;
         const allActor = this._views.all.actor;
         const otherActor = this._views[isForward ? from : to].actor;
         allActor.translation_x = isForward ? width : 0;
@@ -974,6 +997,7 @@ export class StartMenu {
 
         const brand = new St.BoxLayout({ style_class: 'pad2ps-start-brand', y_align: Clutter.ActorAlign.CENTER });
         brand.add_child(new St.Label({ text: 'Pad2PS', y_align: Clutter.ActorAlign.CENTER }));
+        this._brand = brand;
 
         const searchRow = hbox(`spacing: 10px; margin-right: ${EDGE_PADDING}px;`, { x_expand: true, y_expand: false });
         searchRow.add_child(this._backButton);

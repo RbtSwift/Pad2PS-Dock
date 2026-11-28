@@ -21,7 +21,7 @@
 
 
 import Gtk from 'gi://Gtk';
-import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import { _ } from '../i18n.js';
 
 import { onSettingChanged } from './SettingsSignals.js';
 

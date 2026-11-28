@@ -26,7 +26,7 @@ import cairo from 'gi://cairo';
 import Clutter from 'gi://Clutter';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 import { TimeoutTracker } from '../TimeoutTracker.js';
 import { BlurPanel } from '../../ui/blur/BlurPanel.js';

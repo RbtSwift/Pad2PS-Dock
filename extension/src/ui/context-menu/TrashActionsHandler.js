@@ -25,7 +25,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 import { addSeparator } from './ContextMenuItems.js';
 import { setBoxVertical, isActorAlive } from '../../core/Utils.js';

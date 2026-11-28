@@ -24,7 +24,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import * as RemoteSearch from 'resource:///org/gnome/shell/ui/remoteSearch.js';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async', 'load_contents_finish');

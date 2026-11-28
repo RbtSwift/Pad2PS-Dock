@@ -1,44 +1,53 @@
-# Pad2PS Dock 1.1.1
+# Pad2PS Dock 1.1.2
 
-Renovação visual e estrutural completa: o motor Dhruva continua igual por baixo,
-mas a camada visual, a tradução e o aplicativo de Configurações agora são Pad2PS de ponta a ponta.
+Esta versão refaz a janela de configurações por completo, adiciona o seletor de
+idioma e corrige de vez os três menus que ainda apareciam quebrados.
 
-## Menu de aplicativos
+## Configurações em 9 categorias
 
-- **Corrigido o bug do "Todos os apps" esticado.** O menu passou a ter altura fixa por estilo
-  (Windows 11 `560px`, Windows 10 `520px`, Windows 7 `490px`, GNOME `560px`), sempre limitada a
-  `82%` da altura do monitor ativo, com três blocos rígidos: topo fixo, centro rolável e rodapé fixo.
-  A lista rola dentro do menu e nunca mais estica a janela até o topo da tela.
-- **Windows 7 fiel:** `540 × 490`, coluna esquerda de `320px` (`#1c1c28`, 10 linhas de `36px`),
-  botão **Todos os programas ▸** que troca apenas a lista pela árvore alfabética rolável,
-  busca de `34px` no rodapé esquerdo, coluna direita de `220px` (`#101018`) com avatar quadrado,
-  links de pastas e botão dividido **Desligar ▸**.
-- **Windows 10 fiel:** `780 × 520`, rail de `48px` (`#0e0e16`) com hambúrguer e atalhos,
-  lista A–Z de `250px` (`#151520`) com letras magenta e **live tiles** de `144×96` e `294×96`
-  em `#1f1f2e` / `#28192b` na coluna de `482px`.
-- **Windows 11** mantém busca em pílula, grade de fixados e recentes em duas colunas.
-- Superfície sólida `#14141e` a `0.97`, borda `1px` clara e sombra profunda nos quatro menus.
+A janela agora é uma barra lateral com nove categorias, uma por tipo de ajuste,
+com **100% das chaves do `gschema.xml` com controle na interface** (validado por
+`scripts/check-prefs-coverage.py`):
 
-## Tradução
+1. **Estilos & Idioma** — idioma da interface e os cards de preset
+2. **Layout & Monitores** — borda, modo dock/barra/painel, alinhamento, margens e multi-monitor
+3. **Ícones, Pastas & Zoom** — tamanho, hover zoom, animações, indicadores e pastas de apps
+4. **Painel & Módulos** — espaços de trabalho, bandeja, relógios, área de trabalho, locais e pastas
+5. **Pílula de Música** — ativação, posição, controles e ações do mouse
+6. **Menu de Apps** — os quatro estilos, botão de apps, conteúdo e busca
+7. **Aparência & Desfoque** — superfície, opacidades, cantos, bordas, vidro e separadores
+8. **Comportamento & Prévias** — modos de ocultação, atrasos, prévias de janelas e atalhos
+9. **Sobre & Créditos** — versão, links, dados salvos, backup, restauração e créditos
 
-- **100% em português do Brasil:** 618 textos da interface (menus, Configurações, presets,
-  descrições, diálogos e mensagens) escritos diretamente em PT-BR no código, mantendo as chaves
-  `gettext` e um catálogo inglês em `po/en.po` para quem usa o sistema em `en_US`.
+## Idioma na hora, sem reiniciar
 
-## Configurações
+Nova chave `ui-language` (`auto`, `pt_BR`, `en`). A troca vale imediatamente na
+janela de configurações, no menu de apps, no menu rápido e na dock, porque a
+tradução passa a ser resolvida em tempo de execução (`src/i18n.js` +
+dicionário gerado a partir de `scripts/i18n/pt_BR.tsv`).
 
-- Nova janela com **quatro abas** (`Estilos & Presets`, `Dock e monitores`, `Menu de apps`,
-  `Aparência e Sobre`) usando o view switcher do libadwaita no topo.
-- Cabeçalho com logo, título **Configurações do Pad2PS Dock**, botão **Restaurar padrões**
-  (com confirmação) e atalho para o repositório.
-- `prefs.css` próprio: acento magenta `#ec4899`, roxo `#a855f7` e controles no padrão Pad2PS.
+## Menus corrigidos
 
-## Presets
+- **Windows 10 (780 × 520)** — rail fixo de 48 px com hambúrguer no topo e atalhos
+  na base (usuário, documentos, imagens, configurações, energia); lista A–Z de
+  250 px com rolagem interna real; grade rígida de 482 px com tiles de 136 × 90 e
+  278 × 90, sem sobrepor colunas. Digitar filtra a lista.
+- **Windows 7 (540 × 490)** — colunas de 320 px e 220 px com a altura exata do
+  menu; dez itens compactos, "Todos os Programas ▸" trocando só a lista interna,
+  busca no rodapé e split button de energia.
+- **GNOME / iOS (820 × 580)** — busca centralizada no topo, pílulas compactas,
+  grade 6 × 4 (24 apps) com a quarta linha inteira visível e paginação por bolinhas.
+- **Comum aos três** — a superfície agora mede exatamente a largura do estilo
+  (antes sobrava uma faixa de 18 px à direita e o conteúdo era cortado em 2 px
+  pela borda); o Windows 7 e o Windows 10 ocupam a superfície inteira, sem
+  margem interna, e nenhuma lista é mais cortada pelo `clip_to_allocation`.
 
-Pad2PS Barra Completa (Padrão), GNOME Clássico+, Dock macOS, Barra Windows 11,
-Barra Clássica, Pad2PS Deepin Flutuante, Dock Lateral Ubuntu, Painel Minimalista e Vitrine de Efeitos.
+## Instalação
 
-## Base e licença
+```bash
+./scripts/install-local.sh
+```
 
-Continua um trabalho derivado do **Dhruva** de **NarkAgni**, sob **GPL-3.0-or-later**,
-com os avisos originais preservados.
+O instalador compila os schemas e os catálogos `.mo` (`pt_BR` e `en`).
+No Wayland é preciso sair da sessão e entrar novamente para o Shell carregar o
+código novo.

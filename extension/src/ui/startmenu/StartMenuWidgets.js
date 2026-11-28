@@ -26,7 +26,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import Clutter from 'gi://Clutter';
 import GdkPixbuf from 'gi://GdkPixbuf';
-import { gettext as _, ngettext } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _, ngettext } from '../../i18n.js';
 
 import { setBoxVertical, isActorAlive } from '../../core/Utils.js';
 import { TimeoutTracker } from '../../core/TimeoutTracker.js';

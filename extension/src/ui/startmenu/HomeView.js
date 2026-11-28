@@ -27,7 +27,7 @@ import Clutter from 'gi://Clutter';
 import AccountsService from 'gi://AccountsService';
 import * as UserWidget from 'resource:///org/gnome/shell/ui/userWidget.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
-import { gettext as _, ngettext } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _, ngettext } from '../../i18n.js';
 
 import { GridReorder } from './GridReorder.js';
 import { isActorAlive } from '../../core/Utils.js';

@@ -22,7 +22,7 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _ } from '../../i18n.js';
 
 import { Settings } from '../../core/SettingsManager.js';
 

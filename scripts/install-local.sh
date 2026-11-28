@@ -20,6 +20,17 @@ cp -R "$ROOT/extension/." "$EXTENSION_DIR/"
 rm -f "$EXTENSION_DIR/schemas/gschemas.compiled"
 glib-compile-schemas "$EXTENSION_DIR/schemas"
 
+if command -v msgfmt >/dev/null 2>&1; then
+    echo "→ Compilando catálogos (.mo) em $EXTENSION_DIR/locale"
+    for po in "$EXTENSION_DIR"/po/*.po; do
+        [ -e "$po" ] || continue
+        lang="$(basename "$po" .po)"
+        out="$EXTENSION_DIR/locale/$lang/LC_MESSAGES/$UUID.mo"
+        mkdir -p "$(dirname "$out")"
+        msgfmt -c -o "$out" "$po"
+    done
+fi
+
 echo "→ Instalando ícones em $ICON_DIR"
 install -Dm644 "$ROOT/assets/logo.svg" "$ICON_DIR/pad2ps-dock.svg"
 install -Dm644 "$ROOT/assets/logo-symbolic.svg" "$ICON_DIR/pad2ps-dock-symbolic.svg"

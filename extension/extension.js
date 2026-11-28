@@ -26,6 +26,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import { bindSettings, unbindSettings } from './src/i18n.js';
 import { destroyUtils } from './src/core/Utils.js';
 import { Settings } from './src/core/SettingsManager.js';
 import { migrateLegacyPaths } from './src/core/DataPaths.js';
@@ -38,11 +39,12 @@ import MultiMonitorController from './src/core/MultiMonitorController.js';
 const SHORTCUT_KEY = 'toggle-independent-dock-shortcut';
 const MONITORS_SETTLE_MS = 500;
 
-const RELOAD_KEYS = ['dock-position', 'independent-dock', 'full-width', 'hybrid-panel-mode', 'start-menu'];
+const RELOAD_KEYS = ['dock-position', 'independent-dock', 'full-width', 'hybrid-panel-mode', 'start-menu', 'ui-language'];
 
 export default class Pad2PSDockExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        bindSettings(this._settings);
         migrateLegacyPaths(this._settings);
         migrateSettings(this._settings, this.metadata['version-name']);
         Settings.init(this._settings);
@@ -102,6 +104,7 @@ export default class Pad2PSDockExtension extends Extension {
         this._monitorController.destroy();
         this._monitorController = null;
 
+        unbindSettings();
         destroyUtils();
         Settings.destroy();
         this._settings = null;

@@ -580,7 +580,7 @@
 }
 .pad2ps-start-rail-key:hover { color: rgba(255, 255, 255, 0.8); background-color: transparent; }
 .pad2ps-start-rail-key:checked { color: #ffffff; background-color: transparent; }
-.pad2ps-start-menu-box { padding: 18px 0 18px 18px; }
+.pad2ps-start-menu-box { padding: 18px; }
 .pad2ps-start-context {
     padding: 6px;
     min-width: 190px;
@@ -692,8 +692,8 @@
 
 /* ==================== Start menu presets ==================== */
 .pad2ps-start-cat-pill {
-    min-height: 30px;
-    padding: 0 14px;
+    min-height: 28px;
+    padding: 0 12px;
     border-radius: 999px;
     border: 1px solid transparent;
     font-size: 9pt;
@@ -723,15 +723,15 @@
 
 /* ==================== Windows 7 start menu ==================== */
 .pad2ps-win7-left {
-    padding: 6px;
+    padding: 6px 8px;
     background-color: #1c1c28;
-    border-radius: 12px 0 0 12px;
+    border-radius: 14px 0 0 14px;
 }
 .pad2ps-win7-right {
     padding: 12px;
     background-color: #101018;
     border-left: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 14px 14px 0;
 }
 .pad2ps-win7-body { padding: 0; }
 .pad2ps-win7-row {
@@ -818,7 +818,7 @@
 .pad2ps-win10-rail {
     padding: 6px 2px;
     background-color: #0e0e16;
-    border-radius: 10px 0 0 10px;
+    border-radius: 14px 0 0 14px;
 }
 .pad2ps-win10-rail-btn {
     border-radius: 8px;
@@ -851,7 +851,7 @@
 .pad2ps-win10-tiles {
     padding: 12px;
     background-color: #12121b;
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 14px 14px 0;
 }
 .pad2ps-win10-group {
     font-size: 11px;
@@ -872,4 +872,4 @@
     background-color: #2a2a3d;
     border-color: rgba(236, 72, 153, 0.65);
 }
-.pad2ps-win10-tile-name { font-size: 12px; color: #ffffff; padding: 8px; }
+.pad2ps-win10-tile-name { font-size: 11px; color: #ffffff; padding: 6px 8px; }

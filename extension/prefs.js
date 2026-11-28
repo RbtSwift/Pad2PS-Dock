@@ -19,22 +19,42 @@
 
 import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
 import Adw from 'gi://Adw';
 
-import { buildMenuPage } from './src/prefs/MenuPage.js';
-import { buildBlurPage } from './src/prefs/BlurPage.js';
-import { buildPresetsPage } from './src/prefs/PresetsPage.js';
-import { buildPanelPage } from './src/prefs/PanelPage.js';
-import { buildAboutPage } from './src/prefs/AboutPage.js';
+import { _ } from './src/i18n.js';
+import { bindSettings, unbindSettings, LANGUAGE_KEY } from './src/i18n.js';
 import { setupHeaderBar } from './src/prefs/HeaderBar.js';
-import { buildLayoutPage } from './src/prefs/LayoutPage.js';
-import { buildModulesPage } from './src/prefs/ModulesPage.js';
-import { buildBehaviorPage } from './src/prefs/BehaviorPage.js';
 import { migrateSettings } from './src/core/SettingsMigration.js';
-import { buildMusicPillPage } from './src/prefs/MusicPillPage.js';
-import { buildAppearancePage } from './src/prefs/AppearancePage.js';
 import { disconnectSettingSignals } from './src/prefs/SettingsSignals.js';
-import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import { buildMenuPage } from './src/prefs/pages/MenuPage.js';
+import { buildAboutPage } from './src/prefs/pages/AboutPage.js';
+import { buildIconsPage } from './src/prefs/pages/IconsPage.js';
+import { buildLayoutPage } from './src/prefs/pages/LayoutPage.js';
+import { buildStylesPage } from './src/prefs/pages/StylesPage.js';
+import { buildBehaviorPage } from './src/prefs/pages/BehaviorPage.js';
+import { buildAppearancePage } from './src/prefs/pages/AppearancePage.js';
+import { buildMusicPillPage } from './src/prefs/pages/MusicPillPage.js';
+import { buildPanelModulesPage } from './src/prefs/pages/PanelModulesPage.js';
+import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+
+const WINDOW_WIDTH = 1020;
+const WINDOW_HEIGHT = 800;
+
+/* Nine categories, in the order a new user meets them. Each page owns one kind
+   of setting, so no group is repeated across the sidebar. */
+const PAGES = () => [
+    { title: _('Estilos & Idioma'), icon: 'starred-symbolic', build: buildStylesPage },
+    { title: _('Layout & Monitores'), icon: 'video-display-symbolic', build: buildLayoutPage },
+    { title: _('Ícones, Pastas & Zoom'), icon: 'applications-graphics-symbolic', build: buildIconsPage },
+    { title: _('Painel & Módulos'), icon: 'preferences-system-symbolic', build: buildPanelModulesPage },
+    { title: _('Pílula de Música'), icon: 'audio-x-generic-symbolic', build: buildMusicPillPage },
+    { title: _('Menu de Apps'), icon: 'view-app-grid-symbolic', build: buildMenuPage },
+    { title: _('Aparência & Desfoque'), icon: 'preferences-desktop-theme-symbolic', build: buildAppearancePage },
+    { title: _('Comportamento & Prévias'), icon: 'preferences-other-symbolic', build: buildBehaviorPage },
+    { title: _('Sobre & Créditos'), icon: 'help-about-symbolic', build: buildAboutPage },
+];
 
 
 function loadPrefsCss(path) {
@@ -58,45 +78,48 @@ export default class Pad2PSDockPreferences extends ExtensionPreferences {
         const settings = this.getSettings();
         migrateSettings(settings, this.metadata['version-name']);
         loadPrefsCss(this.path);
+        bindSettings(settings);
 
-        window.set_title(_('Configurações do Pad2PS Dock'));
+        window.set_default_size(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.set_search_enabled(true);
 
-        const styles = new Adw.PreferencesPage({
-            title: _('Estilos e Presets'),
-            icon_name: 'starred-symbolic',
-        });
-        const dock = new Adw.PreferencesPage({
-            title: _('Dock e monitores'),
-            icon_name: 'video-display-symbolic',
-        });
-        const menu = new Adw.PreferencesPage({
-            title: _('Menu de apps'),
-            icon_name: 'view-app-grid-symbolic',
-        });
-        const look = new Adw.PreferencesPage({
-            title: _('Aparência e Sobre'),
-            icon_name: 'applications-graphics-symbolic',
-        });
+        const pages = [];
+        let reloadId = 0;
 
-        window.add(styles);
-        window.add(dock);
-        window.add(menu);
-        window.add(look);
+        const render = () => {
+            disconnectSettingSignals();
+            for (const page of pages.splice(0)) window.remove(page);
 
-        buildPresetsPage(window, settings, styles);
-        buildLayoutPage(window, settings, styles);
-        buildPanelPage(window, settings, dock);
-        buildBehaviorPage(window, settings, dock);
-        buildMenuPage(window, settings, menu);
-        buildAppearancePage(window, settings, look);
-        buildBlurPage(window, settings, look);
-        buildModulesPage(this, window, settings, look);
-        buildMusicPillPage(window, settings, look);
-        buildAboutPage(this, window, look);
+            window.set_title(_('Configurações do Pad2PS Dock'));
+
+            for (const spec of PAGES()) {
+                const page = new Adw.PreferencesPage({ title: spec.title, icon_name: spec.icon });
+                spec.build(this, window, settings, page);
+                window.add(page);
+                pages.push(page);
+            }
+        };
+
+        render();
         setupHeaderBar(this, window, settings);
 
+        const languageId = settings.connect(`changed::${LANGUAGE_KEY}`, () => {
+            if (reloadId) return;
+            reloadId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                reloadId = 0;
+                render();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+
         window.connect('close-request', () => {
+            if (reloadId) {
+                GLib.source_remove(reloadId);
+                reloadId = 0;
+            }
+            settings.disconnect(languageId);
             disconnectSettingSignals();
+            unbindSettings();
             return false;
         });
     }

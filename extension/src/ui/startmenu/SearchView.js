@@ -24,7 +24,7 @@ import St from 'gi://St';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
-import { gettext as _, ngettext } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { _, ngettext } from '../../i18n.js';
 
 import { evaluate } from './Calculator.js';
 import { isActorAlive } from '../../core/Utils.js';

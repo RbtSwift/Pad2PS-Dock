@@ -20,14 +20,15 @@
 import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import Adw from 'gi://Adw';
-import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import { _ } from '../i18n.js';
+
+
+const REPO_URL = 'https://github.com/RbtSwift/Pad2PS-Dock';
 
 
 function findTopHeaderBar(widget) {
     if (!widget) return null;
-    if (widget.get_show_end_title_buttons && widget.pack_start) {
-        return widget;
-    }
+    if (widget.get_show_end_title_buttons && widget.pack_start) return widget;
 
     let child = widget.get_first_child();
     while (child) {
@@ -56,26 +57,8 @@ function restoreDefaults(window, settings) {
 }
 
 export function setupHeaderBar(prefs, window, settings) {
-    window.set_search_enabled(true);
-
     const headerBar = findTopHeaderBar(window);
     if (!headerBar) return;
-
-    const brand = new Gtk.Box({ spacing: 10, valign: Gtk.Align.CENTER });
-    const mark = Gtk.Image.new_from_file(`${prefs.path}/icons/logo.svg`);
-    mark.set_pixel_size(22);
-    brand.append(mark);
-    brand.append(new Gtk.Label({
-        label: _('Configurações do Pad2PS Dock'),
-        css_classes: ['pad2ps-prefs-title'],
-        valign: Gtk.Align.CENTER,
-    }));
-    brand.append(new Gtk.Label({
-        label: 'PAD2PS',
-        css_classes: ['pad2ps-prefs-badge'],
-        valign: Gtk.Align.CENTER,
-    }));
-    headerBar.pack_start(brand);
 
     const resetButton = new Gtk.Button({
         icon_name: 'edit-undo-symbolic',
@@ -93,10 +76,7 @@ export function setupHeaderBar(prefs, window, settings) {
         css_classes: ['flat', 'circular'],
     });
     repoButton.connect('clicked', () => {
-        Gio.AppInfo.launch_default_for_uri(
-            'https://github.com/RbtSwift/Pad2PS-Dock',
-            window.get_display().get_app_launch_context()
-        );
+        Gio.AppInfo.launch_default_for_uri(REPO_URL, window.get_display().get_app_launch_context());
     });
     headerBar.pack_end(repoButton);
 }

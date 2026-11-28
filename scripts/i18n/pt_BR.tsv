@@ -617,3 +617,176 @@ Zoom	Zoom
 Zoom Fade (Ghost)	Desvanecer no zoom (fantasma)
 not installed	não instalado
 zenity is required for file selection dialogs.	O zenity é necessário para os diálogos de seleção de arquivos.
+%d days ago	%d dias atrás
+%d hours ago	%d horas atrás
+%d windows	%d janelas
+%d folder created	%d pasta criada
+%d folders created	%d pastas criadas
+0 lets the size follow the icons	0 deixa o tamanho seguir os ícones
+The bar grows as apps open instead of spanning the whole edge	A barra cresce conforme os apps abrem, em vez de ocupar a borda inteira
+The background colour of the dock and the menus	A cor de fundo da dock e dos menus
+The dock of the Pad2PS ecosystem, with four app menus faithful to the originals	A dock do ecossistema Pad2PS, com quatro menus de apps fiéis aos originais
+The dock is always visible, it only hides in fullscreen	A dock está sempre visível, só se esconde em tela cheia
+The whole interface in Brazilian Portuguese, switchable to English in the first tab	A interface inteira em português do Brasil, com troca para inglês na primeira aba
+The list of apps pinned to the Start menu	A lista de apps presos ao menu Iniciar
+The change applies immediately to the dock, the app menu, the quick menu and this window	A mudança vale na hora para a dock, o menu de apps, o menu rápido e esta janela
+Not recorded yet	Ainda não registrada
+Fine tuning that only shows up for the chosen style	Ajustes finos que só aparecem no estilo escolhido
+Reach	Alcance
+Open and minimize animations	Animações de abrir e minimizar
+Before the clock, the trash and the other modules	Antes do relógio, da lixeira e dos outros módulos
+Appearance & Blur	Aparência & Desfoque
+Applies Pad2PS Full Bar with every factory setting	Aplica o Pad2PS Barra Completa com todos os ajustes de fábrica
+Apps pinned to the menu	Apps fixados no menu
+Recent apps in the menu	Apps recentes do menu
+Shortcuts	Atalhos
+Delays	Atrasos
+Automatic (system language)	Automático (idioma do sistema)
+Automatic follows the system language	Automático segue o idioma do sistema
+Notification badges	Avisos de notificação
+System tray	Bandeja do sistema
+Bar attached to the edge, with workspaces, tray and clock	Barra colada na borda, com área de trabalho, bandeja e relógio
+Panel bar	Barra do painel
+Previous button	Botão anterior
+Apps button	Botão de aplicativos
+Next button	Botão próximo
+Edge glow	Brilho da borda
+Centered search, category pills and a 6 × 4 grid. 820 × 580	Busca centralizada, pílulas de categoria e grade 6 × 4. 820 × 580
+Pill search, pinned grid and recents in two columns. 760 × 560	Busca em pílula, fixados em grade e recentes em duas colunas. 760 × 560
+Each style keeps the real proportions of its system, repainted in the Pad2PS palette	Cada estilo mantém as proporções reais do seu sistema, repintadas na paleta Pad2PS
+Corners and borders	Cantos e bordas
+Click an app with several windows to pick which one to open	Clique num app com várias janelas para escolher qual abrir
+Clicks and scrolling	Cliques e rolagem
+How the dock shows what is running	Como a dock mostra o que está rodando
+Behaviour & Previews	Comportamento & Prévias
+Media controls	Controles de mídia
+Badge colour	Cor do aviso
+Saved data	Dados salvos
+Turn off to leave the dock with the apps only	Desative para deixar a dock só com os apps
+Undo every move and reorder made on the bar	Desfazer cada movimento e reordenação feitos na barra
+Blur (glass)	Desfoque (vidro)
+Dynamic (wallpaper)	Dinâmico (papel de parede)
+Dock and full bar	Dock e barra completa
+Floating dock or edge to edge bar	Dock flutuante ou barra de ponta a ponta
+Floating dock, full bar or dynamic panel	Dock flutuante, barra completa ou painel dinâmico
+Floating dock, hybrid panel and one dock per monitor, with zoom and window previews	Dock flutuante, painel híbrido e uma dock por monitor, com zoom e prévias de janelas
+Two columns, All programs and a search box at the bottom. 540 × 490	Duas colunas, Todos os programas e busca na base. 540 × 490
+Which screens show the dock	Em quais telas a dock aparece
+Emoji (optional, just one)	Emoji (opcional, um só)
+Search address, with %s in place of the text	Endereço da busca, com %s no lugar do texto
+Between the apps area and the tray	Entre a área de apps e a bandeja
+Between pinned and open apps	Entre os apps fixados e os que estão abertos
+Scale	Escala
+Pick a ready style to preview here and apply afterwards. You can still change any setting in the other tabs	Escolha um estilo pronto para ver aqui e depois aplicar. Você ainda pode mudar qualquer ajuste nas outras abas
+Choose the grid icon	Escolher o ícone da grade
+Choose folder	Escolher pasta
+Choose a photo	Escolher uma foto
+Workspaces	Espaços de trabalho
+Current style	Estilo atual
+Dock style	Estilo da dock
+Menu style	Estilo do menu
+Styles & Language	Estilos & Idioma
+Static (fixed image)	Estático (imagem fixa)
+Pinned and open apps	Fixados e apps abertos
+Shape and alignment	Forma e alinhamento
+Custom photo	Foto personalizada
+Fraction of the bar height	Fração da altura da barra
+Background of the name and preview shown on hover	Fundo do nome e da prévia que aparecem ao passar o ponteiro
+GNOME · iOS	GNOME · iOS
+App groups created inside the menu	Grupos de apps criados dentro do menu
+History used by the recents row	Histórico usado para a linha de recentes
+Pad2PS identity	Identidade Pad2PS
+Language	Idioma
+Interface language	Idioma da interface
+Image	Imagem
+Collection image	Imagem da coleção
+Running app indicator	Indicador de app aberto
+Running app indicators	Indicadores de apps abertos
+Keyboard launcher for the dock	Launcher de teclado para a dock
+Layout & Monitors	Layout & Monitores
+Clear	Limpar
+Clear folders	Limpar pastas
+Thin lines that split parts of the bar	Linhas finas que dividem partes da barra
+Ecosystem links	Links do ecossistema
+Pad2PS Dock logo	Logo do Pad2PS Dock
+More	Mais
+Margins and spacing	Margens e espaçamento
+App Menu	Menu de Apps
+My photo	Minha foto
+Thumbnails shown when hovering an open app	Miniaturas que aparecem ao passar o ponteiro num app aberto
+Visibility mode	Modo de visibilidade
+Show the full list as an icon grid instead of a list	Mostrar a lista completa como grade de ícones em vez de lista
+Show the app grid button	Mostrar o botão da grade
+Show how many workspaces exist and which one you are on	Mostrar quantas áreas de trabalho existem e em qual você está
+Dock engine this project is based on	Motor da dock em que este projeto se baseia
+Multi-monitor	Multi-monitor
+No photo chosen	Nenhuma foto escolhida
+No folders created	Nenhuma pasta criada
+Pad2PS Dock goes back to how it was on the first day	O Pad2PS Dock volta a como era no primeiro dia
+The button that opens the app list	O botão que abre a lista de apps
+What shows up while you type in the menu	O que aparece enquanto você digita no menu
+What the pill shows while a song plays	O que aparece na pílula enquanto uma música toca
+What is inside	O que está dentro
+What the Start menu stored. Clearing does not touch your settings	O que o menu Iniciar guardou. Limpar não mexe nos seus ajustes
+The base size of the apps on the dock	O tamanho base dos apps na dock
+Where the dock appears on screen	Onde a dock aparece na tela
+Where the pill sits relative to the apps	Onde a pílula fica em relação aos apps
+Dock opacity	Opacidade da dock
+Organize tray and applets	Organizar bandeja e applets
+Image source	Origem da imagem
+Known defaults	Padrões conhecidos
+Panel & Modules	Painel & Módulos
+Folders created by dragging an app onto another. Their contents are edited on the dock itself	Pastas criadas ao arrastar um app sobre outro. O conteúdo é editado na própria dock
+App folders on the dock	Pastas de aplicativos na dock
+Start menu folders	Pastas do menu Iniciar
+Folders on the dock	Pastas na dock
+Portuguese (Brazil)	Português (Brasil)
+Portuguese and English	Português e inglês
+Panel position	Posição do painel
+Position on the bar	Posição na barra
+Screen edge	Posição na borda
+Provider	Provedor
+GNOME search providers	Provedores de busca do GNOME
+Window previews	Pré-visualizações de janelas
+Music Pill	Pílula de Música
+How much of the background shows behind the icons	Quanto do fundo aparece atrás dos ícones
+How much room the dock takes around the icons	Quanto espaço a dock ocupa ao redor dos ícones
+How long the dock waits before showing up or hiding	Quanto tempo a dock espera antes de aparecer ou sumir
+Four app menus	Quatro menus de apps
+Side rail, A–Z list and tiles coloured by group. 780 × 520	Rail lateral, lista A–Z e tiles coloridos por grupo. 780 × 520
+Soft highlight when zoom is off	Realce suave quando o zoom está desligado
+Recorded on first run	Registrados na primeira execução
+Dock clock	Relógio da dock
+Clock and calendar	Relógio e calendário
+Restores the indicator style, colour and size	Restaura estilo, cor e tamanho do indicador
+Restore the glass	Restaurar o vidro
+Restore default	Restaurar predefinição
+Restore all settings	Restaurar todas as configurações
+Without extra monitors the dock uses the primary screen	Sem monitores extras, a dock usa a tela principal
+Edge sensitivity	Sensibilidade da borda
+Panel separator	Separador do painel
+About & Credits	Sobre & Créditos
+Super + 1 through Super + 9, in the order the apps appear	Super + 1 até Super + 9, na ordem em que os apps aparecem
+Surface	Superfície
+Solid #14141e surface, thin border, deep shadow and magenta and purple accents	Superfície sólida #14141e, borda fina, sombra profunda e acentos magenta e roxo
+Only shows in panel mode	Só aparece no modo painel
+Indicator size	Tamanho do indicador
+Icon size	Tamanho do ícone
+Quick launch keys	Teclas do lançamento rápido
+All	Todas
+All apps as a grid	Todos os apps em grade
+A coloured dot when the app has new notifications	Um ponto colorido quando o app tem notificações novas
+A mark under every app that has windows	Uma marca embaixo de cada app com janelas
+Use the default icon	Usar o ícone padrão
+Version	Versão
+Version of your settings	Versão dos seus ajustes
+Flip	Virar
+Visibility	Visibilidade
+Puts blur, tint and light back to the defaults	Volta a desfoque, tonalidade e luz ao padrão
+Back to the factory style	Voltar ao estilo de fábrica
+Back to the default indicator	Voltar ao indicador padrão
+Windows 11, Windows 10 with live tiles, Windows 7 and GNOME · iOS, each with real proportions	Windows 11, Windows 10 com live tiles, Windows 7 e GNOME · iOS, cada um com as proporções reais
+Icon	Ícone
+Custom icon	Ícone personalizado
+Icons and modules	Ícones e módulos
+Icons, Folders & Zoom	Ícones, Pastas & Zoom
