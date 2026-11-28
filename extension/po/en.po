@@ -117,6 +117,9 @@ msgstr "Open another window of an app"
 msgid "Abrir player completo"
 msgstr "Open Big Player"
 
+msgid "Acessórios"
+msgstr "Accessories"
+
 msgid "Achatar"
 msgstr "Squash"
 
@@ -230,6 +233,9 @@ msgstr "Appearance"
 
 msgid "Aparência & Desfoque"
 msgstr "Appearance & Blur"
+
+msgid "Aparência Pad2PS"
+msgstr "Pad2PS Appearance"
 
 msgid "Aparência e Sobre"
 msgstr "Appearance & About"
@@ -371,6 +377,9 @@ msgstr "Heartbeat"
 
 msgid "Bloquear"
 msgstr "Lock"
+
+msgid "Bloquear tela"
+msgstr "Lock Screen"
 
 msgid "Borda da tela"
 msgstr "Screen Edge"
@@ -708,6 +717,9 @@ msgstr "Motion Details"
 msgid "Digite o emoji (apenas 1 permitido)"
 msgstr "Enter Emoji (Only 1 emoji allowed)"
 
+msgid "Digite para pesquisar..."
+msgstr "Type to search..."
+
 msgid "Digite um comando para executar"
 msgstr "Type a command to run"
 
@@ -875,6 +887,9 @@ msgstr "Choose a Background Photo"
 
 msgid "Escolher…"
 msgstr "Choose…"
+
+msgid "Escritório"
+msgstr "Office"
 
 msgid "Escurecer"
 msgstr "Dim"
@@ -1113,6 +1128,9 @@ msgstr "App groups created inside the menu"
 msgid "Gruvbox Escuro"
 msgstr "Gruvbox Dark"
 
+msgid "Gráficos"
+msgstr "Graphics"
+
 msgid "Hibernar"
 msgstr "Hibernate"
 
@@ -1199,6 +1217,9 @@ msgstr "Window"
 
 msgid "Janelas minimizadas ganham prévia ao vivo na dock, ao lado da lixeira"
 msgstr "Minimized windows get their own live preview in the dock, next to the Trash"
+
+msgid "Jogos"
+msgstr "Games"
 
 msgid "Jogos & Ecossistema Pad2PS"
 msgstr "Games & Pad2PS ecosystem"
@@ -1466,6 +1487,9 @@ msgstr "Motion"
 
 msgid "Multi-monitor"
 msgstr "Multi-monitor"
+
+msgid "Multimídia"
+msgstr "Multimedia"
 
 msgid "Módulos"
 msgstr "Modules"
@@ -1788,6 +1812,9 @@ msgstr "Browse..."
 msgid "Produtividade"
 msgstr "Productivity"
 
+msgid "Programas"
+msgstr "Software"
+
 msgid "Progresso da faixa"
 msgstr "Track Progress"
 
@@ -2002,6 +2029,9 @@ msgid "Sacudir"
 msgstr "Shake"
 
 msgid "Sair"
+msgstr "Quit"
+
+msgid "Sair da sessão"
 msgstr "Log Out"
 
 msgid "Salvar"
@@ -2166,6 +2196,9 @@ msgstr "Now playing on the dock: artwork, controls and live lyrics. Works with S
 msgid "Todas"
 msgstr "All"
 
+msgid "Todos os Apps"
+msgstr "All Apps"
+
 msgid "Todos os ajustes do Pad2PS Dock voltam ao valor padrão. Continuar?"
 msgstr "Every Pad2PS Dock setting goes back to its default value. Continue?"
 
@@ -2229,6 +2262,9 @@ msgstr "Use dock-style compact background, rounded corners, and borders for the 
 msgid "Usar o ícone padrão"
 msgstr "Use the default icon"
 
+msgid "Utilitários"
+msgstr "Utilities"
+
 msgid "Verificando a lixeira..."
 msgstr "Checking Trash..."
 
@@ -2282,6 +2318,9 @@ msgstr "Back to the default icon"
 
 msgid "Voltar todos os ajustes do Pad2PS Dock ao padrão"
 msgstr "Put every Pad2PS Dock setting back to its default"
+
+msgid "Voltar às categorias"
+msgstr "Back to categories"
 
 msgid "Vídeos"
 msgstr "Videos"

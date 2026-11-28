@@ -1,46 +1,39 @@
-# Pad2PS Dock 1.1.2
+# Pad2PS Dock 1.1.3
 
-Esta versão refaz a janela de configurações por completo, adiciona o seletor de
-idioma e corrige de vez os três menus que ainda apareciam quebrados.
+O menu **Windows 7** foi refeito do zero para seguir a arquitetura do menu do
+Zorin OS, e a extensão passa a usar a identidade visual oficial do ecossistema.
 
-## Configurações em 9 categorias
+## Menu Windows 7 no estilo Zorin OS (580 × 530)
 
-A janela agora é uma barra lateral com nove categorias, uma por tipo de ajuste,
-com **100% das chaves do `gschema.xml` com controle na interface** (validado por
-`scripts/check-prefs-coverage.py`):
+- **Coluna esquerda de 340 px** (`#1b1b26`, padding 14 px) com a lista de
+  categorias: Acessórios, Gráficos, Internet, Jogos, Multimídia, Escritório,
+  Sistema e Utilitários — linhas de 42 px, raio 10 px, ícone de 24 px, nome em
+  13,5 px e seta discreta à direita. Clicar em uma categoria troca **somente**
+  a lista interna pelos apps daquela categoria, com "← Voltar às categorias"
+  no topo.
+- **Divisor de 1 px** e o botão **"Todos os Apps"** (42 px, raio 10 px) com a
+  seta em magenta `#f86999`, abrindo a lista alfabética rolável dentro da
+  própria coluna, virando "← Voltar".
+- **Busca no rodapé esquerdo** (40 px, raio 10 px) com lupa e o placeholder
+  "Digite para pesquisar...", filtrando sem mexer na coluna direita.
+- **Coluna direita de 240 px** (`#13131c`, borda esquerda de 1 px, padding
+  16 px): avatar circular de 40 px com o nome do usuário, as sete pastas
+  pessoais (Pasta pessoal, Área de trabalho, Documentos, Downloads, Músicas,
+  Imagens, Vídeos), as ferramentas (Programas, Configurações e **Aparência
+  Pad2PS**, que abre as preferências da extensão) e, no rodapé, os quatro
+  botões circulares de 36 px — sair, bloquear, reiniciar e desligar — que
+  ficam em magenta no hover.
+- A superfície mede exatamente 580 × 530 com raio 16 px e as colunas ocupam a
+  altura inteira, sem faixa sobrando nem corte pelo `clip_to_allocation`.
 
-1. **Estilos & Idioma** — idioma da interface e os cards de preset
-2. **Layout & Monitores** — borda, modo dock/barra/painel, alinhamento, margens e multi-monitor
-3. **Ícones, Pastas & Zoom** — tamanho, hover zoom, animações, indicadores e pastas de apps
-4. **Painel & Módulos** — espaços de trabalho, bandeja, relógios, área de trabalho, locais e pastas
-5. **Pílula de Música** — ativação, posição, controles e ações do mouse
-6. **Menu de Apps** — os quatro estilos, botão de apps, conteúdo e busca
-7. **Aparência & Desfoque** — superfície, opacidades, cantos, bordas, vidro e separadores
-8. **Comportamento & Prévias** — modos de ocultação, atrasos, prévias de janelas e atalhos
-9. **Sobre & Créditos** — versão, links, dados salvos, backup, restauração e créditos
+## Identidade visual
 
-## Idioma na hora, sem reiniciar
-
-Nova chave `ui-language` (`auto`, `pt_BR`, `en`). A troca vale imediatamente na
-janela de configurações, no menu de apps, no menu rápido e na dock, porque a
-tradução passa a ser resolvida em tempo de execução (`src/i18n.js` +
-dicionário gerado a partir de `scripts/i18n/pt_BR.tsv`).
-
-## Menus corrigidos
-
-- **Windows 10 (780 × 520)** — rail fixo de 48 px com hambúrguer no topo e atalhos
-  na base (usuário, documentos, imagens, configurações, energia); lista A–Z de
-  250 px com rolagem interna real; grade rígida de 482 px com tiles de 136 × 90 e
-  278 × 90, sem sobrepor colunas. Digitar filtra a lista.
-- **Windows 7 (540 × 490)** — colunas de 320 px e 220 px com a altura exata do
-  menu; dez itens compactos, "Todos os Programas ▸" trocando só a lista interna,
-  busca no rodapé e split button de energia.
-- **GNOME / iOS (820 × 580)** — busca centralizada no topo, pílulas compactas,
-  grade 6 × 4 (24 apps) com a quarta linha inteira visível e paginação por bolinhas.
-- **Comum aos três** — a superfície agora mede exatamente a largura do estilo
-  (antes sobrava uma faixa de 18 px à direita e o conteúdo era cortado em 2 px
-  pela borda); o Windows 7 e o Windows 10 ocupam a superfície inteira, sem
-  margem interna, e nenhuma lista é mais cortada pelo `clip_to_allocation`.
+- Ícones, logo da barra, logo simbólico e pacote passam a usar os arquivos
+  oficiais do Pad2PS Dock (`assets/logo.svg`, `logo-symbolic.svg`,
+  `logo-mono.svg`, `logo-512.png`).
+- Novas traduções para as categorias, para o botão "Todos os Apps" e para os
+  atalhos do menu ("Voltar às categorias", "Sair da sessão", "Bloquear tela",
+  "Digite para pesquisar...").
 
 ## Instalação
 

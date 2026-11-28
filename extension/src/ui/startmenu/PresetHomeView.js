@@ -43,13 +43,59 @@ const GNOME_SPACING = 4;
 const GNOME_CELL_HEIGHT = 86;
 const PAGE_MS = 260;
 
-/* Windows 7 — 540 x 490 */
-const WIN7_WIDTH = 540;
-const WIN7_LEFT_WIDTH = 320;
-const WIN7_RIGHT_WIDTH = 220;
+/* Windows 7 — 580 x 530, colunas 340 + 240, no estilo do menu do Zorin OS */
+const WIN7_WIDTH = 580;
+const WIN7_HEIGHT = 530;
+const WIN7_LEFT_WIDTH = 340;
+const WIN7_RIGHT_WIDTH = 240;
 const WIN7_ROW_HEIGHT = 34;
-const WIN7_PINNED_ROWS = 10;
-const WIN7_ICON_SIZE = 26;
+const WIN7_CATEGORY_HEIGHT = 42;
+const WIN7_ICON_SIZE = 24;
+const WIN7_LINK_ICON = 16;
+const WIN7_POWER_SIZE = 36;
+const WIN7_POWER_GAP = 14;
+const WIN7_CATEGORIES = [
+    {
+        id: 'accessories', name: 'Acessórios', icon: 'applications-accessories-symbolic',
+        fallback: 'applications-utilities-symbolic', color: '#f4c95d',
+        match: ['Acessórios', 'Accessibility', 'Calculadora', 'TextEditor', 'Core'],
+    },
+    {
+        id: 'graphics', name: 'Gráficos', icon: 'applications-graphics-symbolic',
+        fallback: 'applications-graphics-symbolic', color: '#c084fc',
+        match: ['Gráficos', 'Photography', 'Publishing', 'Scanning', '2DGraphics', 'VectorGraphics', 'RasterGraphics'],
+    },
+    {
+        id: 'internet', name: 'Internet', icon: 'applications-internet-symbolic',
+        fallback: 'network-workgroup-symbolic', color: '#60a5fa',
+        match: ['Network', 'WebBrowser', 'Email', 'Chat', 'InstantMessaging', 'FileTransfer', 'RemoteAccess', 'Feed'],
+    },
+    {
+        id: 'games', name: 'Jogos', icon: 'applications-games-symbolic',
+        fallback: 'applications-games-symbolic', color: '#fb923c',
+        match: ['Game', 'Emulator'],
+    },
+    {
+        id: 'media', name: 'Multimídia', icon: 'applications-multimedia-symbolic',
+        fallback: 'applications-multimedia-symbolic', color: '#f472b6',
+        match: ['AudioVideo', 'Audio', 'Video', 'Player', 'TV', 'Recorder'],
+    },
+    {
+        id: 'office', name: 'Escritório', icon: 'applications-office-symbolic',
+        fallback: 'x-office-document-symbolic', color: '#34d399',
+        match: ['Escritório', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Database', 'ProjectManagement'],
+    },
+    {
+        id: 'system', name: 'Sistema', icon: 'applications-system-symbolic',
+        fallback: 'applications-system-symbolic', color: '#38bdf8',
+        match: ['System', 'Configurações', 'PackageManager', 'Security', 'Monitor', 'HardwareSettings', 'Screensaver'],
+    },
+    {
+        id: 'utilities', name: 'Utilitários', icon: 'applications-utilities-symbolic',
+        fallback: 'applications-utilities-symbolic', color: '#22d3ee',
+        match: ['Utility', 'FileManager', 'TerminalEmulator', 'Compression', 'Archiving', 'FileTools'],
+    },
+];
 
 /* Windows 10 — 780 x 520 */
 const WIN10_WIDTH = 780;
@@ -69,13 +115,13 @@ const SIDE_LINKS = [
 
 const CATEGORY_RULES = [
     { id: 'internet', name: 'Internet', match: ['Network', 'WebBrowser', 'Email', 'Chat', 'InstantMessaging', 'FileTransfer', 'RemoteAccess', 'Feed'] },
-    { id: 'office', name: 'Office', match: ['Office', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Database', 'ProjectManagement'] },
-    { id: 'media', name: 'Multimedia', match: ['AudioVideo', 'Audio', 'Video', 'Player', 'Músicas', 'TV', 'Recorder'] },
-    { id: 'graphics', name: 'Graphics', match: ['Graphics', 'Photography', 'Publishing', 'Scanning', '2DGraphics', 'VectorGraphics', 'RasterGraphics'] },
+    { id: 'office', name: 'Escritório', match: ['Escritório', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Database', 'ProjectManagement'] },
+    { id: 'media', name: 'Multimídia', match: ['AudioVideo', 'Audio', 'Video', 'Player', 'Músicas', 'TV', 'Recorder'] },
+    { id: 'graphics', name: 'Gráficos', match: ['Gráficos', 'Photography', 'Publishing', 'Scanning', '2DGraphics', 'VectorGraphics', 'RasterGraphics'] },
     { id: 'development', name: 'Development', match: ['Development', 'IDE', 'Debugger', 'RevisionControl', 'Building', 'GUIDesigner', 'Profiling', 'Translation'] },
-    { id: 'games', name: 'Games', match: ['Game', 'Emulator'] },
+    { id: 'games', name: 'Jogos', match: ['Game', 'Emulator'] },
     { id: 'system', name: 'System', match: ['System', 'Configurações', 'PackageManager', 'Security', 'Monitor', 'HardwareSettings', 'Screensaver'] },
-    { id: 'utilities', name: 'Utilities', match: ['Utility', 'FileManager', 'Calculadora', 'TextEditor', 'TerminalEmulator', 'Compression', 'Archiving', 'Accessibility', 'FileTools', 'Core'] },
+    { id: 'utilities', name: 'Utilitários', match: ['Utility', 'FileManager', 'Calculadora', 'TextEditor', 'TerminalEmulator', 'Compression', 'Archiving', 'Accessibility', 'FileTools', 'Core'] },
 ];
 
 
@@ -101,7 +147,10 @@ export class PresetHomeView {
         this._pageButtons = [];
         this._activeCategory = 'all';
         this._apps = sortedApps(menu.data.installedApps());
-        this._win7AllPrograms = false;
+        this._win7Mode = 'categories';
+        this._win7Category = null;
+        this._win7Query = '';
+        this._win7Mute = false;
         this._railExpanded = false;
 
         const isWin = this._style === 'windows7' || this._style === 'windows10';
@@ -133,18 +182,18 @@ export class PresetHomeView {
         return avatar;
     }
 
-    _placeRow(name, icon, directory, appId = null) {
-        const content = hbox('spacing: 8px;', { x_expand: true, x_align: Clutter.ActorAlign.START });
-        content.add_child(new St.Icon({ icon_name: icon, icon_size: 15, style_class: 'pad2ps-link-icon' }));
-        content.add_child(label(name, 'pad2ps-link-label', { x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
-        return button('pad2ps-plain-link', content, () => {
-            if (appId) {
-                this._menu.launchAppId(appId);
-                return;
-            }
-            const path = GLib.get_user_special_dir(directory);
-            if (path) this._menu.openUri(Gio.File.new_for_path(path).get_uri());
-        }, this, { x_expand: true, x_align: Clutter.ActorAlign.FILL, height: 30 });
+    _win7Link(name, icon, onClick) {
+        const content = hbox('spacing: 10px;', { x_expand: true });
+        content.add_child(new St.Icon({
+            icon_name: icon, icon_size: WIN7_LINK_ICON,
+            style_class: 'pad2ps-win7-link-icon', y_align: Clutter.ActorAlign.CENTER,
+        }));
+        content.add_child(label(name, 'pad2ps-win7-link-label', {
+            x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+        }));
+        return button('pad2ps-win7-link', content, onClick, this, {
+            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
+        });
     }
 
     _appRow(app) {
@@ -156,22 +205,6 @@ export class PresetHomeView {
         return button('pad2ps-win7-row', content, () => this._menu.launchApp(app), this, {
             x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
         });
-    }
-
-    _pinnedRow(item) {
-        if (item.folder) {
-            const content = hbox('spacing: 8px;', { x_expand: true, x_align: Clutter.ActorAlign.START });
-            content.add_child(folderIcon(item.apps, WIN7_ICON_SIZE));
-            content.add_child(label(item.folder.name, 'pad2ps-win7-label', {
-                x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
-            }));
-            return button('pad2ps-win7-row', content, () => this._menu.showFolder(item.key), this, {
-                x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
-            });
-        }
-        const row = this._appRow(item.app);
-        onSecondaryClick(row, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(item.app), x, y), this);
-        return row;
     }
 
     _letteredTree(apps) {
@@ -197,14 +230,16 @@ export class PresetHomeView {
     /* ------------------------------------------------------------ Windows 7 */
 
     _buildWindows7() {
-        const body = hbox('spacing: 0;', { x_expand: true, y_expand: true, width: WIN7_WIDTH });
+        const body = hbox('spacing: 0;', {
+            x_expand: true, y_expand: true, width: WIN7_WIDTH, height: WIN7_HEIGHT,
+        });
         body.add_child(this._win7Left());
         body.add_child(this._win7Right());
         this.actor.add_child(body);
     }
 
     _win7Left() {
-        const col = vbox('spacing: 4px;', {
+        const col = vbox('spacing: 0;', {
             style_class: 'pad2ps-win7-left',
             width: WIN7_LEFT_WIDTH,
             x_expand: false,
@@ -223,22 +258,30 @@ export class PresetHomeView {
 
         col.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
 
-        const toggleContent = hbox('spacing: 6px;', { x_expand: true });
-        toggleContent.add_child(label('', 'pad2ps-win7-toggle-label', { x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER }));
-        toggleContent.add_child(new St.Icon({ icon_name: 'go-next-symbolic', icon_size: 12, style_class: 'pad2ps-win7-toggle-arrow', y_align: Clutter.ActorAlign.CENTER }));
+        const toggleContent = hbox('spacing: 10px;', { x_expand: true });
+        toggleContent.add_child(new St.Icon({
+            icon_name: 'go-next-symbolic', icon_size: 16,
+            style_class: 'pad2ps-win7-accent-icon', y_align: Clutter.ActorAlign.CENTER,
+        }));
+        toggleContent.add_child(label('', 'pad2ps-win7-toggle-label', {
+            x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+        }));
         this._win7Toggle = button('pad2ps-win7-toggle', toggleContent, () => this._toggleWin7List(), this, {
-            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: 34,
+            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_CATEGORY_HEIGHT,
         });
         col.add_child(this._win7Toggle);
         this._syncWin7Toggle();
 
         const entry = new St.Entry({
             style_class: 'pad2ps-win7-search',
-            hint_text: _('Pesquisar programas e arquivos'),
+            hint_text: _('Digite para pesquisar...'),
             can_focus: true,
             x_expand: true,
         });
-        entry.clutter_text.connectObject('text-changed', () => this._menu.applySearch(entry.text), this);
+        entry.clutter_text.connectObject('text-changed', () => {
+            if (this._win7Mute) return;
+            this._menu.applySearch(entry.text);
+        }, this);
         this._win7Entry = entry;
         col.add_child(entry);
         return col;
@@ -265,6 +308,26 @@ export class PresetHomeView {
         if (!isActorAlive(this._win7Body)) return;
         this._win7Body.destroy_all_children();
 
+        const wrap = vbox('spacing: 4px;', { x_expand: true, y_expand: true });
+
+        if (this._win7Query) {
+            wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ClearSearch()));
+            const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
+            wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
+        } else if (this._win7Mode === 'category' && this._win7Category) {
+            wrap.add_child(this._win7Back(_('Voltar às categorias'), () => this._win7ShowCategories()));
+            wrap.add_child(this._win7Scroll(this._letteredTree(this._appsForCategory(this._win7Category))));
+        } else if (this._win7Mode === 'all') {
+            wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
+            wrap.add_child(this._win7Scroll(this._letteredTree(this._apps)));
+        } else {
+            wrap.add_child(this._win7CategoryList());
+        }
+
+        this._win7Body.add_child(wrap);
+    }
+
+    _win7Scroll(child) {
         const scroll = new St.ScrollView({
             style_class: 'pad2ps-start-scroll',
             x_expand: true,
@@ -273,108 +336,170 @@ export class PresetHomeView {
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
         });
-
-        if (this._win7Query) {
-            const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
-            scroll.set_child(this._letteredTree(apps));
-        } else if (this._win7AllPrograms) {
-            scroll.set_child(this._letteredTree(this._apps));
-        } else {
-            scroll.set_child(this._win7PinnedList());
-        }
-
-        this._win7Body.add_child(scroll);
+        scroll.set_child(child);
+        return scroll;
     }
 
-    _win7PinnedList() {
-        const list = vbox('spacing: 0;', { x_expand: true });
-        const pinned = this._pinnedItems().slice(0, WIN7_PINNED_ROWS);
-        const rows = [...pinned];
+    _win7Back(text, onClick) {
+        const content = hbox('spacing: 8px;', { x_expand: true });
+        content.add_child(new St.Icon({
+            icon_name: 'go-previous-symbolic', icon_size: 14,
+            style_class: 'pad2ps-win7-accent-icon', y_align: Clutter.ActorAlign.CENTER,
+        }));
+        content.add_child(label(text, 'pad2ps-win7-back-label', {
+            x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+        }));
+        return button('pad2ps-win7-back', content, onClick, this, {
+            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
+        });
+    }
 
-        if (rows.length < WIN7_PINNED_ROWS) {
-            const taken = new Set(pinned.filter(item => item.app).map(item => item.app.get_id()));
-            const extra = this._apps.filter(app => !taken.has(app.get_id()));
-            extra.slice(0, WIN7_PINNED_ROWS - rows.length).forEach(app => rows.push({ app }));
+    _win7CategoryList() {
+        const list = vbox('spacing: 2px;', { x_expand: true, y_expand: true });
+        for (const category of WIN7_CATEGORIES) {
+            const content = hbox('spacing: 12px;', { x_expand: true });
+            content.add_child(new St.Icon({
+                icon_name: category.icon,
+                fallback_icon_name: category.fallback,
+                icon_size: WIN7_ICON_SIZE,
+                style: `color: ${category.color};`,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+            content.add_child(label(_(category.name), 'pad2ps-win7-cat-name', {
+                x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+            }));
+            content.add_child(new St.Icon({
+                icon_name: 'go-next-symbolic', icon_size: 14,
+                style_class: 'pad2ps-win7-cat-arrow', y_align: Clutter.ActorAlign.CENTER,
+            }));
+            list.add_child(button('pad2ps-win7-cat', content, () => this._win7ShowCategory(category), this, {
+                x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_CATEGORY_HEIGHT,
+            }));
         }
-
-        rows.forEach(item => list.add_child(this._pinnedRow(item)));
         return list;
     }
 
-    _toggleWin7List() {
-        this._win7AllPrograms = !this._win7AllPrograms;
+    _appsForCategory(category) {
+        return this._apps.filter(app => {
+            const categories = String(app.get_categories() || '').split(';').map(name => name.trim());
+            return categories.some(name => category.match.includes(name));
+        });
+    }
+
+    _win7ShowCategory(category) {
+        this._win7Mode = 'category';
+        this._win7Category = category;
         this._win7Query = '';
-        if (this._win7Entry) this._win7Entry.text = '';
+        this._win7SetSearchText('');
+        this._win7FillList();
+        this._syncWin7Toggle();
+    }
+
+    _win7ShowCategories() {
+        this._win7Mode = 'categories';
+        this._win7Category = null;
+        this._win7Query = '';
+        this._win7SetSearchText('');
+        this._win7FillList();
+        this._syncWin7Toggle();
+    }
+
+    _win7ClearSearch() {
+        this._win7Query = '';
+        this._win7SetSearchText('');
+        this._win7FillList();
+    }
+
+    _win7SetSearchText(text) {
+        if (!this._win7Entry) return;
+        this._win7Mute = true;
+        this._win7Entry.text = text;
+        this._win7Mute = false;
+    }
+
+    _toggleWin7List() {
+        if (this._win7Mode === 'all') {
+            this._win7ShowCategories();
+            return;
+        }
+        this._win7Mode = 'all';
+        this._win7Category = null;
+        this._win7Query = '';
+        this._win7SetSearchText('');
         this._win7FillList();
         this._syncWin7Toggle();
     }
 
     _syncWin7Toggle() {
         if (!this._win7Toggle) return;
-        const text = this._win7Toggle.get_child().get_first_child();
-        const arrow = this._win7Toggle.get_child().get_last_child();
-        text.text = this._win7AllPrograms ? _('Voltar') : _('Todos os programas');
-        arrow.icon_name = this._win7AllPrograms ? 'go-previous-symbolic' : 'go-next-symbolic';
+        const text = this._win7Toggle.get_child().get_last_child();
+        text.text = this._win7Mode === 'all' ? _('Voltar') : _('Todos os Apps');
     }
 
     _win7Right() {
-        const col = vbox('spacing: 6px;', {
+        const col = vbox('spacing: 0;', {
             style_class: 'pad2ps-win7-right',
             width: WIN7_RIGHT_WIDTH,
             x_expand: false,
             y_expand: true,
         });
 
-        const head = hbox('spacing: 10px;', { x_expand: true });
-        head.add_child(this._avatar(48, 'pad2ps-win7-avatar'));
-        const names = vbox('spacing: 2px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
+        const head = hbox('spacing: 10px; margin-bottom: 12px;', { x_expand: true });
+        head.add_child(this._avatar(40, 'pad2ps-win7-avatar'));
+        const names = vbox('spacing: 1px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         names.add_child(label(this._userNameText(), 'pad2ps-win7-user', { x_align: Clutter.ActorAlign.START }));
         names.add_child(label('Pad2PS', 'pad2ps-win7-badge', { x_align: Clutter.ActorAlign.START }));
         head.add_child(names);
         col.add_child(head);
 
-        [
-            [_('Pasta pessoal'), 'folder-home-symbolic', GLib.UserDirectory.DIRECTORY_DOCUMENTS, null],
-            [_('Documentos'), 'folder-documents-symbolic', GLib.UserDirectory.DIRECTORY_DOCUMENTS, null],
-            [_('Imagens'), 'folder-pictures-symbolic', GLib.UserDirectory.DIRECTORY_PICTURES, null],
-            [_('Músicas'), 'folder-music-symbolic', GLib.UserDirectory.DIRECTORY_MUSIC, null],
-        ].forEach(([name, icon, dir, appId]) => col.add_child(this._placeRow(name, icon, dir, appId)));
+        const folders = [
+            [_('Pasta pessoal'), 'user-home-symbolic', () => this._openWin7Path(GLib.get_home_dir())],
+            [_('Área de trabalho'), 'user-desktop-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DESKTOP)],
+            [_('Documentos'), 'folder-documents-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DOCUMENTS)],
+            [_('Downloads'), 'folder-download-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DOWNLOAD)],
+            [_('Músicas'), 'folder-music-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_MUSIC)],
+            [_('Imagens'), 'folder-pictures-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_PICTURES)],
+            [_('Vídeos'), 'folder-videos-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_VIDEOS)],
+        ];
+        for (const [name, icon, onClick] of folders) col.add_child(this._win7Link(name, icon, onClick));
 
         col.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
 
-        [
-            [_('Configurações'), 'emblem-system-symbolic', null, 'org.gnome.Settings.desktop'],
-            [_('Extensões'), 'application-x-addon-symbolic', null, 'org.gnome.Extensions.desktop'],
-        ].forEach(([name, icon, dir, appId]) => col.add_child(this._placeRow(name, icon, dir, appId)));
-
-        const terminal = hbox('spacing: 8px;', { x_expand: true });
-        terminal.add_child(new St.Icon({ icon_name: 'utilities-terminal-symbolic', icon_size: 15, style_class: 'pad2ps-link-icon' }));
-        terminal.add_child(label(_('Terminal'), 'pad2ps-link-label', { x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
-        col.add_child(button('pad2ps-plain-link', terminal, () => this._menu.runInTerminal(''), this, {
-            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: 30,
-        }));
+        col.add_child(this._win7Link(_('Programas'), 'system-software-install-symbolic',
+            () => this._menu.launchAppId('org.gnome.Software.desktop')));
+        col.add_child(this._win7Link(_('Configurações'), 'emblem-system-symbolic',
+            () => this._menu.launchAppId('org.gnome.Settings.desktop')));
+        col.add_child(this._win7Link(_('Aparência Pad2PS'), 'preferences-desktop-theme-symbolic',
+            () => this._openPreferences()));
 
         col.add_child(new St.Widget({ y_expand: true }));
 
-        const split = hbox('spacing: 1px;', { x_expand: true });
-        const off = hbox('spacing: 6px;', { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
-        off.add_child(new St.Icon({ icon_name: 'system-shutdown-symbolic', icon_size: 14, y_align: Clutter.ActorAlign.CENTER }));
-        off.add_child(label(_('Desligar'), 'pad2ps-win7-split-label', { y_align: Clutter.ActorAlign.CENTER }));
-        const main = button('pad2ps-win7-split-main', off, () => this._powerOff(), this, {
-            x_expand: true, x_align: Clutter.ActorAlign.FILL, height: 32,
+        const power = hbox(`spacing: ${WIN7_POWER_GAP}px;`, { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
+        const actions = this._systemActions;
+        [
+            [actions.can_logout, _('Sair da sessão'), 'system-log-out-symbolic', () => actions.activateLogout()],
+            [actions.can_lock_screen, _('Bloquear tela'), 'system-lock-screen-symbolic', () => actions.activateLockScreen()],
+            [actions.can_restart, _('Reiniciar'), 'system-reboot-symbolic', () => actions.activateRestart()],
+            [actions.can_power_off, _('Desligar'), 'system-shutdown-symbolic', () => actions.activatePowerOff()],
+        ].filter(([available]) => available).forEach(([, name, icon, run]) => {
+            power.add_child(button('pad2ps-win7-power', new St.Icon({ icon_name: icon, icon_size: 16 }),
+                () => this._runAction(run), this, {
+                    width: WIN7_POWER_SIZE, height: WIN7_POWER_SIZE, accessible_name: name,
+                }));
         });
-        const more = button('pad2ps-win7-split-more', new St.Icon({ icon_name: 'pan-end-symbolic', icon_size: 12 }),
-            () => this._showSessionMenu(more), this, { width: 34, height: 32 });
-        split.add_child(main);
-        split.add_child(more);
-        col.add_child(split);
+        col.add_child(power);
         return col;
     }
 
-    _powerOff() {
-        const actions = this._systemActions;
-        if (actions.can_power_off) this._runAction(() => actions.activatePowerOff());
-        else if (actions.can_logout) this._runAction(() => actions.activateLogout());
+    _openWin7Path(path) {
+        if (path) this._menu.openUri(Gio.File.new_for_path(path).get_uri());
+    }
+
+    _openPreferences() {
+        const open = this._menu._dockUI ? this._menu._dockUI.openPrefsCallback : null;
+        if (!open) return;
+        this._menu.close();
+        open();
     }
 
     /* ----------------------------------------------------------- Windows 10 */

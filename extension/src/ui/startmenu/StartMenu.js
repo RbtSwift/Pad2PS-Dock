@@ -55,7 +55,7 @@ const MENU_RADIUS = 26;
 const STYLE_SIZES = {
     windows11: { width: 760, height: 560, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
     windows10: { width: 780, height: 520, search: false, padding: 0, radius: 12 },
-    windows7: { width: 540, height: 490, search: false, padding: 0, radius: 14 },
+    windows7: { width: 580, height: 530, search: false, padding: 0, radius: 16 },
     gnome: { width: 820, height: 580, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
 };
 const MENU_SCREEN_RATIO = 0.82;

@@ -721,98 +721,116 @@
 .pad2ps-start-app-name { text-align: left; }
 .pad2ps-start-tile StLabel { text-align: left; }
 
-/* ==================== Windows 7 start menu ==================== */
+/* ==================== Windows 7 start menu (estilo Zorin OS) ==================== */
 .pad2ps-win7-left {
-    padding: 6px 8px;
-    background-color: #1c1c28;
-    border-radius: 14px 0 0 14px;
+    padding: 14px;
+    background-color: #1b1b26;
+    border-radius: 16px 0 0 16px;
 }
 .pad2ps-win7-right {
-    padding: 12px;
-    background-color: #101018;
-    border-left: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 0 14px 14px 0;
+    padding: 16px;
+    background-color: #13131c;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 16px 16px 0;
 }
 .pad2ps-win7-body { padding: 0; }
+.pad2ps-win7-cat {
+    padding: 0 12px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+.pad2ps-win7-cat:hover,
+.pad2ps-win7-cat:focus { background-color: rgba(255, 255, 255, 0.06); }
+.pad2ps-win7-cat:focus { box-shadow: inset 0 0 0 1px rgba(248, 105, 153, 0.55); }
+.pad2ps-win7-cat-name { font-size: 13.5px; color: #ffffff; }
+.pad2ps-win7-cat-arrow { color: rgba(255, 255, 255, 0.45); }
+.pad2ps-win7-back {
+    padding: 0 10px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+.pad2ps-win7-back:hover,
+.pad2ps-win7-back:focus { background-color: rgba(255, 255, 255, 0.06); }
+.pad2ps-win7-back-label { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.pad2ps-win7-accent-icon { color: #f86999; }
 .pad2ps-win7-row {
-    padding: 0 6px;
-    border-radius: 6px;
+    padding: 0 8px;
+    border-radius: 8px;
     background-color: transparent;
     transition-duration: 100ms;
 }
 .pad2ps-win7-row:hover,
-.pad2ps-win7-row:focus { background-color: rgba(236, 72, 153, 0.16); }
+.pad2ps-win7-row:focus { background-color: rgba(248, 105, 153, 0.16); }
 .pad2ps-win7-label { font-size: 13px; color: #ffffff; }
 .pad2ps-win7-letter {
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
-    color: #ec4899;
+    color: #f86999;
     padding: 6px 4px 2px;
 }
-.pad2ps-win7-letter-icon { color: rgba(236, 72, 153, 0.75); }
+.pad2ps-win7-letter-icon { color: rgba(248, 105, 153, 0.75); }
 .pad2ps-win7-divider {
     height: 1px;
     min-height: 1px;
-    margin: 2px 0;
+    margin: 10px 0;
     background-color: rgba(255, 255, 255, 0.08);
 }
 .pad2ps-win7-toggle {
-    padding: 0 8px;
-    border-radius: 6px;
-    background-color: rgba(236, 72, 153, 0.10);
+    padding: 0 12px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition-duration: 120ms;
 }
 .pad2ps-win7-toggle:hover,
-.pad2ps-win7-toggle:focus { background-color: rgba(236, 72, 153, 0.20); }
-.pad2ps-win7-toggle-label { font-size: 12px; font-weight: bold; color: #f9a8d4; }
-.pad2ps-win7-toggle-arrow { color: #f9a8d4; }
+.pad2ps-win7-toggle:focus { background-color: rgba(255, 255, 255, 0.06); }
+.pad2ps-win7-toggle-label { font-size: 13.5px; color: #ffffff; }
 .pad2ps-win7-search {
-    height: 34px;
-    min-height: 34px;
-    padding: 0 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background-color: rgba(255, 255, 255, 0.06);
+    height: 40px;
+    min-height: 40px;
+    margin-top: 10px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.05);
     color: #ffffff;
-    font-size: 12px;
-    caret-color: #ffffff;
-    selection-background-color: rgba(236, 72, 153, 0.55);
+    font-size: 13px;
+    caret-color: #f86999;
+    selection-background-color: rgba(248, 105, 153, 0.55);
     selected-color: #ffffff;
 }
-.pad2ps-win7-search .hint-text { color: rgba(255, 255, 255, 0.45); }
+.pad2ps-win7-search:focus { border-color: rgba(248, 105, 153, 0.55); }
+.pad2ps-win7-search .hint-text { color: rgba(255, 255, 255, 0.4); }
 .pad2ps-win7-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
-    border: 1px solid rgba(236, 72, 153, 0.55);
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 105, 153, 0.55);
 }
-.pad2ps-win7-user { font-size: 13px; font-weight: bold; color: #ffffff; }
-.pad2ps-win7-badge { font-size: 9px; font-weight: bold; letter-spacing: 1.4px; color: #ec4899; }
-.pad2ps-plain-link {
-    padding: 0 6px;
-    border-radius: 6px;
+.pad2ps-win7-user { font-size: 13.5px; font-weight: bold; color: #ffffff; }
+.pad2ps-win7-badge { font-size: 9px; font-weight: bold; letter-spacing: 1.2px; color: #f86999; }
+.pad2ps-win7-link {
+    padding: 0 4px;
+    border-radius: 8px;
     background-color: transparent;
     transition-duration: 100ms;
 }
-.pad2ps-plain-link:hover,
-.pad2ps-plain-link:focus { background-color: rgba(255, 255, 255, 0.07); }
-.pad2ps-link-label { font-size: 13px; color: rgba(255, 255, 255, 0.88); }
-.pad2ps-link-icon { color: rgba(255, 255, 255, 0.6); }
-.pad2ps-win7-split-main {
-    padding: 0 8px;
-    border-radius: 6px 0 0 6px;
-    background-color: rgba(255, 255, 255, 0.08);
+.pad2ps-win7-link:hover,
+.pad2ps-win7-link:focus { background-color: rgba(255, 255, 255, 0.07); }
+.pad2ps-win7-link-icon { color: #ff85ad; }
+.pad2ps-win7-link-label { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
+.pad2ps-win7-power {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    transition-duration: 120ms;
 }
-.pad2ps-win7-split-more {
-    border-radius: 0 6px 6px 0;
-    background-color: rgba(255, 255, 255, 0.08);
-    border-left: 1px solid rgba(255, 255, 255, 0.14);
-}
-.pad2ps-win7-split-main:hover,
-.pad2ps-win7-split-more:hover,
-.pad2ps-win7-split-main:focus,
-.pad2ps-win7-split-more:focus { background-color: rgba(236, 72, 153, 0.22); }
-.pad2ps-win7-split-label { font-size: 12px; color: #ffffff; }
+.pad2ps-win7-power:hover,
+.pad2ps-win7-power:focus { background-color: #f86999; color: #14141e; }
 
 /* ==================== Windows 10 start menu ==================== */
 .pad2ps-win10-rail {
