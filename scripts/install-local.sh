@@ -20,17 +20,6 @@ cp -R "$ROOT/extension/." "$EXTENSION_DIR/"
 rm -f "$EXTENSION_DIR/schemas/gschemas.compiled"
 glib-compile-schemas "$EXTENSION_DIR/schemas"
 
-if command -v msgfmt >/dev/null 2>&1; then
-    echo "→ Compilando catálogos (.mo) em $EXTENSION_DIR/locale"
-    for po in "$EXTENSION_DIR"/po/*.po; do
-        [ -e "$po" ] || continue
-        lang="$(basename "$po" .po)"
-        out="$EXTENSION_DIR/locale/$lang/LC_MESSAGES/$UUID.mo"
-        mkdir -p "$(dirname "$out")"
-        msgfmt -c -o "$out" "$po"
-    done
-fi
-
 echo "→ Instalando ícones em $ICON_DIR"
 install -Dm644 "$ROOT/assets/pad2ps-dock.svg" "$ICON_DIR/pad2ps-dock.svg"
 install -Dm644 "$ROOT/assets/pad2ps-dock-symbolic.svg" "$ICON_DIR/pad2ps-dock-symbolic.svg"
@@ -47,6 +36,12 @@ fi
 if command -v gjs >/dev/null 2>&1; then
     gjs -c "const Gio = imports.gi.Gio; const s = new Gio.Settings({schema_id: 'org.gnome.shell'}); const list = s.get_strv('enabled-extensions'); if (!list.includes('$UUID')) { list.push('$UUID'); s.set_strv('enabled-extensions', list); }" >/dev/null 2>&1 || true
 fi
+
+VERSION_NAME="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version-name'])" "$ROOT/extension/metadata.json")"
+SCHEMA_VERSION="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$ROOT/extension/metadata.json")"
+
+echo
+echo "Versão instalada: $VERSION_NAME (schema $SCHEMA_VERSION)"
 
 cat <<'EOF'
 

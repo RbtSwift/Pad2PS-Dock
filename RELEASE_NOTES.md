@@ -1,3 +1,48 @@
+# Pad2PS Dock 2.0.0
+
+Reconstrução completa. A base JS/CSS herdada do motor Dhruva foi descartada e a
+extensão foi reescrita do zero em GJS puro, seguindo a arquitetura e as
+proporções do DDE (Deepin): dde-dock, dde-launcher e dde-launchpad.
+
+## Dock (inspirada no dde-dock)
+- **Deepin Fashion:** cápsula flutuante centralizada, cantos arredondados
+  (14px por padrão), margem de 10px da borda e sombra suave.
+- **Deepin Efficient:** barra contínua de ponta a ponta, com pílula de áreas de
+  trabalho, bandeja, relógio e botão de mostrar área de trabalho no canto.
+- Zoom suave no hover: o slot cresce e os vizinhos acompanham com queda
+  gradual (1 / 0,55 / 0,22), sem cortar ícones.
+- Indicadores de janela aberta (traço, ponto, linha ou nenhum) e separador
+  entre apps fixados e abertos.
+- Relógio lido de `org.gnome.desktop.interface clock-format` — 24h usa `%H:%M`,
+  12h usa `%l:%M %p` — atualizado em tempo real quando o formato muda.
+- Botão do menu com a logo oficial e tamanho dinâmico por GSettings.
+- Clique direito no ícone: nova janela, fechar e fixar/remover dos favoritos.
+
+## Menu de aplicativos (dde-launchpad / dde-launcher)
+- **Deepin Launchpad:** janela compacta com busca no topo, categorias, grade de
+  apps e rodapé com energia e configurações.
+- **Deepin Fullscreen:** grade translúcida em tela cheia com busca instantânea.
+- **Windows 7 / Zorin:** duas colunas, com perfil de 260px, pastas do usuário,
+  atalhos do sistema e botões circulares de energia.
+- Categorias lidas de verdade do `applications.menu` via `gi://GMenu`, com
+  botão **← Voltar**, navegação por teclado (↑ ↓ ← →, Enter, Esc) e foco
+  automático na busca ao abrir.
+- `PopupMenu.box` zerado por CSS (`background`, `border`, `box-shadow`,
+  `padding`): nenhuma ponta quadrada atrás da superfície arredondada.
+
+## Preferências
+- Sidebar lateral reciclada da versão anterior, agora com as páginas Dock,
+  Menu de Apps, Relógio & Módulos e Sobre & Créditos.
+- O interruptor "Formato 24 horas" grava direto no GSettings do sistema, sem
+  chave duplicada para dessincronizar.
+
+## Interno
+- Base 100% nova: `extension.js` mínimo, `src/core` (settings, lifecycle,
+  catálogo, ações), `src/dock`, `src/launcher` e `src/prefs`.
+- `enable()`/`disable()` passam por um `CleanupBag`: nenhum sinal, timer ou ator
+  sobrevive ao desligamento.
+- Schema reduzido de 177 para 21 chaves, todas tipadas em um único lugar.
+
 # Pad2PS Dock 1.1.9
 
 Três defeitos reais, encontrados lendo os repositórios de referência inteiros em

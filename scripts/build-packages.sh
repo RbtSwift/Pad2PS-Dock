@@ -24,9 +24,8 @@ glib-compile-schemas extension/schemas
 gnome-extensions pack extension \
     --schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
     --extra-source=src \
-    --extra-source=icons \
-    --extra-source=po \
-    --extra-source=locale \
+    --extra-source=assets \
+    --extra-source=prefs.css \
     --out-dir="$OUT" \
     --force
 
@@ -79,9 +78,10 @@ Installed-Size: $INSTALLED_SIZE
 Maintainer: $MAINTAINER
 Homepage: https://pad2ps.com.br/dock
 Description: Pad2PS Dock for GNOME Shell
- Modular dock with floating and full-bar modes, four applications-menu
- presets (Windows 7, Windows 10, Windows 11 and GNOME/iOS) and native
- support for the active icon theme, including Reversal.
+ Dock rebuilt from scratch after the Deepin DDE model: floating capsule
+ (Fashion) and full bar (Efficient) modes, three applications-menu styles
+ (Deepin Launchpad, Deepin Fullscreen and Windows 7 two-column), real GMenu
+ categories, instant search and a clock synchronised with the system.
 EOF
 
 cat > "$DEBROOT/DEBIAN/postinst" <<'EOF'

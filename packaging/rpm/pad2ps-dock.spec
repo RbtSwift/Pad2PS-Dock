@@ -4,7 +4,7 @@
 Name:           pad2ps-dock
 Version:        %{pad2ps_version}
 Release:        1%{?dist}
-Summary:        Pad2PS Dock for GNOME Shell (based on the Dhruva engine)
+Summary:        Pad2PS Dock for GNOME Shell (Deepin DDE inspired rebuild)
 License:        GPL-3.0-or-later
 URL:            https://pad2ps.com.br/dock
 Source0:        %{name}-%{version}.tar.gz
@@ -13,9 +13,11 @@ Requires:       gnome-shell >= 45
 Requires:       glib2 >= 2.76
 
 %description
-Modular dock for GNOME Shell with floating and full-bar modes, four
-applications-menu presets (Windows 7, Windows 10, Windows 11 and GNOME/iOS),
-active icon theme resolution and native support for Reversal Icon Theme.
+Dock for GNOME Shell rebuilt from scratch after the Deepin DDE model: a floating
+Fashion capsule and an Efficient full-width bar, three applications-menu styles
+(Deepin Launchpad, Deepin Fullscreen and a Windows 7 two-column layout), real
+GMenu categories, instant search, keyboard navigation and a clock synchronised
+with the system clock format.
 
 %prep
 %setup -q
@@ -46,6 +48,20 @@ glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
 %{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 
 %changelog
+* Sat Nov 28 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 2.0.0-1
+- Complete rebuild: the inherited Dhruva JS/CSS base was dropped and the
+  extension was rewritten in plain GJS after the Deepin DDE reference.
+- dde-dock inspired modes: Fashion (floating rounded capsule, hover zoom,
+  window indicators, pinned/running separator) and Efficient (full bar with
+  workspace pill, tray, clock and show-desktop button).
+- dde-launchpad/dde-launcher inspired app menu: Launchpad, Fullscreen and
+  Windows 7 two-column styles, real applications.menu categories via GMenu,
+  back button, keyboard navigation and automatic search focus.
+- Clock reads org.gnome.desktop.interface clock-format, updating live, and the
+  preferences switch writes to the same system key.
+- Lifecycle hardened with a single CleanupBag; schema reduced from 177 to 21
+  keys, each typed in one place.
+
 * Fri Nov 27 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 1.1.0-1
 - Rebuilt on the complete Dhruva engine (GPL-3.0, by NarkAgni): native search
   focus, hover zoom, window previews, multi-monitor docks and fullscreen

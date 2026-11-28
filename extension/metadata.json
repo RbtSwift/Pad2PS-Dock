@@ -1,8 +1,7 @@
 {
   "name": "Pad2PS Dock",
-  "description": "A dock completa do ecossistema Pad2PS para o GNOME Shell.\n\nRecursos:\n• Motor Dhruva: hover zoom, previews de janela, multi-monitor e ocultação em tela cheia\n• Menu de aplicativos com quatro estilos: Windows 7, Windows 10, Windows 11 e GNOME\n• Busca instantânea com foco de teclado preservado\n• Logo oficial Pad2PS com menu rápido do ecossistema\n• Paleta sólida #16161f com indicadores magenta e roxo\n• Compatível com o Reversal Icon Theme e com o tema de ícones ativo\n• Pastas de apps, lixeira, relógio, pill de música e temas\n\nBaseado no Dhruva Dock (GPL-3.0) por NarkAgni.",
+  "description": "Dock do ecossistema Pad2PS para o GNOME Shell, reconstruída do zero com arquitetura inspirada no DDE (Deepin).\n\nRecursos:\n• Dois modos de dock: Deepin Fashion (cápsula flutuante com cantos arredondados) e Deepin Efficient (barra contínua)\n• Zoom suave nos ícones, indicadores de janela e separador entre apps fixados e abertos\n• Menu de aplicativos em três estilos: Deepin Launchpad, Deepin Fullscreen e Windows 7 (duas colunas)\n• Categorias lidas de verdade do applications.menu via GMenu, com busca instantânea e navegação por teclado\n• Relógio sincronizado com org.gnome.desktop.interface (12h/24h), pílula de áreas de trabalho e botão de área de trabalho\n• Paleta #14141e com acentos #f86999\n\nInspirado visual e arquiteturalmente em dde-dock, dde-launcher e dde-launchpad (GPL-3.0).",
   "uuid": "pad2ps-dock@rbtswift",
-  "gettext-domain": "pad2ps-dock@rbtswift",
   "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
   "shell-version": [
     "45",
@@ -14,6 +13,6 @@
     "51"
   ],
   "url": "https://github.com/RbtSwift/Pad2PS-Dock",
-  "version-name": "1.1.9",
-  "version": 15
+  "version-name": "2.0.0",
+  "version": 16
 }

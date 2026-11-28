@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="https://www.pad2ps.com.br/logos/dock.svg" alt="Pad2PS Dock" width="104" />
+<img src="assets/pad2ps-dock.svg" alt="Pad2PS Dock" width="104" />
 
 # Pad2PS Dock
 
-**Dock modular para GNOME Shell com quatro menus de aplicativos, dois modos de barra e suporte nativo ao Reversal Icon Theme.**
+**Dock para GNOME Shell reconstruída do zero com a arquitetura e as proporções do DDE (Deepin).**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.9-EC4899?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0.0-F86999?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPLv3-A855F7?style=flat-square)](LICENSE)
-[![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-121218?style=flat-square)](#-português)
+[![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-14141E?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
 
 [Português](#-português) · [English](#-english)
@@ -19,302 +19,200 @@
 
 ## 🇧🇷 Português
 
-### Visão geral & ecossistema Pad2PS
+### O que mudou na 2.0.0
 
-O **Pad2PS Dock** é a camada de ambiente do ecossistema **Pad2PS**: um dock completo para GNOME Shell
-(Wayland e X11) que substitui a barra de favoritos e o menu de aplicativos por uma experiência modular,
-consistente e traduzida para português e inglês.
+A versão 2.0.0 é uma **reconstrução completa**. Toda a base JavaScript/CSS anterior — herdada do motor
+Dhruva e acumulada em 14 versões — foi descartada, porque era ela que produzia os conflitos de layout,
+as bordas quebradas e os bugs recorrentes. O código novo é **GJS puro** (`gi://St`, `gi://Clutter`,
+`gi://GMenu`, `gi://Shell`, `gi://Gio`, `gi://GLib`), modular e sem dívida técnica.
 
-Ele faz parte da suíte gratuita e open-source **Pad2PS**, junto de:
+A referência visual e arquitetural passou a ser o **DDE (Deepin Desktop Environment)**:
 
-- **[Pad2PS Controller](https://github.com/RbtSwift/Pad2PS-Controller)** — testador e tradutor visual de controles.
-- **[Pad2PS Launcher](https://github.com/RbtSwift/Pad2PS-Launcher)** — central de jogos estilo console.
-- **[Pad2PS Connect](https://github.com/RbtSwift/Pad2PS-Connect)** — integração local entre PC e Android.
+| Referência | O que foi estudado e aplicado |
+| --- | --- |
+| [dde-dock](https://github.com/linuxdeepin/dde-dock) | Modos **Fashion** (cápsula flutuante, raio 12–18) e **Efficient** (barra contínua), tamanho de ícone 40–100px, relógio, bandeja e botão de área de trabalho. |
+| [dde-launchpad](https://github.com/linuxdeepin/dde-launchpad) | Launchpad compacto: busca no topo, categorias, grade de apps e rodapé com energia/configurações; variante em tela cheia com grade translúcida. |
+| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Modo janela em duas colunas com perfil, pastas do usuário, atalhos do sistema e botões de energia. |
 
-Portal oficial: **[pad2ps.com.br](https://pad2ps.com.br)** · Compatível com **GNOME Shell 45, 46, 47, 48, 49, 50 e 51**.
+### Arquitetura
 
-> **Base open-source:** o **Pad2PS Dock** é construído sobre a arquitetura do
-> **[Dhruva](https://github.com/NarkAgni/dhruva)**, desenvolvido por **NarkAgni** e distribuído sob a
-> **GNU General Public License v3.0 (GPL-3.0)**. O Pad2PS adapta e estende esse motor com identidade visual
-> própria, suporte ao **Reversal Icon Theme** e presets adicionais de menu (Windows 7, Windows 10, Windows 11
-> e GNOME). Os créditos e avisos originais são preservados em todos os arquivos herdados.
+```text
+extension/
+├── extension.js              # enable()/disable() mínimos
+├── prefs.js                  # janela de preferências (sidebar lateral)
+├── stylesheet.css            # paleta #14141e / #f86999 e todos os componentes
+├── prefs.css
+├── assets/                   # logo oficial (colorida, simbólica e PNG)
+├── schemas/                  # 21 chaves, todas tipadas
+└── src/
+    ├── core/
+    │   ├── settings.js       # fachada tipada do GSettings (um só lugar)
+    │   ├── lifecycle.js      # CleanupBag: sinais, timers e atores
+    │   ├── catalog.js        # apps + categorias reais via GMenu
+    │   └── actions.js        # energia, logout, pastas e .desktop
+    ├── dock/
+    │   ├── dock.js           # Fashion/Efficient, geometria, zoom, sinais
+    │   ├── item.js           # ícone, indicador, menu de contexto
+    │   └── modules.js        # relógio, pílula de áreas, bandeja, desktop
+    ├── launcher/
+    │   └── launcher.js       # Launchpad, Fullscreen e Windows 7
+    └── prefs/widgets.js      # linhas Adw ligadas ao GSettings
+```
 
-### Principais recursos
+### Recursos
 
-- **Motor Dhruva completo:** busca instantânea que mantém o foco do teclado, hover zoom com estilos de
-  movimento, pré-visualizações reais de janelas, múltiplos monitores e ocultação automática em tela cheia.
-- **Menu rápido do ecossistema:** clique direito na logo abre atalhos para **Pad2PS Controller**, **Pad2PS
-  Launcher**, **Pad2PS Connect**, **Configurações do Dock** e **Configurações do GNOME**.
-- **Logo oficial no painel:** o botão principal usa a logo do Pad2PS Dock (colorida ou simbólica), com clique
-  esquerdo para abrir o menu de aplicativos e clique direito para o menu rápido do ecossistema.
-- **Superfície sólida e bem definida por padrão:** `#16161f` com borda sutil de 1px, sombra suave e acentos
-  em magenta `#ec4899` / roxo `#a855f7`. O controle **Opacidade / Transparência** das preferências deixa a dock
-  translúcida para quem preferir o efeito de vidro.
-- **Dois modos de barra, troca instantânea:**
-  - **Flutuante** (estilo Deepin Fashion / macOS): cápsula centralizada com raio de 18px, logo de 38px,
-    divisor vertical fino, ícones de 40px sem caixas em repouso e indicador em pílula magenta sob o app aberto.
-  - **Barra completa** (estilo Windows / Deepin Efficient): 100% da borda escolhida, altura de 46px, relógio de
-    duas linhas, ações rápidas de Rede/Som/Energia e alinhamento centralizado ou à esquerda.
-- **Zoom de hover fluido:** os ícones crescem a partir da borda da dock (escala 1.2 + leve elevação, 180ms) e
-  voltam suavemente, sem cortes, no espírito do magnifier do Dhruva.
-- **Quatro presets de menu de aplicativos, alternáveis em um clique:**
-  - **Windows 7:** duas colunas — lista alfabética completa à esquerda (ícones e textos estritamente
-    alinhados à esquerda) e, à direita, Fixados, Locais e Configurações.
-  - **Windows 10:** lista alfabética à esquerda e área de *tiles* de Fixados + Recentes à direita, sem
-    caixas pesadas em volta dos ícones.
-  - **Windows 11:** busca em pílula, **Fixados** em grade paginada de 6 colunas, **Recomendados** e arquivos
-    recentes, com o botão **Todos os apps ›** abrindo a lista completa **dentro do painel**.
-  - **GNOME / iOS:** gaveta paginada com pílulas de categoria (Todas, Internet, Escritório, Multimídia,
-    Gráficos, Desenvolvimento, Jogos, Sistema, Utilitários) e indicadores de página minimalistas.
-- **Ícones limpos em todos os presets:** nenhum cartão, fundo cinza ou borda em repouso — apenas o realce suave
-  no hover e um anel de foco magenta para navegação por teclado.
-- **Compatibilidade total com o [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme):**
-  todos os ícones são resolvidos pelo `St.IconTheme` ativo e recarregados no evento `changed::icon-theme`,
-  sem reiniciar o Shell. A opção **“Enquadrar ícones sem suporte no estilo circular”** padroniza aplicativos
-  de terceiros sem ícone próprio no tema.
-- **Intellihide, agrupamento e pré-visualizações:** ocultação inteligente quando uma janela cobre a dock,
-  agrupamento por aplicativo, contagem de janelas no indicador e miniaturas ao vivo ao passar o mouse.
-- **Tela cheia por monitor:** a dock se oculta completamente e libera os struts quando há jogo, vídeo ou VM em
-  tela cheia naquele monitor (`get_monitor_in_fullscreen` + varredura de janelas visíveis, como no Dhruva),
-  voltando a aparecer ao sair da tela cheia.
-- **Multi-monitor:** exibe a dock no **monitor principal**, em um **monitor específico** ou em **todos os monitores**,
-  com posicionamento e ocultação independentes por tela. Menus, menus de contexto e pré-visualizações abrem sempre
-  no monitor do botão clicado, respeitando a resolução e as coordenadas de cada tela.
-- **Painel de preferências GTK4/Libadwaita:** cores (sólida, gradiente ou Pad2PS Dark/Magenta), opacidade,
-  raio, tamanho dos ícones, espaçamento, margem, posição, presets, idioma e comportamento — tudo em tempo real.
-- **Bilíngue:** interface do menu e preferências em **PT-BR** e **EN**, com opção de seguir o idioma do sistema.
+**Dock (inspirada no `dde-dock`)**
 
-### Instalação & atualizações
+- **Deepin Fashion:** cápsula centralizada flutuando perto da borda, cantos arredondados limpos e sombra suave.
+- **Deepin Efficient:** barra de ponta a ponta com pílula de áreas de trabalho, apps, bandeja, relógio e
+  botão de mostrar área de trabalho no canto.
+- **Zoom suave no hover:** o slot do ícone cresce e os vizinhos acompanham com queda gradual
+  (1 / 0,55 / 0,22), sem cortes.
+- **Indicadores de janela aberta** (traço, ponto, linha ou nenhum) e **separador** entre apps fixados e abertos.
+- **Relógio sincronizado** com `org.gnome.desktop.interface clock-format`: `24h` → `%H:%M`, `12h` → `%l:%M %p`.
+- **Logo oficial** no botão do menu, com tamanho dinâmico por GSettings (aplicado em tempo real).
+- Clique direito no ícone: nova janela, fechar, fixar/remover dos favoritos.
 
-**1. Site oficial e GitHub Releases (recomendado)**
+**Menu de aplicativos (inspirado no `dde-launchpad` / `dde-launcher`)**
 
-- Portal: **[pad2ps.com.br/dock](https://pad2ps.com.br/dock)**
-- Releases: **[github.com/RbtSwift/Pad2PS-Dock/releases](https://github.com/RbtSwift/Pad2PS-Dock/releases)**
+- **Deepin Launchpad:** janela compacta com busca no topo, chips de categoria, grade de aplicativos e
+  rodapé com suspender/reiniciar/desligar/sair e configurações.
+- **Deepin Fullscreen:** grade translúcida em tela cheia com busca instantânea.
+- **Windows 7 / Zorin:** duas colunas — categorias, busca e lista à esquerda; perfil de 260px, pastas do
+  usuário, atalhos do sistema e botões circulares de energia à direita.
+- **Categorias reais** lidas do `applications.menu` com `gi://GMenu` (e fallback pelos arquivos `.desktop`
+  se o GMenu não estiver disponível), com botão **← Voltar**.
+- **Teclado:** `↑` `↓` `←` `→` navegam, `Enter` abre, `Esc` fecha, e a busca recebe foco automaticamente.
+- **Zero artefatos de borda:** o `PopupMenu.box` pai é zerado por CSS
+  (`background: transparent; border: none; box-shadow: none; padding: 0`), então nunca aparece uma ponta
+  quadrada atrás da superfície arredondada.
+
+**Preferências**
+
+- Sidebar lateral com as páginas **Dock**, **Menu de Apps**, **Relógio & Módulos** e **Sobre & Créditos**.
+- O interruptor **Formato 24 horas** grava direto no GSettings do sistema — sem chave duplicada para
+  dessincronizar.
+
+### Instalação
+
+**Pacotes e releases:** [github.com/RbtSwift/Pad2PS-Dock/releases](https://github.com/RbtSwift/Pad2PS-Dock/releases)
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.1.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-1.1.0.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-2.0.0-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_2.0.0_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-2.0.0.zip` |
 
-**2. Instalação local a partir do código**
+**A partir do código:**
 
 ```bash
 git clone https://github.com/RbtSwift/Pad2PS-Dock.git
 cd Pad2PS-Dock
-./scripts/install-local.sh
-```
-
-O script copia a extensão para `~/.local/share/gnome-shell/extensions/pad2ps-dock@rbtswift`,
-compila o schema GSettings e instala `pad2ps-dock.svg` / `pad2ps-dock-symbolic.svg` no tema de ícones
-do usuário. **No Wayland é necessário sair e entrar na sessão** para o Shell carregar a extensão; no X11,
-`Alt+F2` → `r`.
-
-Depois de instalada:
-
-```bash
-gnome-extensions enable pad2ps-dock@rbtswift
+./scripts/install-local.sh      # copia para ~/.local/share/gnome-shell/extensions e compila o schema
 gnome-extensions prefs pad2ps-dock@rbtswift
 ```
 
-### Desenvolvimento & compilação local
+No **Wayland** é preciso sair e entrar na sessão para o Shell recarregar a extensão; no **X11**, `Alt+F2` → `r`.
 
-Requisitos: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq`, `rpmbuild` (para `.rpm`)
-e `ar`/`tar` (para `.deb`).
+### Desenvolvimento
 
 ```bash
-make build        # compila o schema e gera dist/pad2ps-dock-1.1.0.zip
-make packages     # gera .zip, .rpm e .deb em dist/
-make install      # instala localmente e habilita a extensão
-make clean        # remove artefatos de build
+make check      # schema estrito + cobertura de chaves (tipos conferidos)
+make build      # gera dist/pad2ps-dock-2.0.0.zip
+make packages   # gera .zip, .rpm e .deb em dist/
+make install    # instala localmente e habilita
 ```
 
-Estrutura do repositório:
+Erros em tempo real: `journalctl --user -f -o cat /usr/bin/gnome-shell`.
 
-```text
-extension/            Código GJS (extension.js, prefs.js, src/, schemas/, stylesheet.css, icons/)
-assets/               Logo oficial, variante simbólica e monocromática
-scripts/              install-local.sh, uninstall-local.sh, build-packages.sh
-packaging/rpm/        Spec RPM noarch
-dist/                 Artefatos gerados (ignorado pelo Git)
-```
+### Créditos & licença
 
-Para iterar no código: edite `extension/`, rode `make install` e reinicie a sessão (Wayland) ou o Shell (X11).
-Mensagens de erro aparecem em `journalctl --user -f -o cat /usr/bin/gnome-shell`.
+Distribuído sob **GPL-3.0-or-later**.
 
-**Notas técnicas:** o efeito de vidro é obtido com transparência, gradiente e elevação — o Shell não expõe
-desfoque de fundo para extensões. As pré-visualizações usam `Clutter.Clone` das janelas reais, portanto são
-ao vivo. O painel superior do GNOME permanece; em modo “barra completa” na borda superior, a dock é ancorada
-logo abaixo dele.
-
-### Créditos, licença & comunidade
-
-O **Pad2PS Dock** é distribuído sob a **GNU General Public License v3.0 ou posterior (GPL-3.0-or-later)**,
-a mesma licença do projeto que lhe serve de base.
-
-- **Dhruva** — arquitetura, motor de dock, menu de aplicativos, preferências e CSS originais, desenvolvidos por
-  **[NarkAgni](https://github.com/NarkAgni)** e publicados em **[github.com/NarkAgni/dhruva](https://github.com/NarkAgni/dhruva)**
-  sob a **GPL-3.0**. O Pad2PS Dock é um trabalho derivado: preserva os cabeçalhos de copyright e os avisos
-  GPL-3.0 originais em cada arquivo herdado e acrescenta, acima deles, a linha de modificação da equipe Pad2PS.
-- **Pad2PS (Ravi Rosa / RbtSwift)** — identidade visual, logo oficial, paleta `#16161f` com acentos magenta e
-  roxo, menu rápido do ecossistema, presets Windows 7, Windows 10, Windows 11 e GNOME, integração com o
-  Reversal Icon Theme, documentação e empacotamento `.rpm` / `.deb`.
+- **Pad2PS (Ravi Rosa / RbtSwift)** — código novo, identidade visual, paleta `#14141e` + `#f86999`,
+  empacotamento e documentação.
+- **Linux Deepin** — `dde-dock`, `dde-launcher` e `dde-launchpad` (GPL-3.0) serviram de referência visual e
+  arquitetural para os modos, proporções e fluxos do menu de aplicativos. Nenhum código foi copiado.
 
 - **Discord:** [discord.gg/TWfKNvGkcj](https://discord.gg/TWfKNvGkcj)
 - **Issues:** [github.com/RbtSwift/Pad2PS-Dock/issues](https://github.com/RbtSwift/Pad2PS-Dock/issues)
-- **Portal:** [pad2ps.com.br](https://pad2ps.com.br) · **X:** [@Pad2PS](https://x.com/Pad2PS) · **Paçoca:** [@Pad2PS](https://pacoca.net/@Pad2PS)
-- **Contato:** [contato@pad2ps.com.br](mailto:contato@pad2ps.com.br)
+- **Portal:** [pad2ps.com.br](https://pad2ps.com.br) · **Contato:** [contato@pad2ps.com.br](mailto:contato@pad2ps.com.br)
 
-Projeto independente, sem vínculo oficial com a GNOME Foundation, Sony Interactive Entertainment,
-Microsoft ou Nintendo. Marcas citadas pertencem aos seus respectivos proprietários e aparecem apenas como
-referência de layout.
+Projeto independente, sem vínculo oficial com a GNOME Foundation, a Deepin Technology ou a Microsoft.
+Marcas citadas pertencem aos seus respectivos proprietários e aparecem apenas como referência de layout.
 
 ---
 
 ## 🇬🇧 English
 
-### Overview & Pad2PS ecosystem
+### What changed in 2.0.0
 
-**Pad2PS Dock** is the desktop layer of the **Pad2PS** ecosystem: a complete GNOME Shell dock (Wayland and X11)
-that replaces the favourites bar and applications menu with a modular, consistent experience localized in
-Portuguese and English.
+Version 2.0.0 is a **complete rebuild**. The whole previous JavaScript/CSS base — inherited from the Dhruva
+engine and accumulated over 14 releases — was thrown away, because it was the source of the layout
+conflicts, broken borders and recurring bugs. The new code is **plain GJS** (`gi://St`, `gi://Clutter`,
+`gi://GMenu`, `gi://Shell`, `gi://Gio`, `gi://GLib`), modular and free of technical debt.
 
-It is part of the free, open-source **Pad2PS** suite, alongside:
+The visual and architectural reference is now the **DDE (Deepin Desktop Environment)**:
 
-- **[Pad2PS Controller](https://github.com/RbtSwift/Pad2PS-Controller)** — gamepad tester and visual translator.
-- **[Pad2PS Launcher](https://github.com/RbtSwift/Pad2PS-Launcher)** — console-style game hub.
-- **[Pad2PS Connect](https://github.com/RbtSwift/Pad2PS-Connect)** — local PC-to-Android bridge.
+| Reference | What was studied and applied |
+| --- | --- |
+| [dde-dock](https://github.com/linuxdeepin/dde-dock) | **Fashion** (floating rounded capsule, radius 12–18) and **Efficient** (continuous bar) modes, 40–100px icons, clock, tray and show-desktop button. |
+| [dde-launchpad](https://github.com/linuxdeepin/dde-launchpad) | Compact launchpad: top search bar, categories, app grid and a power/settings footer; full-screen translucent grid variant. |
+| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Two-column windowed mode with profile, user folders, system shortcuts and power buttons. |
 
-Official portal: **[pad2ps.com.br](https://pad2ps.com.br)** · Supports **GNOME Shell 45, 46, 47, 48, 49, 50 and 51**.
+### Architecture
 
-> **Open-source base:** **Pad2PS Dock** is built on the architecture of
-> **[Dhruva](https://github.com/NarkAgni/dhruva)**, developed by **NarkAgni** and distributed under the
-> **GNU General Public License v3.0 (GPL-3.0)**. Pad2PS adapts and extends that engine with its own visual
-> identity, **Reversal Icon Theme** support and additional menu presets (Windows 7, Windows 10, Windows 11
-> and GNOME). The original copyright and licence notices are preserved in every inherited file.
+```text
+extension/
+├── extension.js              # minimal enable()/disable()
+├── prefs.js                  # preferences window (left sidebar)
+├── stylesheet.css            # #14141e / #f86999 palette and every component
+├── prefs.css
+├── assets/                   # official logo (colour, symbolic and PNG)
+├── schemas/                  # 21 keys, all typed
+└── src/
+    ├── core/                 # settings, lifecycle, GMenu catalog, actions
+    ├── dock/                 # dock, item, clock/workspace/tray modules
+    ├── launcher/             # Launchpad, Fullscreen and Windows 7
+    └── prefs/widgets.js      # Adw rows bound to GSettings
+```
 
 ### Highlights
 
-- **Complete Dhruva engine:** instant search that keeps keyboard focus, hover zoom with motion styles, real
-  window previews, multiple monitors and automatic fullscreen hiding.
-- **Ecosystem quick menu:** right-clicking the logo opens shortcuts to **Pad2PS Controller**, **Pad2PS
-  Launcher**, **Pad2PS Connect**, **Dock Settings** and **GNOME Settings**.
-- **Official logo in the panel:** the main button uses the Pad2PS Dock logo (full colour or symbolic); left click
-  opens the applications menu, right click opens the ecosystem quick menu.
-- **Solid, well-defined surface by default:** `#16161f` with a subtle 1px border, a soft shadow and magenta
-  `#ec4899` / purple `#a855f7` accents. The **Opacity / Transparency** preference turns the dock translucent
-  for anyone who prefers the glass look.
-- **Two bar modes, switched instantly:**
-  - **Floating** (Deepin Fashion / macOS style): centred capsule with an 18px radius, 38px logo, thin vertical
-    divider, bare 40px icons and a magenta pill indicator under running apps.
-  - **Full bar** (Windows / Deepin Efficient style): spans 100% of the chosen edge at a 46px height, with a
-    two-line clock, Network/Sound/Power quick actions and centred or start alignment.
-- **Fluid hover zoom:** icons grow from the dock edge (1.2 scale plus a small lift, 180ms) and settle back
-  smoothly without clipping, following Dhruva's magnifier feel.
-- **Four applications-menu presets, one click apart:**
-  - **Windows 7:** two columns — the full alphabetical list on the left (icons and text strictly
-    left-aligned) and Pinned, Places and Settings on the right.
-  - **Windows 10:** alphabetical list on the left and a Pinned + Recent tiles area on the right, with no
-    heavy boxes around icons.
-  - **Windows 11:** pill search, paginated 6-column **Pinned** grid, **Recommended** and recent files, with
-    **All apps ›** opening the full list **inside the panel**.
-  - **GNOME / iOS:** paginated drawer with category pills (All, Internet, Office, Multimedia, Graphics,
-    Development, Games, System, Utilities) and minimal page indicators.
-- **Clean icons in every preset:** no card, grey background or resting border — only the soft hover highlight
-  and a magenta focus ring for keyboard navigation.
-- **Full [Reversal Icon Theme](https://github.com/yeyushengfan258/Reversal-icon-theme) compatibility:** every icon
-  resolves through the active `St.IconTheme` and refreshes on `changed::icon-theme`, with no Shell restart.
-  **“Frame unsupported icons in circular style”** standardizes third-party apps without a dedicated theme icon.
-- **Intellihide, grouping and previews:** hides the dock when a window covers it, groups windows per app, shows
-  window counts on the indicator and renders live thumbnails on hover.
-- **Per-monitor fullscreen:** the dock hides completely and releases its struts while a game, video or VM is
-  fullscreen on that monitor (`get_monitor_in_fullscreen` plus a visible-window scan, as Dhruva does), then
-  returns when fullscreen ends.
-- **Multi-monitor:** shows the dock on the **primary monitor**, on a **specific monitor** or on **every monitor**,
-  with independent positioning and intellihide per screen. Menus, context menus and previews always open on the
-  monitor of the clicked button, honouring each screen's resolution and coordinates.
-- **GTK4/Libadwaita preferences:** colours (solid, gradient or Pad2PS Dark/Magenta), opacity, radius, icon size,
-  spacing, margin, edge, presets, language and behaviour — all applied live.
-- **Bilingual:** menu and preferences in **PT-BR** and **EN**, with a follow-system option.
+- **Deepin Fashion:** centred floating capsule with clean rounded corners; **Deepin Efficient:** full-width
+  bar with workspace pill, tray, clock and a show-desktop button in the corner.
+- **Smooth hover zoom** where the slot grows and neighbours follow with a falloff, never clipping icons.
+- **Running-window indicators** (dash, dot, line or none) and a **separator** between pinned and running apps.
+- **Clock synchronised** with `org.gnome.desktop.interface clock-format` (24h `%H:%M`, 12h `%l:%M %p`).
+- **Three app menus:** Deepin Launchpad, Deepin Fullscreen and Windows 7 two-column, with real `applications.menu`
+  categories via `gi://GMenu`, **← Back**, full keyboard navigation and automatic search focus.
+- **No border artefacts:** the parent `PopupMenu.box` is fully neutralised by CSS.
+- **Preferences sidebar** with Dock, Menu, Clock & Modules and About pages; the 24-hour switch writes to the
+  system setting, so nothing can drift out of sync.
 
-### Installation & updates
-
-**1. Official website and GitHub Releases (recommended)**
-
-- Portal: **[pad2ps.com.br/dock](https://pad2ps.com.br/dock)**
-- Releases: **[github.com/RbtSwift/Pad2PS-Dock/releases](https://github.com/RbtSwift/Pad2PS-Dock/releases)**
-
-| Format | Command |
-| --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-1.1.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_1.0.3_all.deb` |
-| Any distro (extension) | `gnome-extensions install --force pad2ps-dock-1.1.0.zip` |
-
-**2. Local installation from source**
+### Install
 
 ```bash
 git clone https://github.com/RbtSwift/Pad2PS-Dock.git
 cd Pad2PS-Dock
 ./scripts/install-local.sh
-```
-
-The script copies the extension to `~/.local/share/gnome-shell/extensions/pad2ps-dock@rbtswift`,
-compiles the GSettings schema and installs `pad2ps-dock.svg` / `pad2ps-dock-symbolic.svg` into the user icon
-theme. **On Wayland you must log out and back in** so the Shell loads the extension; on X11 use `Alt+F2` → `r`.
-
-Then enable and configure it:
-
-```bash
-gnome-extensions enable pad2ps-dock@rbtswift
 gnome-extensions prefs pad2ps-dock@rbtswift
 ```
 
-### Development & local builds
+On **Wayland** log out and back in; on **X11** press `Alt+F2` and type `r`.
 
-Requirements: GNOME Shell 45+, `gjs`, `glib2` (`glib-compile-schemas`), `zip`, `jq`, `rpmbuild` (for `.rpm`)
-and `ar`/`tar` (for `.deb`).
+### Build
 
 ```bash
-make build        # compiles the schema and writes dist/pad2ps-dock-1.1.0.zip
-make packages     # builds .zip, .rpm and .deb into dist/
-make install      # installs locally and enables the extension
-make clean        # removes build artefacts
+make check      # strict schema + key coverage (types checked)
+make build      # dist/pad2ps-dock-2.0.0.zip
+make packages   # .zip, .rpm and .deb into dist/
 ```
 
-Repository layout:
+### Credits & licence
 
-```text
-extension/            GJS source (extension.js, prefs.js, src/, schemas/, stylesheet.css, icons/)
-assets/               Official logo, symbolic and monochrome variants
-scripts/              install-local.sh, uninstall-local.sh, build-packages.sh
-packaging/rpm/        noarch RPM spec
-dist/                 Generated artefacts (git-ignored)
-```
+Released under **GPL-3.0-or-later**. **Pad2PS (Ravi Rosa / RbtSwift)** wrote the new code, visual identity,
+packaging and documentation. **Linux Deepin**'s `dde-dock`, `dde-launcher` and `dde-launchpad` (GPL-3.0) were
+the visual and architectural reference; no code was copied.
 
-To iterate: edit `extension/`, run `make install` and restart the session (Wayland) or the Shell (X11).
-Errors are logged in `journalctl --user -f -o cat /usr/bin/gnome-shell`.
-
-**Technical notes:** the frosted look uses translucency, gradients and elevation — the Shell exposes no backdrop
-blur API to extensions. Previews use `Clutter.Clone` of real windows, so they are live. The GNOME top panel stays;
-in full-bar mode on the top edge the dock is anchored right below it.
-
-### Credits, licence & community
-
-**Pad2PS Dock** is released under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**, the
-same licence as the project it is built on.
-
-- **Dhruva** — original architecture, dock engine, applications menu, preferences and CSS, developed by
-  **[NarkAgni](https://github.com/NarkAgni)** and published at **[github.com/NarkAgni/dhruva](https://github.com/NarkAgni/dhruva)**
-  under **GPL-3.0**. Pad2PS Dock is a derivative work: it preserves the original copyright headers and GPL-3.0
-  notices in every inherited file and adds the Pad2PS modification line above them.
-- **Pad2PS (Ravi Rosa / RbtSwift)** — visual identity, official logo, the `#16161f` surface with magenta and
-  purple accents, the ecosystem quick menu, the Windows 7, Windows 10, Windows 11 and GNOME presets, Reversal
-  Icon Theme integration, documentation and `.rpm` / `.deb` packaging.
-
-- **Discord:** [discord.gg/TWfKNvGkcj](https://discord.gg/TWfKNvGkcj)
-- **Issues:** [github.com/RbtSwift/Pad2PS-Dock/issues](https://github.com/RbtSwift/Pad2PS-Dock/issues)
-- **Portal:** [pad2ps.com.br](https://pad2ps.com.br) · **X:** [@Pad2PS](https://x.com/Pad2PS) · **Paçoca:** [@Pad2PS](https://pacoca.net/@Pad2PS)
-- **Contact:** [contato@pad2ps.com.br](mailto:contato@pad2ps.com.br)
-
-Independent project, not affiliated with the GNOME Foundation, Sony Interactive Entertainment, Microsoft
-or Nintendo. Trademarks belong to their respective owners and appear only as layout references.
+Independent project, not affiliated with the GNOME Foundation, Deepin Technology or Microsoft.
