@@ -38,7 +38,7 @@ export class DockItem {
         this._ratio = 1;
 
         this.actor = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-dock-item',
             reactive: true,
             track_hover: true,

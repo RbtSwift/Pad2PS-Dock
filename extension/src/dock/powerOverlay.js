@@ -66,7 +66,7 @@ export class PowerOverlay {
         overlay.set_size(monitor.width, monitor.height);
 
         const panel = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-power-panel',
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
@@ -95,7 +95,7 @@ export class PowerOverlay {
             });
 
             const box = new St.BoxLayout({
-                vertical: true,
+                orientation: Clutter.Orientation.VERTICAL,
                 style_class: 'pad2ps-power-circle-box',
                 x_align: Clutter.ActorAlign.CENTER,
             });

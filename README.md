@@ -6,7 +6,7 @@
 
 **Dock para GNOME Shell reconstruída do zero com a arquitetura e as proporções do DDE (Deepin).**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.1.0-F86999?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.1.1-F86999?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPLv3-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-14141E?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
@@ -19,7 +19,7 @@
 
 ## 🇧🇷 Português
 
-### O que mudou na 2.1.0
+### O que mudou na 2.1.1
 
 - **Correção do crash de schema:** `DockSettings` resolve o schema por `Extension#getSettings()` e, como
   reserva, abre o `gschemas.compiled` da própria pasta `schemas/` via `import.meta.url`. O
@@ -134,9 +134,9 @@ extension/
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-2.1.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_2.1.0_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-2.1.0.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-2.1.1-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_2.1.1_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-2.1.1.zip` |
 
 **A partir do código:**
 
@@ -153,7 +153,7 @@ No **Wayland** é preciso sair e entrar na sessão para o Shell recarregar a ext
 
 ```bash
 make check      # schema estrito + cobertura de chaves (tipos conferidos)
-make build      # gera dist/pad2ps-dock-2.1.0.zip
+make build      # gera dist/pad2ps-dock-2.1.1.zip
 make packages   # gera .zip, .rpm e .deb em dist/
 make install    # instala localmente e habilita
 ```
@@ -180,7 +180,7 @@ Marcas citadas pertencem aos seus respectivos proprietários e aparecem apenas c
 
 ## 🇬🇧 English
 
-### What changed in 2.1.0
+### What changed in 2.1.1
 
 - **Schema crash fixed:** `DockSettings` now resolves settings through `Extension#getSettings()`, with a
   fallback that opens the extension's own `schemas/gschemas.compiled` via `import.meta.url`. The local
@@ -262,7 +262,7 @@ On **Wayland** log out and back in; on **X11** press `Alt+F2` and type `r`.
 
 ```bash
 make check      # strict schema + key coverage (types checked)
-make build      # dist/pad2ps-dock-2.1.0.zip
+make build      # dist/pad2ps-dock-2.1.1.zip
 make packages   # .zip, .rpm and .deb into dist/
 ```
 

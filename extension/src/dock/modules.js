@@ -38,7 +38,7 @@ export class ClockModule {
         this._bag = new CleanupBag();
 
         this.actor = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-clock',
             y_align: Clutter.ActorAlign.CENTER,
             reactive: true,

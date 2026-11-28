@@ -1,3 +1,27 @@
+# Pad2PS Dock 2.1.1
+
+Correção de compatibilidade com o GNOME Shell 48–51.
+
+## Crash corrigido
+- `Error: No property vertical on StBoxLayout` — a propriedade `vertical` dos widgets St foi
+  depreciada no GNOME Shell 48 e removida no 51. As 17 ocorrências no projeto passaram a usar
+  `orientation: Clutter.Orientation.VERTICAL` (e `Clutter.Orientation.HORIZONTAL` onde havia
+  `vertical: false`), com `import Clutter from 'gi://Clutter'` em todos os arquivos afetados:
+  `src/launcher/launcher.js` (9), `src/dock/systemMonitor.js` (4), `src/dock/powerOverlay.js` (2),
+  `src/dock/modules.js` (1) e `src/dock/item.js` (1).
+
+## Varredura preventiva (GNOME 51)
+- Nenhum uso de `add_actor`, `remove_actor` ou `destroy_all_children`; o projeto já usa
+  `add_child` / `remove_child` e destrói filhos iterando `get_first_child()`.
+- `Main.panel.statusArea`, `Main.messageTray` e `PopupMenu` são acessados com optional chaining e
+  `try/catch`, então continuam funcionando quando o Shell muda a estrutura interna.
+
+## Validação em sessão aninhada
+- `gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800` (GNOME Shell 51.1) com a
+  extensão instalada: estado **ACTIVE**, `version-name` 2.1.1, nenhum `JS ERROR`.
+- Segunda execução com todos os módulos opcionais ligados (monitor do sistema, layout de teclado,
+  notificações, lixeira e intellihide em `autohide`): também **ACTIVE**, zero erros de runtime.
+
 # Pad2PS Dock 2.1.0
 
 Correção do crash de carregamento e integração dos módulos inspirados no Deepin,

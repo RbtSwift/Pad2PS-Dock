@@ -37,7 +37,7 @@ function formatSpeed(bytesPerSecond) {
 class MetricBar {
     constructor(label) {
         this.actor = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-metric',
             x_expand: true,
         });
@@ -93,7 +93,7 @@ export class SystemMonitorModule {
         this._processBox = null;
 
         this.actor = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-monitor',
             reactive: true,
             track_hover: true,
@@ -202,7 +202,7 @@ export class SystemMonitorModule {
     }
 
     _buildContent() {
-        const root = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-monitor-popover' });
+        const root = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-monitor-popover' });
 
         const header = new St.BoxLayout({ style_class: 'pad2ps-popover-header', x_expand: true });
         header.add_child(new St.Label({
@@ -222,7 +222,7 @@ export class SystemMonitorModule {
         for (const bar of Object.values(this._bars))
             root.add_child(bar.actor);
 
-        this._processBox = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-process-list' });
+        this._processBox = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-process-list' });
         root.add_child(this._processBox);
 
         const footer = new St.BoxLayout({ style_class: 'pad2ps-popover-footer', x_expand: true });

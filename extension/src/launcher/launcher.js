@@ -64,7 +64,7 @@ class AppTile {
         this.app = app;
 
         this.actor = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-tile',
             reactive: true,
             track_hover: true,
@@ -160,7 +160,7 @@ class SearchRow {
         this.actor.add_child(icon);
 
         const labels = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -313,7 +313,7 @@ export class Launcher {
         this._columns = 1;
 
         const surface = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: `pad2ps-launcher-surface pad2ps-surface-${style}`,
         });
         this._surface = surface;
@@ -331,7 +331,7 @@ export class Launcher {
             x_expand: true,
             y_expand: true,
         });
-        this._holder = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-launcher-body' });
+        this._holder = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-launcher-body' });
         this._bodyScroll.set_child(this._holder);
         surface.add_child(this._bodyScroll);
 
@@ -619,7 +619,7 @@ export class Launcher {
     /** Resultados agrupados em seções, como no dde-grand-search. */
     _buildResults(text) {
         const holder = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-search-results',
             x_expand: true,
         });
@@ -668,7 +668,7 @@ export class Launcher {
 
         this._columns = columns;
 
-        const grid = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-grid' });
+        const grid = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-grid' });
         grid.set_width(columns * cellWidth);
 
         for (let index = 0; index < apps.length; index += columns) {
@@ -708,7 +708,7 @@ export class Launcher {
             y_expand: true,
         });
 
-        const list = new St.BoxLayout({ vertical: true, style_class: 'pad2ps-win7-list' });
+        const list = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-win7-list' });
         for (const app of apps) {
             const row = new AppRow(app, {
                 iconSize: 28,
@@ -727,7 +727,7 @@ export class Launcher {
 
     _buildProfile() {
         const profile = new St.BoxLayout({
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'pad2ps-profile',
         });
         profile.set_width(260);
@@ -740,7 +740,7 @@ export class Launcher {
             y_align: Clutter.ActorAlign.CENTER,
         }));
 
-        const nameBox = new St.BoxLayout({ vertical: true, y_align: Clutter.ActorAlign.CENTER });
+        const nameBox = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, y_align: Clutter.ActorAlign.CENTER });
         nameBox.add_child(new St.Label({ text: GLib.get_user_name(), style_class: 'pad2ps-profile-name' }));
         nameBox.add_child(new St.Label({ text: 'Pad2PS Dock', style_class: 'pad2ps-profile-sub' }));
         user.add_child(nameBox);
