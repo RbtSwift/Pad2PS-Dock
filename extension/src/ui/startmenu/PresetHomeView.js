@@ -143,6 +143,16 @@ function sortedApps(apps) {
     return [...apps].sort((a, b) => a.get_name().localeCompare(b.get_name()));
 }
 
+/* Shell.App não expõe categorias (nem sempre tem um desktop file): elas vêm
+   do Gio.AppInfo. Sem isso o filtro por categoria estourava com
+   "app.get_categories is not a function" e deixava o painel vazio. */
+function appCategories(app) {
+    if (!app || !app.get_app_info) return [];
+    const info = app.get_app_info();
+    const raw = info && typeof info.get_categories === 'function' ? info.get_categories() : '';
+    return String(raw || '').split(';').map(name => name.trim()).filter(Boolean);
+}
+
 /* ArcMenu reads the XDG applications.menu tree, so an app counts for a category
    even when its desktop file leaves Categories empty (common in Flatpaks). */
 let menuTreeCache = null;
@@ -417,17 +427,19 @@ export class PresetHomeView {
         const wrap = vbox('spacing: 2px;', { x_expand: true, y_expand: true });
         let apps = null;
 
+        /* O "Voltar" entra antes de montar a lista: se a resolução de uma
+           categoria falhar, o painel continua navegável em vez de ficar vazio. */
         if (this._win7Query) {
-            apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ClearSearch()));
+            apps = this._win7SearchApps(this._win7Query);
             wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else if (this._win7Mode === 'category' && this._win7Category) {
-            apps = this._appsForCategory(this._win7Category);
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
+            apps = this._win7CategoryApps(this._win7Category);
             wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else if (this._win7Mode === 'all') {
+            /* Neste modo o próprio botão do rodapé já vira "Voltar". */
             apps = this._apps;
-            wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
             wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else {
             wrap.add_child(this._win7Scroll(this._win7CategoryList()));
@@ -435,6 +447,20 @@ export class PresetHomeView {
 
         this._win7VisibleApps = apps || [];
         this._win7Body.add_child(wrap);
+    }
+
+    _win7SearchApps(query) {
+        return this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(query));
+    }
+
+    _win7CategoryApps(category) {
+        try {
+            return this._appsForCategory(category);
+        } catch (e) {
+            console.warn(`[Pad2PS Dock] Falha ao listar ${category.id}:`, e.message);
+            return sortedApps(this._apps.filter(app =>
+                appCategories(app).some(name => category.match.includes(name))));
+        }
     }
 
     _win7Scroll(child) {
@@ -504,8 +530,7 @@ export class PresetHomeView {
         };
 
         for (const app of this._apps) {
-            const categories = String(app.get_categories() || '').split(';').map(name => name.trim());
-            if (categories.some(name => category.match.includes(name)) || menuIds.has(app.get_id()))
+            if (appCategories(app).some(name => category.match.includes(name)) || menuIds.has(app.get_id()))
                 add(app);
         }
 
@@ -923,7 +948,7 @@ export class PresetHomeView {
     _categoryGroups() {
         const groups = new Map();
         for (const app of this._apps) {
-            const categories = (app.get_categories() || '').split(';').filter(Boolean);
+            const categories = appCategories(app);
             const assigned = CATEGORY_RULES.find(rule => rule.match.some(name => categories.includes(name))) || null;
             const id = assigned ? assigned.id : 'other';
             const name = assigned ? _(assigned.name) : _('Outros');

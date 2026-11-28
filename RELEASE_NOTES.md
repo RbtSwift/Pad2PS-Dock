@@ -18,6 +18,10 @@ Refaz o menu Windows 7 em cima da arquitetura do ArcMenu.
   fixar na dock…).
 - Lista de categorias e coluna de atalhos agora rolam, e o cabeçalho de letra
   ficou limpo, sem o ícone de pasta que desalinhava as linhas.
+- As categorias voltaram a listar apps: `Shell.App` não tem `get_categories()`
+  (isso vem do desktop file), e a exceção esvaziava o painel antes do **Voltar**
+  ser criado. O botão de voltar entra antes da lista e a resolução da categoria
+  tem fallback, então uma falha não deixa mais o menu vazio.
 - O botão **Todos os Apps** troca ícone e rótulo para **← Voltar** e some
   enquanto há uma pesquisa ativa.
 
