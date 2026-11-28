@@ -1,3 +1,19 @@
+# Pad2PS Dock 4.0.5
+
+Sincroniza a arte da logo com a identidade final do ecossistema (sem margem transparente).
+
+- `extension/assets/pad2ps-dock.svg` e `extension/data/icons/pad2ps-dock.svg` recebem o
+  arquivo novo, com `viewBox="32 32 448 448"`: a arte ocupa 100% do quadro do ícone em vez
+  de 87,5%, então a mesma `menu-button-icon-size` desenha uma logo ~14% maior.
+- Mesma arte aplicada aos ícones do site, do Launcher, do Controller e do Connect, com
+  favicons e PNGs regerados a partir do SVG novo.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51: botão desenhado com 36 px dentro da barra de 48 px.
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.4
 
 A logo do botão do menu fica maior e passa a ocupar todo o espaço do ícone.
