@@ -32,7 +32,7 @@ import { isActorAlive } from '../../core/Utils.js';
 import { TimeoutTracker } from '../../core/TimeoutTracker.js';
 import {
     vbox, hbox, label, button, iconButton, pillButton, sectionLabel, sectionHeader,
-    appIcon, folderIcon, onSecondaryClick, isKeyboardEvent,
+    appIcon, folderIcon, onSecondaryClick,
 } from './StartMenuWidgets.js';
 
 
@@ -45,17 +45,16 @@ const GNOME_SPACING = 4;
 const GNOME_CELL_HEIGHT = 86;
 const PAGE_MS = 260;
 
-/* Windows 7 — 600 x 530, colunas 340 + 260, no estilo do menu do Zorin OS */
-const WIN7_WIDTH = 600;
-const WIN7_HEIGHT = 530;
-const WIN7_LEFT_WIDTH = 340;
+/* Windows 7 — 600 x 530. Como no ArcMenu, só a coluna de atalhos tem largura
+   fixa: o painel esquerdo fica com o que sobra, então nenhuma conta de pixels
+   precisa bater com a superfície do menu. */
 const WIN7_RIGHT_WIDTH = 260;
-const WIN7_ROW_HEIGHT = 34;
-const WIN7_CATEGORY_HEIGHT = 42;
-const WIN7_ICON_SIZE = 24;
+const WIN7_ROW_HEIGHT = 32;
+const WIN7_CATEGORY_HEIGHT = 40;
+const WIN7_ICON_SIZE = 22;
 const WIN7_LINK_ICON = 16;
-const WIN7_POWER_SIZE = 36;
-const WIN7_POWER_GAP = 14;
+const WIN7_POWER_SIZE = 34;
+const WIN7_POWER_GAP = 12;
 const WIN7_CATEGORIES = [
     {
         id: 'accessories', name: 'Acessórios', icon: 'applications-accessories-symbolic',
@@ -211,6 +210,7 @@ export class PresetHomeView {
         this._win7Category = null;
         this._win7Query = '';
         this._win7Mute = false;
+        this._win7VisibleApps = [];
         this._railExpanded = false;
 
         const isWin = this._style === 'windows7' || this._style === 'windows10';
@@ -257,27 +257,32 @@ export class PresetHomeView {
     }
 
     _appRow(app) {
-        const content = hbox('spacing: 8px;', { x_expand: true, x_align: Clutter.ActorAlign.START });
-        content.add_child(appIcon(app, WIN7_ICON_SIZE));
+        const content = hbox('spacing: 10px;', { x_expand: true, x_align: Clutter.ActorAlign.FILL });
+        const icon = appIcon(app, WIN7_ICON_SIZE);
+        icon.y_align = Clutter.ActorAlign.CENTER;
+        content.add_child(icon);
         content.add_child(label(app.get_name(), 'pad2ps-win7-label', {
             x_align: Clutter.ActorAlign.START, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
         }));
-        return button('pad2ps-win7-row', content, () => this._menu.launchApp(app), this, {
+        const row = button('pad2ps-win7-row', content, () => this._menu.launchApp(app), this, {
             x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
         });
+        onSecondaryClick(row, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(app), x, y), this);
+        return row;
     }
 
+    /* ArcMenu agrupa a lista com um cabeçalho de letra simples; o ícone de
+       pasta extra só ocupava espaço e quebrava o alinhamento das linhas. */
     _letteredTree(apps) {
-        const list = vbox('spacing: 1px;', { x_expand: true, x_align: Clutter.ActorAlign.START });
+        const list = vbox('spacing: 1px;', { x_expand: true, x_align: Clutter.ActorAlign.FILL });
         let currentLetter = null;
         for (const app of apps) {
             const letter = letterOf(app.get_name());
             if (letter !== currentLetter) {
                 currentLetter = letter;
-                const head = hbox('spacing: 6px;', { x_expand: true });
-                head.add_child(new St.Icon({ icon_name: 'folder-symbolic', icon_size: 12, style_class: 'pad2ps-win7-letter-icon' }));
-                head.add_child(label(letter, 'pad2ps-win7-letter', { x_align: Clutter.ActorAlign.START }));
-                list.add_child(head);
+                list.add_child(label(letter, 'pad2ps-win7-letter', {
+                    x_align: Clutter.ActorAlign.START, x_expand: true,
+                }));
             }
             list.add_child(this._appRow(app));
         }
@@ -290,11 +295,10 @@ export class PresetHomeView {
     /* ------------------------------------------------------------ Windows 7 */
 
     _buildWindows7() {
-        /* The surface border eats 1 px on each side, so the columns use the
-           remaining height instead of overflowing (and clipping) by 2 px. */
-        const body = hbox('spacing: 0;', {
-            x_expand: true, y_expand: true, width: WIN7_WIDTH, height: WIN7_HEIGHT - 2,
-        });
+        /* Sem largura nem altura fixas: a área de conteúdo do menu já define o
+           tamanho, então as colunas acompanham e nada é cortado em telas
+           baixas (antes o corpo tinha 528 px fixos e era clipado). */
+        const body = hbox('spacing: 0;', { x_expand: true, y_expand: true });
         body.add_child(this._win7Left());
         body.add_child(this._win7Right());
         this.actor.add_child(body);
@@ -303,8 +307,8 @@ export class PresetHomeView {
     _win7Left() {
         const col = vbox('spacing: 0;', {
             style_class: 'pad2ps-win7-left',
-            width: WIN7_LEFT_WIDTH,
-            x_expand: false,
+            x_expand: true,
+            x_align: Clutter.ActorAlign.FILL,
             y_expand: true,
         });
 
@@ -320,11 +324,12 @@ export class PresetHomeView {
 
         col.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
 
-        const toggleContent = hbox('spacing: 10px;', { x_expand: true });
-        toggleContent.add_child(new St.Icon({
+        const toggleContent = hbox('spacing: 8px;', { x_expand: true });
+        this._win7ToggleIcon = new St.Icon({
             icon_name: 'go-next-symbolic', icon_size: 16,
             style_class: 'pad2ps-win7-accent-icon', y_align: Clutter.ActorAlign.CENTER,
-        }));
+        });
+        toggleContent.add_child(this._win7ToggleIcon);
         toggleContent.add_child(label('', 'pad2ps-win7-toggle-label', {
             x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
         }));
@@ -336,17 +341,54 @@ export class PresetHomeView {
 
         const entry = new St.Entry({
             style_class: 'pad2ps-win7-search',
-            hint_text: _('Digite para pesquisar...'),
+            hint_text: _('Pesquisar programas...'),
             can_focus: true,
             x_expand: true,
         });
-        entry.clutter_text.connectObject('text-changed', () => {
-            if (this._win7Mute) return;
-            this._menu.applySearch(entry.text);
-        }, this);
+        entry.clutter_text.connectObject(
+            'text-changed', () => {
+                if (this._win7Mute) return;
+                this._win7Query = entry.text.trim().toLocaleLowerCase();
+                this._win7FillList();
+                this._syncWin7Toggle();
+            },
+            'activate', () => this._activateWin7First(),
+            'key-press-event', (_actor, event) => this._onWin7EntryKey(event),
+            this
+        );
         this._win7Entry = entry;
         col.add_child(entry);
         return col;
+    }
+
+    _onWin7EntryKey(event) {
+        const symbol = event.get_key_symbol();
+        if (symbol === Clutter.KEY_Down) {
+            this._win7FocusList();
+            return Clutter.EVENT_STOP;
+        }
+        /* Esc limpa a busca sem fechar o menu, como no menu do Windows. */
+        if (symbol === Clutter.KEY_Escape && this._win7Entry.text) {
+            this._win7ClearSearch();
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    _win7FocusList() {
+        if (!isActorAlive(this._win7Body)) return;
+        this._win7Body.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+    }
+
+    _win7EntryHasFocus() {
+        const focus = global.stage.key_focus;
+        return Boolean(focus) && Boolean(this._win7Entry) &&
+            (focus === this._win7Entry || this._win7Entry.contains(focus));
+    }
+
+    _activateWin7First() {
+        const app = this._win7VisibleApps[0];
+        if (app) this._menu.launchApp(app);
     }
 
     filter(text) {
@@ -363,35 +405,41 @@ export class PresetHomeView {
 
     _filterWin7(query) {
         this._win7Query = query;
+        this._win7SetSearchText(query);
         this._win7FillList();
+        this._syncWin7Toggle();
     }
 
     _win7FillList() {
         if (!isActorAlive(this._win7Body)) return;
         this._win7Body.destroy_all_children();
 
-        const wrap = vbox('spacing: 4px;', { x_expand: true, y_expand: true });
+        const wrap = vbox('spacing: 2px;', { x_expand: true, y_expand: true });
+        let apps = null;
 
         if (this._win7Query) {
+            apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ClearSearch()));
-            const apps = this._apps.filter(app => app.get_name().toLocaleLowerCase().includes(this._win7Query));
             wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else if (this._win7Mode === 'category' && this._win7Category) {
+            apps = this._appsForCategory(this._win7Category);
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
-            wrap.add_child(this._win7Scroll(this._letteredTree(this._appsForCategory(this._win7Category))));
+            wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else if (this._win7Mode === 'all') {
+            apps = this._apps;
             wrap.add_child(this._win7Back(_('Voltar'), () => this._win7ShowCategories()));
-            wrap.add_child(this._win7Scroll(this._letteredTree(this._apps)));
+            wrap.add_child(this._win7Scroll(this._letteredTree(apps)));
         } else {
-            wrap.add_child(this._win7CategoryList());
+            wrap.add_child(this._win7Scroll(this._win7CategoryList()));
         }
 
+        this._win7VisibleApps = apps || [];
         this._win7Body.add_child(wrap);
     }
 
     _win7Scroll(child) {
         const scroll = new St.ScrollView({
-            style_class: 'pad2ps-start-scroll',
+            style_class: 'pad2ps-win7-scroll',
             x_expand: true,
             y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER,
@@ -490,10 +538,12 @@ export class PresetHomeView {
         this._win7Query = '';
         this._win7SetSearchText('');
         this._win7FillList();
+        this._syncWin7Toggle();
+        if (isActorAlive(this._win7Entry)) this._win7Entry.grab_key_focus();
     }
 
     _win7SetSearchText(text) {
-        if (!this._win7Entry) return;
+        if (!this._win7Entry || this._win7Entry.text === text) return;
         this._win7Mute = true;
         this._win7Entry.text = text;
         this._win7Mute = false;
@@ -514,8 +564,11 @@ export class PresetHomeView {
 
     _syncWin7Toggle() {
         if (!this._win7Toggle) return;
-        const text = this._win7Toggle.get_child().get_last_child();
-        text.text = this._win7Mode === 'all' ? _('Voltar') : _('Todos os Apps');
+        const isAll = this._win7Mode === 'all';
+        this._win7ToggleIcon.icon_name = isAll ? 'go-previous-symbolic' : 'go-next-symbolic';
+        this._win7Toggle.get_child().get_last_child().text = isAll ? _('Voltar') : _('Todos os Apps');
+        /* Enquanto pesquisa, o menu de apps daria um passo para trás na busca. */
+        this._win7Toggle.visible = !this._win7Query;
     }
 
     _win7Right() {
@@ -526,7 +579,7 @@ export class PresetHomeView {
             y_expand: true,
         });
 
-        const head = hbox('spacing: 10px; margin-bottom: 12px;', { x_expand: true });
+        const head = hbox('spacing: 10px; margin-bottom: 10px;', { x_expand: true });
         head.add_child(this._avatar(40, 'pad2ps-win7-avatar'));
         const names = vbox('spacing: 1px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         names.add_child(label(this._userNameText(), 'pad2ps-win7-user', { x_align: Clutter.ActorAlign.START }));
@@ -534,6 +587,9 @@ export class PresetHomeView {
         head.add_child(names);
         col.add_child(head);
 
+        /* ArcMenu coloca os atalhos num ScrollView para que a coluna nunca
+           estoure a altura do menu em telas baixas. */
+        const links = vbox('spacing: 0;', { x_expand: true });
         const folders = [
             [_('Pasta pessoal'), 'user-home-symbolic', () => this._openWin7Path(GLib.get_home_dir())],
             [_('Área de trabalho'), 'user-desktop-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DESKTOP)],
@@ -543,18 +599,25 @@ export class PresetHomeView {
             [_('Imagens'), 'folder-pictures-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_PICTURES)],
             [_('Vídeos'), 'folder-videos-symbolic', () => this._openSpecial(GLib.UserDirectory.DIRECTORY_VIDEOS)],
         ];
-        for (const [name, icon, onClick] of folders) col.add_child(this._win7Link(name, icon, onClick));
+        for (const [name, icon, onClick] of folders) links.add_child(this._win7Link(name, icon, onClick));
 
-        col.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
+        links.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
 
-        col.add_child(this._win7Link(_('Programas'), 'system-software-install-symbolic',
+        links.add_child(this._win7Link(_('Programas'), 'system-software-install-symbolic',
             () => this._menu.launchAppId('org.gnome.Software.desktop')));
-        col.add_child(this._win7Link(_('Configurações'), 'emblem-system-symbolic',
+        links.add_child(this._win7Link(_('Configurações'), 'emblem-system-symbolic',
             () => this._menu.launchAppId('org.gnome.Settings.desktop')));
-        col.add_child(this._win7Link(_('Aparência Pad2PS'), 'preferences-desktop-theme-symbolic',
+        links.add_child(this._win7Link(_('Aparência Pad2PS'), 'preferences-desktop-theme-symbolic',
             () => this._openPreferences()));
 
-        col.add_child(new St.Widget({ y_expand: true }));
+        col.add_child(this._win7Scroll(links));
+        col.add_child(this._win7PowerRow());
+        return col;
+    }
+
+    _win7PowerRow() {
+        const box = vbox('spacing: 0;', { x_expand: true, y_expand: false });
+        box.add_child(new St.Widget({ style_class: 'pad2ps-win7-divider', x_expand: true }));
 
         const power = hbox(`spacing: ${WIN7_POWER_GAP}px;`, { x_expand: true, x_align: Clutter.ActorAlign.CENTER });
         const actions = this._systemActions;
@@ -569,8 +632,8 @@ export class PresetHomeView {
                     width: WIN7_POWER_SIZE, height: WIN7_POWER_SIZE, accessible_name: name,
                 }));
         });
-        col.add_child(power);
-        return col;
+        box.add_child(power);
+        return box;
     }
 
     _openWin7Path(path) {
@@ -998,6 +1061,13 @@ export class PresetHomeView {
     }
 
     focusFirst() {
+        /* O menu Windows 7 esconde a busca do topo: o foco precisa ir para o
+           campo dentro do painel, senão digitar não fazia nada ao abrir. */
+        if (isActorAlive(this._win7Entry)) {
+            this._win7Entry.grab_key_focus();
+            this._win7Entry.clutter_text.set_cursor_position(-1);
+            return;
+        }
         if (this._style === 'gnome' && this._pages.length > 0) {
             const first = this._pages[0].get_first_child();
             if (first) {
@@ -1005,7 +1075,64 @@ export class PresetHomeView {
                 return;
             }
         }
-        if (isKeyboardEvent()) this.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        /* O Windows 10 também não tem a busca do topo: o foco precisa entrar
+           na lista, senão o menu fica sem teclado nenhum. */
+        this.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+    }
+
+    /* ArcMenu manda teclas imprimíveis para o campo de busca mesmo com uma
+       linha focada, então digitar em qualquer lugar do menu pesquisa. */
+    handleKeyPress(event) {
+        if (!isActorAlive(this._win7Entry) || this._win7EntryHasFocus()) return false;
+
+        const symbol = event.get_key_symbol();
+        if (symbol === Clutter.KEY_BackSpace) {
+            if (!this._win7Entry.text) return false;
+            this._win7Entry.grab_key_focus();
+            const text = this._win7Entry.text.slice(0, -1);
+            this._win7SetSearchText(text);
+            this._filterWin7(text.trim().toLocaleLowerCase());
+            return true;
+        }
+        if (symbol === Clutter.KEY_Up) {
+            this._win7Entry.grab_key_focus();
+            return true;
+        }
+
+        const state = event.get_state();
+        const blocked = Clutter.ModifierType.CONTROL_MASK | Clutter.ModifierType.ALT_MASK | Clutter.ModifierType.SUPER_MASK;
+        if (state & blocked) return false;
+        if (Clutter.keysym_to_unicode(symbol) === 0) return false;
+
+        this._win7Entry.grab_key_focus();
+        return this._win7Entry.clutter_text.event(event, false);
+    }
+
+    /* Setas dentro da lista: ArcMenu navega pela caixa de aplicativos. */
+    handleNavigation(event) {
+        if (!isActorAlive(this._win7Body)) return false;
+
+        const symbol = event.get_key_symbol();
+        const directions = new Map([
+            [Clutter.KEY_Up, St.DirectionType.UP],
+            [Clutter.KEY_Down, St.DirectionType.DOWN],
+            [Clutter.KEY_Left, St.DirectionType.LEFT],
+            [Clutter.KEY_Right, St.DirectionType.RIGHT],
+        ]);
+        const direction = directions.get(symbol);
+        if (direction === undefined) return false;
+
+        const focus = global.stage.key_focus;
+        if (!focus || !this._win7Body.contains(focus)) {
+            if (symbol === Clutter.KEY_Down) {
+                this._win7FocusList();
+                return true;
+            }
+            return false;
+        }
+
+        this._win7Body.navigate_focus(focus, direction, true);
+        return true;
     }
 
     destroy() {

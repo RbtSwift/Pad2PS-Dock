@@ -725,17 +725,18 @@
 /* Radius 15 = 16 da superfície menos a borda de 1 px, então as metades
    encaixam exatamente dentro do contorno arredondado, sem pontas quadradas. */
 .pad2ps-win7-left {
-    padding: 14px;
-    background-color: #1b1b26;
+    padding: 12px 14px;
+    background-color: rgba(255, 255, 255, 0.035);
     border-radius: 15px 0 0 15px;
 }
 .pad2ps-win7-right {
-    padding: 16px;
-    background-color: #13131c;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 14px 12px;
+    background-color: rgba(0, 0, 0, 0.32);
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 0 15px 15px 0;
 }
 .pad2ps-win7-body { padding: 0; }
+.pad2ps-win7-scroll { -st-vfade-offset: 26px; }
 .pad2ps-win7-cat {
     padding: 0 12px;
     border-radius: 10px;
@@ -767,17 +768,16 @@
 .pad2ps-win7-row:focus { background-color: rgba(248, 105, 153, 0.16); }
 .pad2ps-win7-label { font-size: 13px; color: #ffffff; }
 .pad2ps-win7-letter {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: bold;
     letter-spacing: 1px;
-    color: #f86999;
-    padding: 6px 4px 2px;
+    color: rgba(248, 105, 153, 0.85);
+    padding: 10px 6px 3px;
 }
-.pad2ps-win7-letter-icon { color: rgba(248, 105, 153, 0.75); }
 .pad2ps-win7-divider {
     height: 1px;
     min-height: 1px;
-    margin: 10px 0;
+    margin: 8px 0;
     background-color: rgba(255, 255, 255, 0.08);
 }
 .pad2ps-win7-toggle {
@@ -790,9 +790,9 @@
 .pad2ps-win7-toggle:focus { background-color: rgba(255, 255, 255, 0.06); }
 .pad2ps-win7-toggle-label { font-size: 13.5px; color: #ffffff; }
 .pad2ps-win7-search {
-    height: 40px;
-    min-height: 40px;
-    margin-top: 10px;
+    height: 38px;
+    min-height: 38px;
+    margin-top: 8px;
     padding: 0 12px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);

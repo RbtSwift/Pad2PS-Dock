@@ -249,6 +249,8 @@ export class StartMenu {
     }
 
     _onOverlayKeyPress(event) {
+        const view = this._views[this._activeView];
+        if (view && view.handleKeyPress && view.handleKeyPress(event)) return Clutter.EVENT_STOP;
         if (event.get_key_symbol() !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
         if (this._contextLayer.visible) this.hideContextMenu();
         else if (this._folderLayer.visible) this.hideFolder();
@@ -348,20 +350,16 @@ export class StartMenu {
         const style = this.settings.get_string('start-menu-style');
         this._searchRow.visible = size.search;
         this._content.width = size.width;
-        if (style === 'windows7') {
-            /* The Windows 7 columns paint their own rounded halves, so the box must
-               not paint a second surface: no fill, no border, no shadow, no padding.
-               The single rounded container is the surface right below it. */
-            this._box.set_style('background-color: transparent; border: none; box-shadow: none; padding: 0;');
-            this._surface.set_style(`background-color: transparent; border: 1px solid ${MENU_BORDER}; ` +
-                `border-radius: ${size.radius}px;`);
-        } else {
-            this._surface.set_style('background-color: transparent; border: none;');
-            this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
-                `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
-                `border-radius: ${size.radius}px; ` +
-                `padding: ${size.padding}px;`);
-        }
+        /* ArcMenu pinta uma única superfície arredondada e deixa os painéis do
+           layout como tintas transparentes por cima. Aqui é igual: antes o box
+           ficava transparente e os painéis do Windows 7 desenhavam as metades,
+           o que deixava cantos quadrados e o fundo da dock aparecendo na borda. */
+        this._content.set_style(`spacing: ${size.search ? CONTENT_SPACING : 0}px;`);
+        this._surface.set_style('background-color: transparent; border: none;');
+        this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
+            `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
+            `border-radius: ${size.radius}px; ` +
+            `padding: ${size.padding}px;`);
         this._box.set_size(size.width + 2 * size.padding + MENU_BORDER_WIDTH, this._menuHeight());
         this._layoutSearchRow(style);
         this._entry.set_style(`background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
@@ -625,6 +623,18 @@ export class StartMenu {
         this._entry.clutter_text.set_cursor_position(-1);
     }
 
+    /* Layouts full bleed (Windows 7/10) escondem a busca do topo: nesses casos
+       o foco vai para o campo do próprio layout, não para um widget invisível. */
+    _focusOnOpen() {
+        const view = this._views[this._activeView];
+        if (!this._styleSize().search && view && view.focusFirst) {
+            view.focusFirst();
+            if (global.stage.key_focus) return;
+        }
+        if (!this._entry.is_mapped()) return;
+        this.focusSearch();
+    }
+
     _overlayBox() {
         if (this._contextLayer.visible) return this._contextBox;
         if (this._folderLayer.visible) return this._folderBox;
@@ -644,7 +654,7 @@ export class StartMenu {
             this._recoverIdleId = this._timers.addIdle(GLib.PRIORITY_DEFAULT, () => {
                 this._recoverIdleId = 0;
                 const current = global.stage.key_focus;
-                if (this._isUsable() && this._entry.is_mapped() && (!current || current === global.stage)) this.focusSearch();
+                if (this._isUsable() && (!current || current === global.stage)) this._focusOnOpen();
                 return GLib.SOURCE_REMOVE;
             });
             return;
@@ -659,7 +669,12 @@ export class StartMenu {
     _onRootKeyPress(event) {
         const overlay = this._overlayBox();
         const direction = navDirection(event);
-        if (!overlay || direction === undefined) return Clutter.EVENT_PROPAGATE;
+        if (!overlay) {
+            const view = this._views[this._activeView];
+            if (view && view.handleNavigation && view.handleNavigation(event)) return Clutter.EVENT_STOP;
+            return Clutter.EVENT_PROPAGATE;
+        }
+        if (direction === undefined) return Clutter.EVENT_PROPAGATE;
 
         const focus = global.stage.key_focus;
         const from = focus && overlay.contains(focus) ? focus : null;
@@ -786,7 +801,7 @@ export class StartMenu {
         if (this._focusIdleId) this._timers.remove(this._focusIdleId);
         this._focusIdleId = this._timers.addIdle(GLib.PRIORITY_DEFAULT, () => {
             this._focusIdleId = 0;
-            if (this._isOpen) this._entry.grab_key_focus();
+            if (this._isOpen) this._focusOnOpen();
             return GLib.SOURCE_REMOVE;
         });
 

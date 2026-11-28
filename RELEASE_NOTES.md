@@ -1,3 +1,26 @@
+# Pad2PS Dock 1.1.6
+
+Refaz o menu Windows 7 em cima da arquitetura do ArcMenu.
+
+## Menu Windows 7
+
+- A superfície arredondada única pinta fundo, borda e sombra (como o
+  `.arcmenu-menu`); os dois painéis viraram tintas translúcidas por cima dela,
+  então não aparecem mais cantos quadrados nem o fundo da dock na borda.
+- As colunas perderam largura e altura fixas: o painel esquerdo fica com o
+  espaço restante e a altura acompanha a área do menu, sem cortar o rodapé em
+  telas baixas.
+- O campo de busca do painel recebe o foco ao abrir o menu (antes o foco ia
+  para a busca oculta do topo e digitar não fazia nada). As setas navegam pela
+  lista, **Enter** abre o primeiro resultado, **Esc** limpa a busca e digitar
+  com uma linha focada volta para o campo, como no ArcMenu.
+- Clique direito numa linha abre o menu do aplicativo (abrir, nova janela,
+  fixar na dock…).
+- Lista de categorias e coluna de atalhos agora rolam, e o cabeçalho de letra
+  ficou limpo, sem o ícone de pasta que desalinhava as linhas.
+- O botão **Todos os Apps** troca ícone e rótulo para **← Voltar** e some
+  enquanto há uma pesquisa ativa.
+
 # Pad2PS Dock 1.1.5
 
 Fecha as pendências do menu Windows 7, do relógio e do botão de aplicativos.
