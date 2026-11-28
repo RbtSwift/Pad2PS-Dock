@@ -147,5 +147,77 @@
       <summary>Mostrar aplicativos abertos não fixados</summary>
     </key>
 
+    <key name="show-system-monitor" type="b">
+      <default>false</default>
+      <summary>Mostrar monitor do sistema</summary>
+      <description>Indicador compacto de CPU e RAM na dock. Ao clicar, abre um popover com barras de CPU, memória e rede, além dos processos mais ativos com opção de encerrar.</description>
+    </key>
+
+    <key name="monitor-interval" type="i">
+      <range min="1000" max="5000"/>
+      <default>2000</default>
+      <summary>Intervalo de amostragem do monitor</summary>
+      <description>Milissegundos entre as leituras assíncronas de /proc/stat e /proc/meminfo.</description>
+    </key>
+
+    <key name="show-battery" type="b">
+      <default>true</default>
+      <summary>Mostrar indicador de bateria</summary>
+      <description>Percentual e estado lidos do UPower. Some sozinho em máquinas sem bateria.</description>
+    </key>
+
+    <key name="show-keyboard-layout" type="b">
+      <default>false</default>
+      <summary>Mostrar layout de teclado</summary>
+      <description>Alterna o layout ativo ao clicar, respeitando org.gnome.desktop.input-sources.</description>
+    </key>
+
+    <key name="show-notifications" type="b">
+      <default>false</default>
+      <summary>Mostrar contador de notificações</summary>
+      <description>Conta as notificações pendentes na bandeja do GNOME.</description>
+    </key>
+
+    <key name="show-trash" type="b">
+      <default>false</default>
+      <summary>Mostrar ícone da lixeira</summary>
+      <description>Exibe a contagem de itens; o botão direito oferece esvaziar a lixeira.</description>
+    </key>
+
+    <key name="show-power-button" type="b">
+      <default>true</default>
+      <summary>Mostrar botão de energia</summary>
+      <description>Abre o overlay de energia no estilo do dde-session-ui.</description>
+    </key>
+
+    <key name="intellihide-mode" type="s">
+      <choices>
+        <choice value="always"/>
+        <choice value="intelligent"/>
+        <choice value="autohide"/>
+      </choices>
+      <default>'always'</default>
+      <summary>Ocultação da dock</summary>
+      <description>always: sempre visível. intelligent: esconde quando a janela em foco cobre a dock. autohide: esconde e reaparece quando o ponteiro chega à borda inferior.</description>
+    </key>
+
+    <key name="search-recent-files" type="b">
+      <default>true</default>
+      <summary>Buscar em arquivos recentes</summary>
+      <description>Inclui os arquivos de ~/.local/share/recently-used.xbel nos resultados da busca unificada.</description>
+    </key>
+
+    <key name="search-settings" type="b">
+      <default>true</default>
+      <summary>Buscar em configurações do sistema</summary>
+      <description>Inclui os painéis do gnome-control-center nos resultados da busca unificada.</description>
+    </key>
+
+    <key name="search-web" type="b">
+      <default>true</default>
+      <summary>Oferecer pesquisa na web</summary>
+      <description>Mostra a opção de pesquisar o texto digitado no navegador.</description>
+    </key>
+
   </schema>
 </schemalist>

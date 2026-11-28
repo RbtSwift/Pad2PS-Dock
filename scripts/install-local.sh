@@ -13,12 +13,26 @@ if ! command -v glib-compile-schemas >/dev/null 2>&1; then
     exit 1
 fi
 
+SCHEMA_DIR="$ROOT/extension/schemas"
+
+# O schema precisa estar compilado ANTES da cópia: é o gschemas.compiled que o
+# GNOME Shell e o ExtensionPreferences consultam. Sem ele a extensão aborta com
+# "GSettings schema org.gnome.shell.extensions.pad2ps-dock not found".
+echo "→ Compilando schema em $SCHEMA_DIR"
+rm -f "$SCHEMA_DIR/gschemas.compiled"
+glib-compile-schemas --strict "$SCHEMA_DIR"
+
 echo "→ Instalando Pad2PS Dock em $EXTENSION_DIR"
 rm -rf "$EXTENSION_DIR"
 mkdir -p "$EXTENSION_DIR"
 cp -R "$ROOT/extension/." "$EXTENSION_DIR/"
-rm -f "$EXTENSION_DIR/schemas/gschemas.compiled"
-glib-compile-schemas "$EXTENSION_DIR/schemas"
+install -Dm644 "$SCHEMA_DIR/gschemas.compiled" "$EXTENSION_DIR/schemas/gschemas.compiled"
+
+if ! gsettings --schemadir "$EXTENSION_DIR/schemas" list-keys org.gnome.shell.extensions.pad2ps-dock >/dev/null 2>&1; then
+    echo "Falha: o schema não foi encontrado em $EXTENSION_DIR/schemas." >&2
+    exit 1
+fi
+echo "   schema ok: $(gsettings --schemadir "$EXTENSION_DIR/schemas" list-keys org.gnome.shell.extensions.pad2ps-dock | wc -l) chaves"
 
 echo "→ Instalando ícones em $ICON_DIR"
 install -Dm644 "$ROOT/assets/pad2ps-dock.svg" "$ICON_DIR/pad2ps-dock.svg"

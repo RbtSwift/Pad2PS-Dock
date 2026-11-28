@@ -6,7 +6,7 @@
 
 **Dock para GNOME Shell reconstruída do zero com a arquitetura e as proporções do DDE (Deepin).**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0.0-F86999?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.1.0-F86999?style=flat-square)](https://github.com/RbtSwift/Pad2PS-Dock/releases/latest)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPLv3-A855F7?style=flat-square)](LICENSE)
 [![Plataformas](https://img.shields.io/badge/plataformas-Linux%20%C2%B7%20GNOME%2045%2B-14141E?style=flat-square)](#-português)
 [![Portal](https://img.shields.io/badge/portal-pad2ps.com.br-F472B6?style=flat-square)](https://pad2ps.com.br/dock)
@@ -18,6 +18,25 @@
 ---
 
 ## 🇧🇷 Português
+
+### O que mudou na 2.1.0
+
+- **Correção do crash de schema:** `DockSettings` resolve o schema por `Extension#getSettings()` e, como
+  reserva, abre o `gschemas.compiled` da própria pasta `schemas/` via `import.meta.url`. O
+  `install-local.sh` sempre compila o schema, copia o `gschemas.compiled` e confere com
+  `gsettings --schemadir … list-keys` antes de terminar.
+- **Monitor do sistema embutido** (`deepin-system-monitor`): CPU e RAM em tempo real lidas de
+  `/proc/stat` e `/proc/meminfo` com `load_contents_async`; popover com barras de CPU, memória e rede e os
+  processos mais ativos, com botão de encerrar (apenas processos do próprio usuário).
+- **Busca unificada** (`dde-grand-search`): seções de Aplicativos, Arquivos recentes
+  (`~/.local/share/recently-used.xbel`), Configurações (`gnome-control-center`), Cálculo e Web.
+- **Overlay de energia** (`dde-session-ui`): modal translúcido com botões circulares em `#f86999` no hover
+  e no foco de teclado — Desligar, Reiniciar, Suspender, Bloquear e Sair. `Esc` fecha, `←`/`→` navegam.
+- **Módulos rápidos do `dde-dock`:** intellihide (sempre visível / ocultação inteligente / auto-ocultar),
+  layout de teclado com troca por clique (`mru-sources`), bateria via UPower, contador de notificações,
+  lixeira com contagem e esvaziar pelo botão direito, e popover de calendário ao clicar no relógio.
+- **Aba Painel & Módulos** nas preferências para ligar cada módulo, escolher o modo de ocultação, o
+  intervalo de amostragem do monitor e as seções da busca.
 
 ### O que mudou na 2.0.0
 
@@ -43,17 +62,23 @@ extension/
 ├── stylesheet.css            # paleta #14141e / #f86999 e todos os componentes
 ├── prefs.css
 ├── assets/                   # logo oficial (colorida, simbólica e PNG)
-├── schemas/                  # 21 chaves, todas tipadas
+├── schemas/                  # 33 chaves, todas tipadas
 └── src/
     ├── core/
     │   ├── settings.js       # fachada tipada do GSettings (um só lugar)
     │   ├── lifecycle.js      # CleanupBag: sinais, timers e atores
     │   ├── catalog.js        # apps + categorias reais via GMenu
-    │   └── actions.js        # energia, logout, pastas e .desktop
+    │   ├── search.js         # Grand Search: apps, recentes, ajustes, cálculo, web
+    │   └── actions.js        # energia, bloqueio, painéis, lixeira e .desktop
     ├── dock/
     │   ├── dock.js           # Fashion/Efficient, geometria, zoom, sinais
     │   ├── item.js           # ícone, indicador, menu de contexto
-    │   └── modules.js        # relógio, pílula de áreas, bandeja, desktop
+    │   ├── modules.js        # relógio, pílula de áreas, bandeja, desktop
+    │   ├── indicators.js     # teclado, bateria, notificações, lixeira, energia
+    │   ├── intellihide.js    # sempre visível / inteligente / auto-ocultar
+    │   ├── metrics.js        # amostragem assíncrona de /proc
+    │   ├── systemMonitor.js  # indicador de CPU/RAM + popover de processos
+    │   └── powerOverlay.js   # modal de energia do dde-session-ui
     ├── launcher/
     │   └── launcher.js       # Launchpad, Fullscreen e Windows 7
     └── prefs/widgets.js      # linhas Adw ligadas ao GSettings
@@ -73,6 +98,16 @@ extension/
 - **Logo oficial** no botão do menu, com tamanho dinâmico por GSettings (aplicado em tempo real).
 - Clique direito no ícone: nova janela, fechar, fixar/remover dos favoritos.
 
+**Módulos Deepin embutidos**
+
+- **Monitor do sistema:** indicador de CPU e RAM na dock e popover com barras de CPU, memória e rede,
+  processos mais ativos e encerramento seguro (`SIGTERM`, só do próprio usuário).
+- **Busca unificada (Grand Search):** agrupa aplicativos, arquivos recentes, painéis de configuração,
+  cálculos rápidos (copiados para a área de transferência) e pesquisa na web.
+- **Overlay de energia:** modal translúcido com botões circulares que acendem em `#f86999`.
+- **Indicadores rápidos:** layout de teclado, bateria (UPower), notificações, lixeira e botão de energia.
+- **Ocultação inteligente:** a dock some quando a janela em foco cobre sua área e volta ao chegar na borda.
+
 **Menu de aplicativos (inspirado no `dde-launchpad` / `dde-launcher`)**
 
 - **Deepin Launchpad:** janela compacta com busca no topo, chips de categoria, grade de aplicativos e
@@ -89,7 +124,7 @@ extension/
 
 **Preferências**
 
-- Sidebar lateral com as páginas **Dock**, **Menu de Apps**, **Relógio & Módulos** e **Sobre & Créditos**.
+- Sidebar lateral com as páginas **Dock**, **Menu de Apps**, **Painel & Módulos** e **Sobre & Créditos**.
 - O interruptor **Formato 24 horas** grava direto no GSettings do sistema — sem chave duplicada para
   dessincronizar.
 
@@ -99,9 +134,9 @@ extension/
 
 | Formato | Comando |
 | --- | --- |
-| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-2.0.0-1.*.noarch.rpm` |
-| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_2.0.0_all.deb` |
-| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-2.0.0.zip` |
+| Fedora / Nobara / openSUSE | `sudo dnf install ./pad2ps-dock-2.1.0-1.*.noarch.rpm` |
+| Ubuntu / Debian / Mint | `sudo apt install ./pad2ps-dock_2.1.0_all.deb` |
+| Qualquer distro (extensão) | `gnome-extensions install --force pad2ps-dock-2.1.0.zip` |
 
 **A partir do código:**
 
@@ -118,7 +153,7 @@ No **Wayland** é preciso sair e entrar na sessão para o Shell recarregar a ext
 
 ```bash
 make check      # schema estrito + cobertura de chaves (tipos conferidos)
-make build      # gera dist/pad2ps-dock-2.0.0.zip
+make build      # gera dist/pad2ps-dock-2.1.0.zip
 make packages   # gera .zip, .rpm e .deb em dist/
 make install    # instala localmente e habilita
 ```
@@ -145,6 +180,25 @@ Marcas citadas pertencem aos seus respectivos proprietários e aparecem apenas c
 
 ## 🇬🇧 English
 
+### What changed in 2.1.0
+
+- **Schema crash fixed:** `DockSettings` now resolves settings through `Extension#getSettings()`, with a
+  fallback that opens the extension's own `schemas/gschemas.compiled` via `import.meta.url`. The local
+  installer always compiles the schema, copies `gschemas.compiled` and verifies it with
+  `gsettings --schemadir … list-keys`.
+- **Built-in system monitor** (`deepin-system-monitor`): live CPU and RAM read from `/proc/stat` and
+  `/proc/meminfo` with `load_contents_async`, plus a popover with CPU/RAM/network bars and the busiest
+  processes with a terminate button (own user only).
+- **Grand Search-style unified search:** Apps, Recent files (`~/.local/share/recently-used.xbel`),
+  Settings panels (`gnome-control-center`), quick calculations and web search.
+- **Power overlay** (`dde-session-ui`): translucent modal with circular buttons that light up in `#f86999`
+  on hover and keyboard focus — Power Off, Restart, Suspend, Lock and Log Out.
+- **dde-dock quick modules:** intellihide (always / intelligent / autohide), keyboard-layout switcher
+  (`mru-sources`), UPower battery, notification counter, trash with item count and empty action, and the
+  calendar popover on the clock.
+- **Panel & Modules** preferences page to toggle every module, pick the hiding mode, the sampling interval
+  and the search sections.
+
 ### What changed in 2.0.0
 
 Version 2.0.0 is a **complete rebuild**. The whole previous JavaScript/CSS base — inherited from the Dhruva
@@ -169,10 +223,11 @@ extension/
 ├── stylesheet.css            # #14141e / #f86999 palette and every component
 ├── prefs.css
 ├── assets/                   # official logo (colour, symbolic and PNG)
-├── schemas/                  # 21 keys, all typed
+├── schemas/                  # 33 keys, all typed
 └── src/
-    ├── core/                 # settings, lifecycle, GMenu catalog, actions
-    ├── dock/                 # dock, item, clock/workspace/tray modules
+    ├── core/                 # settings, lifecycle, GMenu catalog, search, actions
+    ├── dock/                 # dock, item, modules, indicators, intellihide,
+    │                         # metrics, system monitor and power overlay
     ├── launcher/             # Launchpad, Fullscreen and Windows 7
     └── prefs/widgets.js      # Adw rows bound to GSettings
 ```
@@ -187,8 +242,10 @@ extension/
 - **Three app menus:** Deepin Launchpad, Deepin Fullscreen and Windows 7 two-column, with real `applications.menu`
   categories via `gi://GMenu`, **← Back**, full keyboard navigation and automatic search focus.
 - **No border artefacts:** the parent `PopupMenu.box` is fully neutralised by CSS.
-- **Preferences sidebar** with Dock, Menu, Clock & Modules and About pages; the 24-hour switch writes to the
+- **Preferences sidebar** with Dock, Menu, Panel & Modules and About pages; the 24-hour switch writes to the
   system setting, so nothing can drift out of sync.
+- **Deepin modules:** system monitor, unified Grand Search, translucent power overlay, keyboard/battery/
+  notification/trash indicators and intellihide — all inside the dock, no companion apps.
 
 ### Install
 
@@ -205,7 +262,7 @@ On **Wayland** log out and back in; on **X11** press `Alt+F2` and type `r`.
 
 ```bash
 make check      # strict schema + key coverage (types checked)
-make build      # dist/pad2ps-dock-2.0.0.zip
+make build      # dist/pad2ps-dock-2.1.0.zip
 make packages   # .zip, .rpm and .deb into dist/
 ```
 

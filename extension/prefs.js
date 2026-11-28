@@ -11,7 +11,6 @@ import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
-import Pango from 'gi://Pango';
 
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -21,12 +20,11 @@ import { Bindings, clockFormatRow, colorRow, comboRow, spinDoubleRow, spinRow, s
 const APP_NAME = 'Pad2PS Dock';
 const WINDOW_WIDTH = 980;
 const WINDOW_HEIGHT = 780;
-const SIDEBAR_WIDTH = 240;
 const FALLBACK_ICON = 'preferences-other-symbolic';
 
 /* --------------------------------------------------------------- páginas */
 
-function buildDockPage(settings, bindings, page) {
+function buildDockPage(_extension, settings, bindings, page) {
     const gsettings = settings.gsettings;
 
     const appearance = new Adw.PreferencesGroup({
@@ -122,7 +120,7 @@ function buildDockPage(settings, bindings, page) {
     });
 }
 
-function buildMenuPage(settings, bindings, page) {
+function buildMenuPage(_extension, settings, bindings, page) {
     const gsettings = settings.gsettings;
 
     const menu = new Adw.PreferencesGroup({
@@ -163,7 +161,7 @@ function buildMenuPage(settings, bindings, page) {
     });
 }
 
-function buildClockPage(settings, bindings, page) {
+function buildPanelPage(_extension, settings, bindings, page) {
     const gsettings = settings.gsettings;
 
     const clock = new Adw.PreferencesGroup({
@@ -198,9 +196,95 @@ function buildClockPage(settings, bindings, page) {
         title: 'Botão de mostrar área de trabalho',
         subtitle: 'Minimiza todas as janelas; clicar de novo restaura.',
     });
+
+    const monitor = new Adw.PreferencesGroup({
+        title: 'Monitor do sistema',
+        description: 'Inspirado no deepin-system-monitor: tudo vem de /proc, lido de forma assíncrona.',
+    });
+    page.add(monitor);
+
+    switchRow(bindings, monitor, gsettings, 'show-system-monitor', {
+        title: 'Indicador de CPU e RAM na dock',
+        subtitle: 'Ao clicar, abre barras de CPU, memória e rede com os processos mais ativos e botão de encerrar.',
+    });
+
+    spinRow(bindings, monitor, gsettings, 'monitor-interval', {
+        title: 'Intervalo de amostragem (ms)',
+        min: 1000,
+        max: 5000,
+        step: 500,
+    });
+
+    const indicators = new Adw.PreferencesGroup({
+        title: 'Indicadores rápidos',
+        description: 'Os applets do dde-dock: layout de teclado, bateria, notificações, lixeira e energia.',
+    });
+    page.add(indicators);
+
+    switchRow(bindings, indicators, gsettings, 'show-keyboard-layout', {
+        title: 'Layout de teclado',
+        subtitle: 'Clica e alterna entre os layouts de org.gnome.desktop.input-sources. Só aparece com dois ou mais layouts.',
+    });
+
+    switchRow(bindings, indicators, gsettings, 'show-battery', {
+        title: 'Bateria (UPower)',
+        subtitle: 'Percentual e estado de carga. Some sozinho quando a máquina não tem bateria.',
+    });
+
+    switchRow(bindings, indicators, gsettings, 'show-notifications', {
+        title: 'Contador de notificações',
+        subtitle: 'Mostra quantas notificações estão pendentes na bandeja do GNOME.',
+    });
+
+    switchRow(bindings, indicators, gsettings, 'show-trash', {
+        title: 'Lixeira com contagem',
+        subtitle: 'Clique abre a lixeira; o botão direito oferece esvaziar.',
+    });
+
+    switchRow(bindings, indicators, gsettings, 'show-power-button', {
+        title: 'Botão de energia',
+        subtitle: 'Abre o overlay com Desligar, Reiniciar, Suspender, Bloquear e Sair.',
+    });
+
+    const hiding = new Adw.PreferencesGroup({
+        title: 'Ocultação inteligente',
+        description: 'O intellihide do dde-dock: a dock decide sozinha quando sair da frente.',
+    });
+    page.add(hiding);
+
+    comboRow(bindings, hiding, gsettings, 'intellihide-mode', {
+        title: 'Modo de ocultação',
+        subtitle: 'Intelligent esconde quando a janela em foco cobre a dock; autohide reaparece na borda inferior.',
+        options: [
+            { value: 'always', label: 'Sempre visível' },
+            { value: 'intelligent', label: 'Ocultação inteligente' },
+            { value: 'autohide', label: 'Auto-ocultar' },
+        ],
+    });
+
+    const search = new Adw.PreferencesGroup({
+        title: 'Busca unificada',
+        description: 'Grand Search: agrupa aplicativos, arquivos recentes, configurações, cálculos rápidos e web.',
+    });
+    page.add(search);
+
+    switchRow(bindings, search, gsettings, 'search-recent-files', {
+        title: 'Arquivos recentes',
+        subtitle: 'Lê ~/.local/share/recently-used.xbel.',
+    });
+
+    switchRow(bindings, search, gsettings, 'search-settings', {
+        title: 'Configurações do sistema',
+        subtitle: 'Abre o painel correspondente do gnome-control-center.',
+    });
+
+    switchRow(bindings, search, gsettings, 'search-web', {
+        title: 'Pesquisa na web',
+        subtitle: 'Mostra a opção de pesquisar o texto digitado no navegador.',
+    });
 }
 
-function buildAboutPage(extension, page) {
+function buildAboutPage(extension, _settings, _bindings, page) {
     const about = new Adw.PreferencesGroup();
     page.add(about);
 
@@ -267,7 +351,7 @@ function buildAboutPage(extension, page) {
 const PAGES = [
     { title: 'Dock', icon: 'video-display-symbolic', build: buildDockPage },
     { title: 'Menu de Apps', icon: 'view-app-grid-symbolic', build: buildMenuPage },
-    { title: 'Relógio & Módulos', icon: 'preferences-system-time-symbolic', build: buildClockPage },
+    { title: 'Painel & Módulos', icon: 'preferences-system-time-symbolic', build: buildPanelPage },
     { title: 'Sobre & Créditos', icon: 'help-about-symbolic', build: buildAboutPage },
 ];
 
@@ -311,133 +395,39 @@ function symbolicName(name) {
     return theme.has_icon(name) ? name : FALLBACK_ICON;
 }
 
-function buildSidebarHeader(path) {
-    const box = new Gtk.Box({
-        orientation: Gtk.Orientation.HORIZONTAL,
-        spacing: 8,
-        valign: Gtk.Align.CENTER,
-    });
-
-    const logo = logoPicture(path, 22);
-    if (logo)
-        box.append(logo);
-
-    box.append(new Gtk.Label({
-        label: APP_NAME,
-        css_classes: ['pad2ps-prefs-title'],
-        valign: Gtk.Align.CENTER,
-    }));
-
-    return new Adw.HeaderBar({
-        show_start_title_buttons: false,
-        show_end_title_buttons: false,
-        title_widget: box,
-    });
-}
-
-function buildSidebarRow(spec) {
-    const box = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 12 });
-
-    box.append(new Gtk.Image({
-        icon_name: symbolicName(spec.icon),
-        pixel_size: 16,
-        valign: Gtk.Align.CENTER,
-    }));
-
-    box.append(new Gtk.Label({
-        label: spec.title,
-        xalign: 0,
-        hexpand: true,
-        wrap: true,
-        wrap_mode: Pango.WrapMode.WORD_CHAR,
-        valign: Gtk.Align.CENTER,
-        css_classes: ['pad2ps-sidebar-title'],
-    }));
-
-    return new Gtk.ListBoxRow({ child: box, activatable: true, tooltip_text: spec.title });
-}
-
 /* --------------------------------------------------------------- janela */
 
 export default class Pad2PSDockPreferences extends ExtensionPreferences {
+    /**
+     * O diálogo de preferências do Shell é um `Adw.PreferencesWindow`: ele exige
+     * páginas registradas com `add()`, porque só assim a janela tem uma
+     * `visible_page`. Substituir o conteúdo por um split view próprio (como a
+     * 2.0.0 fazia com `set_content`) fazia o Shell abortar com "Extension did
+     * not provide any UI".
+     */
     fillPreferencesWindow(window) {
-        const settings = new DockSettings();
+        const settings = new DockSettings(this);
         const bindings = new Bindings();
 
         loadPrefsCss(this.path);
 
         window.set_default_size(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.set_title(APP_NAME);
-        window.set_search_enabled(false);
-
-        const stack = new Gtk.Stack({
-            transition_type: Gtk.StackTransitionType.CROSSFADE,
-            transition_duration: 160,
-            hexpand: true,
-            vexpand: true,
-        });
-
-        const pageTitle = new Adw.WindowTitle({ title: PAGES[0].title });
-        const contentHeader = new Adw.HeaderBar({ title_widget: pageTitle });
-
-        const toolbar = new Adw.ToolbarView();
-        toolbar.add_top_bar(contentHeader);
-        toolbar.set_content(stack);
-
-        const listBox = new Gtk.ListBox({
-            css_classes: ['navigation-sidebar'],
-            selection_mode: Gtk.SelectionMode.SINGLE,
-            activate_on_single_click: true,
-        });
-
-        const sidebar = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            width_request: SIDEBAR_WIDTH,
-        });
-        sidebar.append(buildSidebarHeader(this.path));
-        sidebar.append(new Gtk.ScrolledWindow({
-            child: listBox,
-            hscrollbar_policy: Gtk.PolicyType.NEVER,
-            vexpand: true,
-        }));
-
-        const splitView = new Adw.NavigationSplitView({
-            min_sidebar_width: SIDEBAR_WIDTH,
-            max_sidebar_width: SIDEBAR_WIDTH,
-        });
-        splitView.set_sidebar(new Adw.NavigationPage({ child: sidebar, title: APP_NAME }));
-        splitView.set_content(new Adw.NavigationPage({ child: toolbar, title: APP_NAME }));
+        window.set_search_enabled(true);
 
         const pages = [];
-        for (const [index, spec] of PAGES.entries()) {
+        for (const spec of PAGES) {
             const page = new Adw.PreferencesPage({
                 title: spec.title,
                 icon_name: symbolicName(spec.icon),
             });
             spec.build(this, settings, bindings, page);
-            stack.add_named(page, `page-${index}`);
+            window.add(page);
             pages.push(page);
-            listBox.append(buildSidebarRow(spec));
         }
 
-        const showPage = index => {
-            const spec = PAGES[index];
-            const page = pages[index];
-            if (!spec || !page)
-                return;
-            stack.set_visible_child(page);
-            pageTitle.set_title(spec.title);
-        };
-
-        listBox.connect('row-selected', (box, row) => {
-            if (row)
-                showPage(row.get_index());
-        });
-
-        listBox.select_row(listBox.get_row_at_index(0));
-        showPage(0);
-
-        window.set_content(splitView);
+        if (pages.length > 0)
+            window.set_visible_page(pages[0]);
 
         window.connect('close-request', () => {
             bindings.clear();

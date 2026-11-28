@@ -24,6 +24,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import { launchDesktopId, logout, openPath, powerOff, reboot, suspend } from '../core/actions.js';
+import { UnifiedSearch } from '../core/search.js';
 
 const SIDE_MARGIN = 48;
 const TERMINAL_CANDIDATES = ['org.gnome.Console.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Terminal.desktop'];
@@ -137,11 +138,76 @@ class AppRow {
     }
 }
 
+/** Linha de resultado da busca unificada (Grand Search). */
+class SearchRow {
+    constructor(item, { onActivate }) {
+        this.item = item;
+
+        this.actor = new St.BoxLayout({
+            style_class: 'pad2ps-search-row',
+            reactive: true,
+            track_hover: true,
+            x_expand: true,
+        });
+
+        const icon = item.app
+            ? createIcon(item.app, 28)
+            : new St.Icon({
+                icon_name: item.icon ?? 'application-x-executable',
+                icon_size: 24,
+            });
+        icon.set_y_align(Clutter.ActorAlign.CENTER);
+        this.actor.add_child(icon);
+
+        const labels = new St.BoxLayout({
+            vertical: true,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        labels.add_child(new St.Label({
+            text: item.title,
+            style_class: 'pad2ps-search-row-title',
+            x_align: Clutter.ActorAlign.START,
+        }));
+
+        if (item.subtitle) {
+            labels.add_child(new St.Label({
+                text: item.subtitle,
+                style_class: 'pad2ps-search-row-subtitle',
+                x_align: Clutter.ActorAlign.START,
+            }));
+        }
+
+        this.actor.add_child(labels);
+
+        this.actor.connect('button-press-event', (actor, event) => {
+            if (event.get_button() === 1) {
+                onActivate?.();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+    }
+
+    activate() {
+        this.item.activate();
+    }
+
+    setSelected(selected) {
+        if (selected)
+            this.actor.add_style_class_name('pad2ps-search-row-selected');
+        else
+            this.actor.remove_style_class_name('pad2ps-search-row-selected');
+    }
+}
+
 export class Launcher {
     constructor({ settings, catalog, openPreferences }) {
         this._settings = settings;
         this._catalog = catalog;
         this._openPreferences = openPreferences;
+        this._search = new UnifiedSearch({ catalog, settings });
 
         this._menu = null;
         this._surface = null;
@@ -359,7 +425,7 @@ export class Launcher {
     _buildSearchEntry() {
         const entry = new St.Entry({
             style_class: 'pad2ps-search',
-            hint_text: 'Pesquisar aplicativos…',
+            hint_text: 'Pesquisar apps, arquivos, configurações…',
             can_focus: true,
             x_expand: true,
             track_hover: true,
@@ -517,13 +583,17 @@ export class Launcher {
         this._columns = 1;
 
         const text = this._searchEntry?.get_text().trim() ?? '';
-        let apps;
-        if (text)
-            apps = this._catalog.search(text);
-        else if (this._category)
-            apps = this._catalog.appsInCategory(this._category);
-        else
-            apps = this._catalog.apps;
+
+        if (text) {
+            this._holder.add_child(this._buildResults(text));
+            if (this._cells.length > 0)
+                this._setSelection(0, false);
+            return;
+        }
+
+        const apps = this._category
+            ? this._catalog.appsInCategory(this._category)
+            : this._catalog.apps;
 
         const back = this._buildBackRow();
         if (back)
@@ -531,7 +601,7 @@ export class Launcher {
 
         if (apps.length === 0) {
             this._holder.add_child(new St.Label({
-                text: text ? `Nenhum aplicativo para “${text}”.` : 'Nenhum aplicativo instalado.',
+                text: 'Nenhum aplicativo instalado.',
                 style_class: 'pad2ps-empty',
             }));
             return;
@@ -544,6 +614,50 @@ export class Launcher {
 
         if (this._cells.length > 0)
             this._setSelection(0, false);
+    }
+
+    /** Resultados agrupados em seções, como no dde-grand-search. */
+    _buildResults(text) {
+        const holder = new St.BoxLayout({
+            vertical: true,
+            style_class: 'pad2ps-search-results',
+            x_expand: true,
+        });
+
+        const sections = this._search.search(text);
+
+        if (sections.length === 0) {
+            holder.add_child(new St.Label({
+                text: `Nenhum resultado para “${text}”.`,
+                style_class: 'pad2ps-empty',
+            }));
+            return holder;
+        }
+
+        for (const section of sections) {
+            holder.add_child(new St.Label({
+                text: section.title,
+                style_class: 'pad2ps-search-section',
+                x_align: Clutter.ActorAlign.START,
+            }));
+
+            for (const item of section.items) {
+                const row = new SearchRow(item, { onActivate: () => this._activateItem(item) });
+                this._cells.push(row);
+                holder.add_child(row.actor);
+            }
+        }
+
+        return holder;
+    }
+
+    _activateItem(item) {
+        this.close();
+        try {
+            item.activate();
+        } catch (error) {
+            console.warn(`[Pad2PS Dock] resultado da busca: ${error.message}`);
+        }
     }
 
     _buildGrid(apps) {
@@ -824,7 +938,15 @@ export class Launcher {
 
         const index = this._selected >= 0 ? this._selected : 0;
         const cell = this._cells[index];
-        if (cell)
-            this._activateApp(cell.app);
+        if (!cell)
+            return;
+
+        if (typeof cell.activate === 'function') {
+            this.close();
+            cell.activate();
+            return;
+        }
+
+        this._activateApp(cell.app);
     }
 }

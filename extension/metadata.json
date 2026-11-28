@@ -1,6 +1,6 @@
 {
   "name": "Pad2PS Dock",
-  "description": "Dock do ecossistema Pad2PS para o GNOME Shell, reconstruída do zero com arquitetura inspirada no DDE (Deepin).\n\nRecursos:\n• Dois modos de dock: Deepin Fashion (cápsula flutuante com cantos arredondados) e Deepin Efficient (barra contínua)\n• Zoom suave nos ícones, indicadores de janela e separador entre apps fixados e abertos\n• Menu de aplicativos em três estilos: Deepin Launchpad, Deepin Fullscreen e Windows 7 (duas colunas)\n• Categorias lidas de verdade do applications.menu via GMenu, com busca instantânea e navegação por teclado\n• Relógio sincronizado com org.gnome.desktop.interface (12h/24h), pílula de áreas de trabalho e botão de área de trabalho\n• Paleta #14141e com acentos #f86999\n\nInspirado visual e arquiteturalmente em dde-dock, dde-launcher e dde-launchpad (GPL-3.0).",
+  "description": "Dock do ecossistema Pad2PS para o GNOME Shell, reconstruída do zero com arquitetura inspirada no DDE (Deepin).\\n\\nRecursos:\\n• Dois modos de dock: Deepin Fashion (cápsula flutuante com cantos arredondados) e Deepin Efficient (barra contínua)\\n• Monitor de sistema embutido: CPU e RAM em tempo real de /proc, popover com barras de CPU, memória e rede e processos com encerrar\\n• Busca unificada estilo Grand Search: aplicativos, arquivos recentes, configurações, cálculos e web\\n• Overlay de energia translúcido com botões circulares em #f86999 (desligar, reiniciar, suspender, bloquear, sair)\\n• Indicadores rápidos: layout de teclado, bateria (UPower), notificações, lixeira com contagem e botão de energia\\n• Ocultação inteligente (intellihide) em três modos, popover de calendário no relógio\\n• Menu de aplicativos em três estilos: Deepin Launchpad, Deepin Fullscreen e Windows 7 (duas colunas)\\n• Paleta #14141e com acentos #f86999\\n\\nInspirado visual e arquiteturalmente em dde-dock, dde-launcher, dde-launchpad, dde-grand-search, deepin-system-monitor e dde-session-ui (GPL-3.0).",
   "uuid": "pad2ps-dock@rbtswift",
   "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
   "shell-version": [
@@ -13,6 +13,6 @@
     "51"
   ],
   "url": "https://github.com/RbtSwift/Pad2PS-Dock",
-  "version-name": "2.0.0",
-  "version": 16
+  "version-name": "2.1.0",
+  "version": 17
 }

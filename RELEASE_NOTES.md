@@ -1,3 +1,50 @@
+# Pad2PS Dock 2.1.0
+
+Correção do crash de carregamento e integração dos módulos inspirados no Deepin,
+todos dentro da própria dock — sem aplicativos separados.
+
+## Correção crítica
+- `DockSettings` deixa de instanciar `Gio.Settings` pelo `schema_id` e passa a usar
+  `Extension#getSettings()` / `ExtensionPreferences#getSettings()`. O fallback abre
+  `schemas/gschemas.compiled` com `Gio.SettingsSchemaSource.new_from_directory`
+  apontando para a pasta da extensão via `import.meta.url`, eliminando o
+  `GSettings schema org.gnome.shell.extensions.pad2ps-dock not found`.
+- `scripts/install-local.sh` sempre roda `glib-compile-schemas --strict`, copia o
+  `gschemas.compiled` para a pasta instalada e valida com
+  `gsettings --schemadir … list-keys` (33 chaves).
+
+## Monitor de sistema embutido (deepin-system-monitor)
+- Indicador compacto opcional com CPU e RAM em tempo real.
+- Leitura assíncrona de `/proc/stat`, `/proc/meminfo` e `/proc/net/dev`: o Shell
+  nunca bloqueia esperando o disco.
+- Popover com barras de CPU, memória e rede e os processos mais ativos, com botão
+  de encerrar (SIGTERM, apenas processos do próprio usuário).
+
+## Busca unificada estilo Grand Search (dde-grand-search)
+- Seções: Aplicativos, Arquivos recentes (`~/.local/share/recently-used.xbel`),
+  Configurações (painéis do gnome-control-center), Cálculo rápido e Web.
+- Calculadora com descida recursiva (sem `eval`), resultado copiado ao ativar.
+- Cada seção pode ser desligada nas preferências.
+
+## Overlay de energia (dde-session-ui)
+- Modal translúcido com botões circulares que acendem em `#f86999` no hover e no
+  foco de teclado: Desligar, Reiniciar, Suspender, Bloquear e Sair.
+- `Esc` fecha, `←`/`→` navegam, `Enter` executa; clique fora também fecha.
+
+## Módulos rápidos da dock (dde-dock)
+- **Intellihide:** sempre visível, ocultação inteligente (some quando a janela em
+  foco cobre a dock) e auto-ocultar (reaparece na borda inferior).
+- **Layout de teclado:** lê `org.gnome.desktop.input-sources`, alterna no clique e
+  reescreve `mru-sources` (a chave `current` está depreciada e é ignorada).
+- **Bateria:** percentual e estado via UPower; some sozinha sem bateria.
+- **Notificações:** contador das notificações pendentes da bandeja.
+- **Lixeira:** contagem de itens, clique abre e botão direito esvazia.
+- **Relógio:** reativo ao formato do sistema e abre o calendário do GNOME.
+
+## Preferências
+- A página "Relógio & Módulos" virou **Painel & Módulos**, com grupos para monitor,
+  indicadores rápidos, ocultação inteligente e busca unificada.
+
 # Pad2PS Dock 2.0.0
 
 Reconstrução completa. A base JS/CSS herdada do motor Dhruva foi descartada e a

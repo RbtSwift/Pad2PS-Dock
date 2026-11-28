@@ -9,11 +9,91 @@
  */
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 export const SCHEMA_ID = 'org.gnome.shell.extensions.pad2ps-dock';
 
 /** org.gnome.desktop.interface guarda o formato de relógio do sistema. */
 export const INTERFACE_SCHEMA_ID = 'org.gnome.desktop.interface';
+
+/**
+ * Caminho da pasta `schemas/` desta extensão.
+ *
+ * `import.meta.url` aponta para `<extensão>/src/core/settings.js`, então subir
+ * três níveis chega na raiz da extensão — a mesma pasta onde o `install-local.sh`
+ * deixa o `gschemas.compiled`.
+ */
+export function schemasDirectory() {
+    try {
+        const [here] = GLib.filename_from_uri(import.meta.url);
+        const extensionRoot = GLib.path_get_dirname(GLib.path_get_dirname(GLib.path_get_dirname(here)));
+        return GLib.build_filenamev([extensionRoot, 'schemas']);
+    } catch (error) {
+        console.warn(`[Pad2PS Dock] schemasDirectory: ${error.message}`);
+        return null;
+    }
+}
+
+/** Abre um schema compilado direto da pasta local da extensão. */
+function fromLocalDirectory(schemaId) {
+    const directory = schemasDirectory();
+    if (!directory)
+        return null;
+
+    try {
+        const source = Gio.SettingsSchemaSource.new_from_directory(
+            directory,
+            Gio.SettingsSchemaSource.get_default(),
+            false
+        );
+        const schema = source?.lookup(schemaId, true);
+        return schema ? new Gio.Settings({ settings_schema: schema }) : null;
+    } catch (error) {
+        console.warn(`[Pad2PS Dock] schema local '${schemaId}' em ${directory}: ${error.message}`);
+        return null;
+    }
+}
+
+/**
+ * Resolve um schema na ordem que funciona em todos os contextos:
+ *
+ *  1. `Extension#getSettings()` / `ExtensionPreferences#getSettings()` — é o
+ *     caminho oficial e o único que o GNOME Shell instala no `Gio` global;
+ *  2. pasta `schemas/` da própria extensão (import.meta.url);
+ *  3. schema do sistema.
+ *
+ * O passo 2 é o que faltava na 2.0.0: instanciar `new Gio.Settings({schema_id})`
+ * sem instalar o schema abortava a extensão com "GSettings schema … not found".
+ */
+export function resolveSettings(provider, schemaId = SCHEMA_ID) {
+    if (provider instanceof Gio.Settings)
+        return provider;
+
+    if (provider && typeof provider.getSettings === 'function') {
+        try {
+            const settings = provider.getSettings(schemaId);
+            if (settings)
+                return settings;
+        } catch (error) {
+            console.warn(`[Pad2PS Dock] getSettings('${schemaId}') indisponível: ${error.message}`);
+        }
+    }
+
+    return fromLocalDirectory(schemaId) ?? new Gio.Settings({ schema_id: schemaId });
+}
+
+/** Settings de outro schema (org.gnome.desktop.interface e afins). */
+export function systemSettings(schemaId) {
+    try {
+        return new Gio.Settings({ schema_id: schemaId });
+    } catch (error) {
+        const local = fromLocalDirectory(schemaId);
+        if (local)
+            return local;
+        console.warn(`[Pad2PS Dock] schema '${schemaId}' indisponível: ${error.message}`);
+        return null;
+    }
+}
 
 /**
  * Todas as chaves controladas pelo usuário. A lista é explícita (o GJS deste
@@ -42,9 +122,21 @@ export const SETTINGS_KEYS = [
     'app-menu-style',
     'app-menu-icon-size',
     'show-running-apps',
+    'show-system-monitor',
+    'monitor-interval',
+    'show-battery',
+    'show-keyboard-layout',
+    'show-notifications',
+    'show-trash',
+    'show-power-button',
+    'intellihide-mode',
+    'search-recent-files',
+    'search-settings',
+    'search-web',
 ];
 
 export const DOCK_MODES = ['fashion', 'efficient'];
+export const INTELLIHIDE_MODES = ['always', 'intelligent', 'autohide'];
 export const INDICATOR_STYLES = ['dot', 'dash', 'line', 'none'];
 export const MENU_STYLES = ['launchpad', 'fullscreen', 'windows7'];
 
@@ -53,9 +145,14 @@ function pick(value, allowed, fallback) {
 }
 
 export class DockSettings {
-    constructor() {
-        this._settings = new Gio.Settings({ schema_id: SCHEMA_ID });
-        this._interface = new Gio.Settings({ schema_id: INTERFACE_SCHEMA_ID });
+    /**
+     * @param {object|null} provider a instância de `Extension` (dock) ou de
+     *   `ExtensionPreferences` (preferências). Também aceita um `Gio.Settings`
+     *   já aberto, o que mantém os testes em gjs triviais.
+     */
+    constructor(provider = null) {
+        this._settings = resolveSettings(provider, SCHEMA_ID);
+        this._interface = systemSettings(INTERFACE_SCHEMA_ID);
     }
 
     /**
@@ -156,6 +253,52 @@ export class DockSettings {
         return this._settings.get_boolean('show-desktop-button');
     }
 
+    /* ----------------------------------------------- monitor e indicadores */
+    get showSystemMonitor() {
+        return this._settings.get_boolean('show-system-monitor');
+    }
+
+    get monitorInterval() {
+        return this._settings.get_int('monitor-interval');
+    }
+
+    get showBattery() {
+        return this._settings.get_boolean('show-battery');
+    }
+
+    get showKeyboardLayout() {
+        return this._settings.get_boolean('show-keyboard-layout');
+    }
+
+    get showNotifications() {
+        return this._settings.get_boolean('show-notifications');
+    }
+
+    get showTrash() {
+        return this._settings.get_boolean('show-trash');
+    }
+
+    get showPowerButton() {
+        return this._settings.get_boolean('show-power-button');
+    }
+
+    get intellihideMode() {
+        return pick(this._settings.get_string('intellihide-mode'), INTELLIHIDE_MODES, 'always');
+    }
+
+    /* --------------------------------------------------------------- busca */
+    get searchRecentFiles() {
+        return this._settings.get_boolean('search-recent-files');
+    }
+
+    get searchSettings() {
+        return this._settings.get_boolean('search-settings');
+    }
+
+    get searchWeb() {
+        return this._settings.get_boolean('search-web');
+    }
+
     /* ---------------------------------------------------------- launcher */
     get showAppsLabel() {
         return this._settings.get_boolean('show-apps-label');
@@ -176,13 +319,13 @@ export class DockSettings {
     /* ------------------------------------------------------------ relógio */
     /** Formato efetivo do sistema: '24h' ou '12h'. */
     get clockFormat() {
-        return this._interface.get_string('clock-format') === '12h' ? '12h' : '24h';
+        return this._interface?.get_string('clock-format') === '12h' ? '12h' : '24h';
     }
 
     /** Grava o formato no sistema, que é a fonte da verdade. */
     setClockFormat(format) {
         const value = format === '12h' ? '12h' : '24h';
-        if (this._interface.get_string('clock-format') !== value)
+        if (this._interface && this._interface.get_string('clock-format') !== value)
             this._interface.set_string('clock-format', value);
     }
 }

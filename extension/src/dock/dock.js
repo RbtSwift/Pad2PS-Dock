@@ -24,8 +24,17 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { rgba } from '../core/settings.js';
 import { Launcher } from '../launcher/launcher.js';
+import {
+    BatteryIndicator,
+    KeyboardLayoutIndicator,
+    NotificationIndicator,
+    PowerButton,
+    TrashIndicator,
+} from './indicators.js';
+import { Intellihide } from './intellihide.js';
 import { DockItem } from './item.js';
 import { ClockModule, DesktopButton, TrayButton, WorkspacePill, createSeparator } from './modules.js';
+import { SystemMonitorModule } from './systemMonitor.js';
 
 const REBUILD_DEBOUNCE_MS = 60;
 
@@ -45,6 +54,8 @@ export class Dock {
         this._rebuildId = 0;
         this._container = null;
         this._box = null;
+        this._modules = [];
+        this._intellihide = null;
     }
 
     /* ------------------------------------------------------------ ciclo */
@@ -71,6 +82,12 @@ export class Dock {
         });
         this._container.add_child(this._box);
 
+        this._intellihide = new Intellihide({
+            actor: this._box,
+            settings: this._settings,
+            bag: this._bag,
+        });
+
         this._buildContent();
         this._applyStyle();
         this._syncGeometry();
@@ -87,14 +104,8 @@ export class Dock {
         this._launcher = null;
 
         this._destroyItems();
-        this._clock?.destroy();
-        this._workspacePill?.destroy();
-        this._tray?.destroy();
-        this._desktop?.destroy();
-        this._clock = null;
-        this._workspacePill = null;
-        this._tray = null;
-        this._desktop = null;
+        this._destroyModules();
+        this._intellihide = null;
 
         if (this._container) {
             Main.layoutManager.removeChrome(this._container);
@@ -109,11 +120,7 @@ export class Dock {
 
     _buildContent() {
         this._destroyItems();
-        this._clock?.destroy();
-        this._workspacePill?.destroy();
-        this._tray?.destroy();
-        this._desktop?.destroy();
-        this._clock = this._workspacePill = this._tray = this._desktop = null;
+        this._destroyModules();
 
         let child;
         while ((child = this._box.get_first_child()))
@@ -148,17 +155,41 @@ export class Dock {
             x_align: Clutter.ActorAlign.END,
         });
 
+        if (this._settings.showSystemMonitor) {
+            this._monitor = new SystemMonitorModule(this._settings, this._bag);
+            this._addModule(this._monitor);
+        }
+        if (this._settings.showKeyboardLayout) {
+            this._layout = new KeyboardLayoutIndicator();
+            this._addModule(this._layout);
+        }
+        if (this._settings.showBattery) {
+            this._battery = new BatteryIndicator();
+            this._addModule(this._battery);
+        }
+        if (this._settings.showNotifications) {
+            this._notifications = new NotificationIndicator();
+            this._addModule(this._notifications);
+        }
+        if (this._settings.showTrash) {
+            this._trash = new TrashIndicator();
+            this._addModule(this._trash);
+        }
         if (this._settings.showClock) {
-            this._clock = new ClockModule(this._settings, this._bag);
-            this._modulesBox.add_child(this._clock.actor);
+            this._clock = new ClockModule(this._settings, { onClick: () => this._toggleCalendar() });
+            this._addModule(this._clock);
         }
         if (this._settings.showTray) {
             this._tray = new TrayButton();
-            this._modulesBox.add_child(this._tray.actor);
+            this._addModule(this._tray);
+        }
+        if (this._settings.showPowerButton) {
+            this._power = new PowerButton();
+            this._addModule(this._power);
         }
         if (this._settings.showDesktopButton) {
             this._desktop = new DesktopButton();
-            this._modulesBox.add_child(this._desktop.actor);
+            this._addModule(this._desktop);
         }
 
         if (this._modulesBox.get_n_children() > 0) {
@@ -167,6 +198,43 @@ export class Dock {
         }
 
         this._applyStyle();
+    }
+
+    _addModule(module) {
+        if (!module)
+            return;
+        this._modules.push(module);
+        this._modulesBox.add_child(module.actor);
+    }
+
+    _destroyModules() {
+        for (const module of this._modules) {
+            try {
+                module.destroy();
+            } catch (error) {
+                console.warn(`[Pad2PS Dock] módulo: ${error.message}`);
+            }
+        }
+
+        this._modules = [];
+        this._monitor = null;
+        this._layout = null;
+        this._battery = null;
+        this._notifications = null;
+        this._trash = null;
+        this._power = null;
+        this._clock = null;
+        this._workspacePill = null;
+        this._tray = null;
+        this._desktop = null;
+    }
+
+    _toggleCalendar() {
+        try {
+            Main.panel.statusArea?.dateMenu?.menu?.toggle();
+        } catch (error) {
+            console.warn(`[Pad2PS Dock] calendário: ${error.message}`);
+        }
     }
 
     _buildLauncherButton() {
@@ -273,6 +341,14 @@ export class Dock {
 
         this._box.x_expand = efficient;
         this._box.x_align = efficient ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER;
+
+        const height = this._box.height || Math.max(56, this._settings.iconSize + 24);
+        this._intellihide?.updateGeometry({
+            x: workArea.x,
+            y: workArea.y + workArea.height - height,
+            width: workArea.width,
+            height,
+        });
     }
 
     /* ---------------------------------------------------------- aplicativos */
@@ -394,8 +470,14 @@ export class Dock {
     _connectSignals() {
         const settings = this._settings.gsettings;
 
-        for (const key of ['dock-mode', 'show-clock', 'show-tray', 'show-desktop-button', 'show-workspace-pill'])
+        for (const key of ['dock-mode', 'show-clock', 'show-tray', 'show-desktop-button', 'show-workspace-pill',
+            'show-system-monitor', 'monitor-interval', 'show-battery', 'show-keyboard-layout',
+            'show-notifications', 'show-trash', 'show-power-button'])
             this._bag.signal(settings, `changed::${key}`, () => this._buildContent());
+
+        this._bag.signal(settings, 'changed::intellihide-mode', () => {
+            this._intellihide?.setMode(this._settings.intellihideMode);
+        });
 
         for (const key of ['background-color', 'background-opacity', 'border-radius', 'accent-color',
             'icon-spacing', 'show-apps-label', 'launcher-icon-size'])

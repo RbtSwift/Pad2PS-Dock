@@ -12,6 +12,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import { CleanupBag } from '../core/lifecycle.js';
+
 /** Divisor fino, usado entre módulos e entre fixados/abertos. */
 export function createSeparator(styleClass = 'pad2ps-dock-separator') {
     return new St.Widget({
@@ -27,16 +29,20 @@ export function createSeparator(styleClass = 'pad2ps-dock-separator') {
 /**
  * Relógio sincronizado com `org.gnome.desktop.interface clock-format`.
  * 24h → `%H:%M`; 12h → `%l:%M %p`. A data aparece em letras menores embaixo.
+ * Reage a mudanças de formato e, ao ser clicado, abre o calendário do GNOME.
  */
 export class ClockModule {
-    constructor(settings, bag) {
+    constructor(settings, { onClick = null } = {}) {
         this._settings = settings;
+        this._onClick = onClick;
+        this._bag = new CleanupBag();
 
         this.actor = new St.BoxLayout({
             vertical: true,
             style_class: 'pad2ps-clock',
             y_align: Clutter.ActorAlign.CENTER,
-            reactive: false,
+            reactive: true,
+            track_hover: true,
         });
 
         this._time = new St.Label({
@@ -52,11 +58,19 @@ export class ClockModule {
         this.actor.add_child(this._date);
 
         this._update();
-        bag.interval(1000, () => {
+        this._bag.interval(1000, () => {
             this._update();
             return GLib.SOURCE_CONTINUE;
         });
-        bag.signal(settings.interfaceSettings, 'changed::clock-format', () => this._update());
+        this._bag.signal(settings.interfaceSettings, 'changed::clock-format', () => this._update());
+
+        this.actor.connect('button-press-event', (actor, event) => {
+            if (event.get_button() === 1) {
+                this._onClick?.();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
     }
 
     _update() {
@@ -74,6 +88,7 @@ export class ClockModule {
     }
 
     destroy() {
+        this._bag.destroy();
         this.actor.destroy();
     }
 }

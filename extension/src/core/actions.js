@@ -58,7 +58,7 @@ export function logout() {
 }
 
 /** Abre um .desktop pelo id (Configurações, Terminal, Monitor do sistema). */
-export function launchDesktopId(id) {
+export function launchDesktopId(id, args = []) {
     const info = Gio.DesktopAppInfo.new(id);
     if (!info) {
         console.warn(`[Pad2PS Dock] ${id} não encontrado`);
@@ -66,12 +66,75 @@ export function launchDesktopId(id) {
     }
 
     try {
-        info.launch([], null);
+        info.launch(args.map(arg => String(arg)), null);
         return true;
     } catch (error) {
         console.warn(`[Pad2PS Dock] não foi possível abrir ${id}: ${error.message}`);
         return false;
     }
+}
+
+/** Abre um painel do gnome-control-center (ex.: 'wifi', 'power', 'display'). */
+export function openSettingsPanel(panel) {
+    if (typeof panel !== 'string' || !/^[a-z0-9-]+$/.test(panel))
+        return false;
+
+    try {
+        Gio.Subprocess.new(['gnome-control-center', panel], Gio.SubprocessFlags.NONE);
+        return true;
+    } catch (error) {
+        console.warn(`[Pad2PS Dock] painel '${panel}': ${error.message}`);
+        return launchDesktopId('org.gnome.Settings.desktop', [panel]);
+    }
+}
+
+/** Abre qualquer URI no aplicativo padrão (web, arquivo, trash:///). */
+export function openUri(uri) {
+    if (!uri)
+        return false;
+
+    try {
+        Gio.AppInfo.launch_default_for_uri(String(uri), null);
+        return true;
+    } catch (error) {
+        console.warn(`[Pad2PS Dock] não foi possível abrir ${uri}: ${error.message}`);
+        return false;
+    }
+}
+
+/** Abre a lixeira no gerenciador de arquivos. */
+export function openTrash() {
+    return openUri('trash:///');
+}
+
+/** Esvazia a lixeira sem bloquear o Shell (`gio trash --empty`). */
+export function emptyTrash() {
+    try {
+        Gio.Subprocess.new(['gio', 'trash', '--empty'], Gio.SubprocessFlags.NONE);
+        return true;
+    } catch (error) {
+        console.warn(`[Pad2PS Dock] esvaziar lixeira: ${error.message}`);
+        return false;
+    }
+}
+
+/** Bloqueia a sessão pelo ScreenSaver, com loginctl como reserva. */
+export function lock() {
+    Gio.DBus.session.call(
+        'org.gnome.ScreenSaver', '/org/gnome/ScreenSaver', 'org.gnome.ScreenSaver', 'Lock',
+        null, null, Gio.DBusCallFlags.NONE, -1, null,
+        (source, result) => {
+            try {
+                source.call_finish(result);
+            } catch (error) {
+                console.warn(`[Pad2PS Dock] Lock falhou: ${error.message}`);
+                try {
+                    GLib.spawn_command_line_async('loginctl lock-session');
+                } catch (fallbackError) {
+                    console.warn(`[Pad2PS Dock] loginctl: ${fallbackError.message}`);
+                }
+            }
+        });
 }
 
 /** Abre uma pasta/arquivo no aplicativo padrão. */

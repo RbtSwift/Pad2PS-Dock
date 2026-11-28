@@ -413,3 +413,283 @@
     font-size: 9pt;
     color: #e6e2ee;
 }
+
+/* ----------------------------------------------------- indicadores rápidos */
+
+.pad2ps-indicator {
+    border-radius: 8px;
+    padding: 4px 7px;
+}
+
+.pad2ps-indicator:hover {
+    background-color: rgba(248, 105, 153, 0.16);
+}
+
+.pad2ps-indicator-box {
+    spacing: 4px;
+}
+
+.pad2ps-indicator-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f2f2f7;
+}
+
+.pad2ps-indicator-layout .pad2ps-indicator-label {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: #f86999;
+}
+
+.pad2ps-indicator-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #14141e;
+    background-color: #f86999;
+    border-radius: 8px;
+    padding: 0 5px;
+    margin-left: 2px;
+}
+
+.pad2ps-clock {
+    padding: 2px 6px;
+    border-radius: 8px;
+}
+
+.pad2ps-clock:hover {
+    background-color: rgba(248, 105, 153, 0.16);
+}
+
+/* ------------------------------------------------------ monitor do sistema */
+
+.pad2ps-monitor {
+    padding: 2px 6px;
+    border-radius: 8px;
+}
+
+.pad2ps-monitor:hover {
+    background-color: rgba(248, 105, 153, 0.16);
+}
+
+.pad2ps-monitor-line {
+    font-size: 10px;
+    font-weight: 600;
+    color: #f2f2f7;
+}
+
+.pad2ps-monitor-dim {
+    color: rgba(242, 242, 247, 0.62);
+}
+
+.pad2ps-popover-box {
+    background-color: #14141e;
+    border: 1px solid rgba(248, 105, 153, 0.22);
+    border-radius: 14px;
+    padding: 4px;
+}
+
+.pad2ps-popover-item {
+    padding: 0;
+}
+
+.pad2ps-popover-item:hover {
+    background-color: transparent;
+}
+
+.pad2ps-monitor-popover {
+    spacing: 10px;
+    padding: 12px 14px;
+    min-width: 260px;
+}
+
+.pad2ps-popover-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pad2ps-popover-hint {
+    font-size: 10px;
+    color: rgba(242, 242, 247, 0.55);
+}
+
+.pad2ps-popover-footer {
+    spacing: 8px;
+    margin-top: 4px;
+}
+
+.pad2ps-popover-action {
+    font-size: 10px;
+    color: #14141e;
+    background-color: #f86999;
+    border-radius: 8px;
+    padding: 3px 8px;
+}
+
+.pad2ps-popover-action:hover {
+    background-color: #ff86ad;
+}
+
+.pad2ps-metric {
+    spacing: 4px;
+}
+
+.pad2ps-metric-head {
+    spacing: 8px;
+}
+
+.pad2ps-metric-name {
+    font-size: 11px;
+    color: rgba(242, 242, 247, 0.75);
+}
+
+.pad2ps-metric-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f2f2f7;
+}
+
+.pad2ps-metric-track {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.pad2ps-metric-fill {
+    background-color: #f86999;
+    border-radius: 3px;
+}
+
+.pad2ps-process-list {
+    spacing: 2px;
+    margin-top: 4px;
+}
+
+.pad2ps-process-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f86999;
+    margin-bottom: 2px;
+}
+
+.pad2ps-process-row {
+    spacing: 6px;
+    padding: 2px 0;
+}
+
+.pad2ps-process-name {
+    font-size: 11px;
+    color: #f2f2f7;
+}
+
+.pad2ps-process-value {
+    font-size: 10px;
+    color: rgba(242, 242, 247, 0.7);
+}
+
+.pad2ps-process-kill {
+    border-radius: 6px;
+    padding: 2px 4px;
+    color: rgba(242, 242, 247, 0.55);
+}
+
+.pad2ps-process-kill:hover {
+    background-color: rgba(255, 107, 107, 0.24);
+    color: #ff9a9a;
+}
+
+/* ------------------------------------------------------- overlay de energia */
+
+.pad2ps-power-overlay {
+    background-color: rgba(10, 10, 16, 0.72);
+}
+
+.pad2ps-power-panel {
+    background-color: rgba(20, 20, 30, 0.92);
+    border: 1px solid rgba(248, 105, 153, 0.25);
+    border-radius: 22px;
+    padding: 28px 36px;
+    spacing: 4px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.pad2ps-power-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.pad2ps-power-subtitle {
+    font-size: 12px;
+    color: rgba(242, 242, 247, 0.6);
+    margin-bottom: 14px;
+}
+
+.pad2ps-power-grid {
+    spacing: 18px;
+}
+
+.pad2ps-power-circle-button {
+    border-radius: 999px;
+    padding: 10px;
+    background-color: transparent;
+}
+
+.pad2ps-power-circle {
+    width: 74px;
+    height: 74px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    color: #f2f2f7;
+}
+
+.pad2ps-power-circle-button:hover .pad2ps-power-circle,
+.pad2ps-power-circle-active .pad2ps-power-circle {
+    background-color: rgba(248, 105, 153, 0.22);
+    border-color: #f86999;
+    color: #f86999;
+}
+
+.pad2ps-power-circle-label {
+    font-size: 11px;
+    color: rgba(242, 242, 247, 0.8);
+    margin-top: 6px;
+}
+
+/* ------------------------------------------------------- busca unificada */
+
+.pad2ps-search-results {
+    spacing: 2px;
+}
+
+.pad2ps-search-section {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #f86999;
+    margin: 8px 0 2px 4px;
+}
+
+.pad2ps-search-row {
+    spacing: 10px;
+    padding: 6px 8px;
+    border-radius: 10px;
+}
+
+.pad2ps-search-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.pad2ps-search-row-selected {
+    background-color: rgba(248, 105, 153, 0.22);
+}
+
+.pad2ps-search-row-title {
+    font-size: 13px;
+    color: #f2f2f7;
+}
+
+.pad2ps-search-row-subtitle {
+    font-size: 10px;
+    color: rgba(242, 242, 247, 0.55);
+}

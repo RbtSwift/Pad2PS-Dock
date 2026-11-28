@@ -17,7 +17,7 @@ import { Dock } from './src/dock/dock.js';
 export default class Pad2PSDockExtension extends Extension {
     enable() {
         this._bag = new CleanupBag();
-        this._settings = new DockSettings();
+        this._settings = new DockSettings(this);
         this._settings.migrate(this.metadata['version-name']);
         this._catalog = new AppCatalog();
 
