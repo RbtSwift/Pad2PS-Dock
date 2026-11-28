@@ -41,8 +41,8 @@ install_tree() {
     cp -R extension/. "$dest/usr/share/gnome-shell/extensions/$UUID/"
     rm -f "$dest/usr/share/gnome-shell/extensions/$UUID/schemas/gschemas.compiled"
     glib-compile-schemas "$dest/usr/share/gnome-shell/extensions/$UUID/schemas"
-    install -Dm644 assets/logo.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock.svg"
-    install -Dm644 assets/logo-symbolic.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg"
+    install -Dm644 assets/pad2ps-dock.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock.svg"
+    install -Dm644 assets/pad2ps-dock-symbolic.svg "$dest/usr/share/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg"
     install -Dm644 LICENSE "$dest/usr/share/licenses/pad2ps-dock/LICENSE"
 }
 

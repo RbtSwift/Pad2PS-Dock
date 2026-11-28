@@ -27,8 +27,8 @@ glib-compile-schemas extension/schemas
 mkdir -p %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}
 cp -R extension/. %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
 mkdir -p %{buildroot}%{_datadir}/icons/hicolor/scalable/apps
-install -m644 assets/logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock.svg
-install -m644 assets/logo-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
+install -m644 assets/pad2ps-dock.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock.svg
+install -m644 assets/pad2ps-dock-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 install -m644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 

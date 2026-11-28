@@ -164,6 +164,7 @@ const KEYS = {
     useOldGridIcon: [BOOLEAN, 'use-old-grid-icon'],
     gridIconColor: [STRING, 'grid-icon-color'],
     customGridIconScale: [INT, 'custom-grid-icon-scale'],
+    showAppGridLabel: [BOOLEAN, 'show-app-grid-label'],
     showClock: [BOOLEAN, 'show-clock'],
     use24hClock: [BOOLEAN, 'use-24h-clock'],
     clockFontSize: [INT, 'clock-font-size'],

@@ -1,6 +1,6 @@
 {
   "name": "pad2ps-dock",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Pad2PS Dock — dock completa para GNOME Shell baseada no motor Dhruva, com menus Windows 7/10/11/GNOME, multi-monitor e suporte ao Reversal Icon Theme.",
   "private": true,
   "type": "module",

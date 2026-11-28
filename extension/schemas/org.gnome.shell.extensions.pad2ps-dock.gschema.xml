@@ -597,6 +597,12 @@
       <summary>Use old app grid icon</summary>
     </key>
 
+    <key name="show-app-grid-label" type="b">
+      <default>false</default>
+      <summary>Show the App Grid label</summary>
+      <description>Show the "Aplicativos" name on the app grid button. Off by default so the bar keeps only the icons.</description>
+    </key>
+
     <key name="grid-icon-color" type="s">
       <default>'#ffffff'</default>
       <summary>App Grid Icon Color</summary>

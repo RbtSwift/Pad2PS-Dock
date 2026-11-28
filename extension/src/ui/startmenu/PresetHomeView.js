@@ -20,6 +20,8 @@
 import St from 'gi://St';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import GMenu from 'gi://GMenu';
+import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import AccountsService from 'gi://AccountsService';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
@@ -43,11 +45,11 @@ const GNOME_SPACING = 4;
 const GNOME_CELL_HEIGHT = 86;
 const PAGE_MS = 260;
 
-/* Windows 7 — 580 x 530, colunas 340 + 240, no estilo do menu do Zorin OS */
-const WIN7_WIDTH = 580;
+/* Windows 7 — 600 x 530, colunas 340 + 260, no estilo do menu do Zorin OS */
+const WIN7_WIDTH = 600;
 const WIN7_HEIGHT = 530;
 const WIN7_LEFT_WIDTH = 340;
-const WIN7_RIGHT_WIDTH = 240;
+const WIN7_RIGHT_WIDTH = 260;
 const WIN7_ROW_HEIGHT = 34;
 const WIN7_CATEGORY_HEIGHT = 42;
 const WIN7_ICON_SIZE = 24;
@@ -58,42 +60,50 @@ const WIN7_CATEGORIES = [
     {
         id: 'accessories', name: 'Acessórios', icon: 'applications-accessories-symbolic',
         fallback: 'applications-utilities-symbolic', color: '#f4c95d',
-        match: ['Acessórios', 'Accessibility', 'Calculadora', 'TextEditor', 'Core'],
+        match: ['Acessórios', 'Accessibility', 'Calculator', 'TextEditor'],
+        menus: ['Accessories', 'Accessibility'],
     },
     {
         id: 'graphics', name: 'Gráficos', icon: 'applications-graphics-symbolic',
         fallback: 'applications-graphics-symbolic', color: '#c084fc',
-        match: ['Gráficos', 'Photography', 'Publishing', 'Scanning', '2DGraphics', 'VectorGraphics', 'RasterGraphics'],
+        match: ['Gráficos', 'Graphics', 'Photography', 'Publishing', 'Scanning', '2DGraphics', 'VectorGraphics', 'RasterGraphics'],
+        menus: ['Graphics'],
     },
     {
         id: 'internet', name: 'Internet', icon: 'applications-internet-symbolic',
         fallback: 'network-workgroup-symbolic', color: '#60a5fa',
         match: ['Network', 'WebBrowser', 'Email', 'Chat', 'InstantMessaging', 'FileTransfer', 'RemoteAccess', 'Feed'],
+        menus: ['Internet', 'Network'],
     },
     {
         id: 'games', name: 'Jogos', icon: 'applications-games-symbolic',
         fallback: 'applications-games-symbolic', color: '#fb923c',
-        match: ['Game', 'Emulator'],
+        match: ['Jogos', 'Game', 'Emulator'],
+        menus: ['Games'],
     },
     {
         id: 'media', name: 'Multimídia', icon: 'applications-multimedia-symbolic',
         fallback: 'applications-multimedia-symbolic', color: '#f472b6',
-        match: ['AudioVideo', 'Audio', 'Video', 'Player', 'TV', 'Recorder'],
+        match: ['Multimídia', 'AudioVideo', 'Audio', 'Video', 'Player', 'TV', 'Recorder'],
+        menus: ['Multimedia', 'Sound'],
     },
     {
         id: 'office', name: 'Escritório', icon: 'applications-office-symbolic',
         fallback: 'x-office-document-symbolic', color: '#34d399',
-        match: ['Escritório', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Database', 'ProjectManagement'],
+        match: ['Escritório', 'Office', 'WordProcessor', 'Spreadsheet', 'Presentation', 'Database', 'ProjectManagement'],
+        menus: ['Office'],
     },
     {
         id: 'system', name: 'Sistema', icon: 'applications-system-symbolic',
         fallback: 'applications-system-symbolic', color: '#38bdf8',
-        match: ['System', 'Configurações', 'PackageManager', 'Security', 'Monitor', 'HardwareSettings', 'Screensaver'],
+        match: ['System', 'Settings', 'Configurações', 'PackageManager', 'Security', 'Monitor', 'HardwareSettings', 'Screensaver'],
+        menus: ['System', 'Settings', 'Administration'],
     },
     {
         id: 'utilities', name: 'Utilitários', icon: 'applications-utilities-symbolic',
         fallback: 'applications-utilities-symbolic', color: '#22d3ee',
-        match: ['Utility', 'FileManager', 'TerminalEmulator', 'Compression', 'Archiving', 'FileTools'],
+        match: ['Utility', 'Utilitários', 'FileManager', 'TerminalEmulator', 'Compression', 'Archiving', 'FileTools', 'Development', 'Core'],
+        menus: ['Utilities'],
     },
 ];
 
@@ -132,6 +142,56 @@ function letterOf(name) {
 
 function sortedApps(apps) {
     return [...apps].sort((a, b) => a.get_name().localeCompare(b.get_name()));
+}
+
+/* ArcMenu reads the XDG applications.menu tree, so an app counts for a category
+   even when its desktop file leaves Categories empty (common in Flatpaks). */
+let menuTreeCache = null;
+
+function applicationsMenuTree() {
+    if (menuTreeCache) return menuTreeCache;
+    try {
+        const tree = GMenu.Tree.new('applications.menu',
+            GMenu.TreeFlags.SORT_DISPLAY_NAME | GMenu.TreeFlags.INCLUDE_EXCLUDED);
+        tree.load_sync();
+        menuTreeCache = tree;
+    } catch (_e) {
+        menuTreeCache = null;
+    }
+    return menuTreeCache;
+}
+
+/* GMenu is only partially introspected, so the tree walks with iterators. */
+function collectMenuEntries(directory, ids) {
+    const iter = directory.iter();
+    let type;
+    while ((type = iter.next()) !== GMenu.TreeItemType.INVALID) {
+        if (type === GMenu.TreeItemType.ENTRY) {
+            ids.add(iter.get_entry().get_desktop_file_id());
+        } else if (type === GMenu.TreeItemType.DIRECTORY) {
+            collectMenuEntries(iter.get_directory(), ids);
+        }
+    }
+    return ids;
+}
+
+function menuIdsForCategory(names) {
+    const ids = new Set();
+    if (!names || names.length === 0) return ids;
+    const tree = applicationsMenuTree();
+    if (!tree) return ids;
+
+    const wanted = names.map(name => name.toLocaleLowerCase());
+    const iter = tree.get_root_directory().iter();
+    let type;
+    while ((type = iter.next()) !== GMenu.TreeItemType.INVALID) {
+        if (type !== GMenu.TreeItemType.DIRECTORY) continue;
+        const directory = iter.get_directory();
+        const menuId = (directory.get_menu_id() || '').toLocaleLowerCase();
+        if (wanted.some(name => menuId.includes(name)))
+            collectMenuEntries(directory, ids);
+    }
+    return ids;
 }
 
 
@@ -380,10 +440,30 @@ export class PresetHomeView {
     }
 
     _appsForCategory(category) {
-        return this._apps.filter(app => {
+        const menuIds = menuIdsForCategory(category.menus);
+        const appSystem = Shell.AppSystem.get_default();
+        const seen = new Set();
+        const apps = [];
+
+        const add = app => {
+            if (!app) return;
+            const id = app.get_id();
+            if (!id || seen.has(id)) return;
+            seen.add(id);
+            apps.push(app);
+        };
+
+        for (const app of this._apps) {
             const categories = String(app.get_categories() || '').split(';').map(name => name.trim());
-            return categories.some(name => category.match.includes(name));
-        });
+            if (categories.some(name => category.match.includes(name)) || menuIds.has(app.get_id()))
+                add(app);
+        }
+
+        /* Entries that only exist in the menu tree still resolve through Shell. */
+        for (const id of menuIds)
+            add(appSystem.lookup_app(id));
+
+        return sortedApps(apps);
     }
 
     _win7ShowCategory(category) {
@@ -448,7 +528,7 @@ export class PresetHomeView {
         head.add_child(this._avatar(40, 'pad2ps-win7-avatar'));
         const names = vbox('spacing: 1px;', { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         names.add_child(label(this._userNameText(), 'pad2ps-win7-user', { x_align: Clutter.ActorAlign.START }));
-        names.add_child(label('Pad2PS', 'pad2ps-win7-badge', { x_align: Clutter.ActorAlign.START }));
+        names.add_child(label('Pad2PS OS', 'pad2ps-win7-badge', { x_align: Clutter.ActorAlign.START }));
         head.add_child(names);
         col.add_child(head);
 

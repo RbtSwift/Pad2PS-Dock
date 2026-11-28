@@ -56,16 +56,15 @@ export function buildAppGridModule(dockUI, iconSize, actualMaxZoom) {
         iconsDir.get_child('pad2ps-dock.svg').get_path();
     const hasLogo = GLib.file_test(logoPath, GLib.FileTest.EXISTS);
 
-    let scaleMultiplier;
-    if (hasCustomIcon) {
-        scaleMultiplier = Settings.customGridIconScale / 100.0;
-    } else if (useOldIcon || !hasLogo) {
-        scaleMultiplier = 1.25;
-    } else {
-        scaleMultiplier = 0.90;
-    }
+    /* The size slider applies to every variant: the Pad2PS logo, a custom icon
+       and the classic symbolic grid. */
+    const scaleMultiplier = () => {
+        const userScale = Math.max(0.2, (Settings.customGridIconScale || 100) / 100.0);
+        const base = hasCustomIcon ? 1.0 : (useOldIcon || !hasLogo ? 1.25 : 0.90);
+        return base * userScale;
+    };
 
-    const gridIconSize = Math.floor(iconSize * scaleMultiplier);
+    const gridIconSize = Math.max(8, Math.floor(iconSize * scaleMultiplier()));
     const gridRenderSize = Math.ceil(gridIconSize * actualMaxZoom);
     const gridColor = Settings.gridIconColor || '#ffffff';
 
@@ -173,6 +172,24 @@ export function buildAppGridModule(dockUI, iconSize, actualMaxZoom) {
     attachCrispIcon(gridModule, gridIcon, gridIconSize, gridRenderSize);
     gridModule.set_style('background-color: transparent;');
 
+    /* Resize in place: the preferences slider writes the setting and the dock
+       button follows immediately, without waiting for a full dock rebuild. */
+    gridIcon._p2psIconSize = gridIconSize;
+    const resizeGridIcon = () => {
+        const next = Math.max(8, Math.floor(iconSize * scaleMultiplier()));
+        if (next === gridIcon._p2psIconSize) return;
+        gridIcon._p2psIconSize = next;
+        const nextRender = Math.ceil(next * actualMaxZoom);
+        gridIcon.set_icon_size(next);
+        gridIcon.set_size(next, next);
+        gridModule._crispIcon = gridIcon;
+        gridModule._crispRestSize = next;
+        gridModule._crispZoomSize = nextRender;
+        if (gridModule._crispHiRes) gridIcon.set_icon_size(nextRender);
+        if (dockUI.updateLayout) dockUI.updateLayout();
+    };
+    dockUI.settings.connectObject('changed::custom-grid-icon-scale', resizeGridIcon, gridModule);
+
     gridModule.connectObject('notify::hover', () => {
         if (Settings.hoverZoom) return;
 
@@ -277,7 +294,7 @@ export function buildAppGridModule(dockUI, iconSize, actualMaxZoom) {
         app: {
             is_module: true,
             get_id: () => 'pad2ps-grid-button',
-            get_name: () => _('Aplicativos'),
+            get_name: () => Settings.showAppGridLabel ? _('Aplicativos') : '',
             get_state: () => 0,
             get_windows: () => []
         }

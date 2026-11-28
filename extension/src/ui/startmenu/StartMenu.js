@@ -55,7 +55,7 @@ const MENU_RADIUS = 26;
 const STYLE_SIZES = {
     windows11: { width: 760, height: 560, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
     windows10: { width: 780, height: 520, search: false, padding: 0, radius: 12 },
-    windows7: { width: 580, height: 530, search: false, padding: 0, radius: 16 },
+    windows7: { width: 600, height: 530, search: false, padding: 0, radius: 16 },
     gnome: { width: 820, height: 580, search: true, padding: EDGE_PADDING, radius: MENU_RADIUS },
 };
 const MENU_SCREEN_RATIO = 0.82;
@@ -348,10 +348,20 @@ export class StartMenu {
         const style = this.settings.get_string('start-menu-style');
         this._searchRow.visible = size.search;
         this._content.width = size.width;
-        this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
-            `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
-            `border-radius: ${size.radius}px; ` +
-            `padding: ${size.padding}px;`);
+        if (style === 'windows7') {
+            /* The Windows 7 columns paint their own rounded halves, so the box must
+               not paint a second surface: no fill, no border, no shadow, no padding.
+               The single rounded container is the surface right below it. */
+            this._box.set_style('background-color: transparent; border: none; box-shadow: none; padding: 0;');
+            this._surface.set_style(`background-color: transparent; border: 1px solid ${MENU_BORDER}; ` +
+                `border-radius: ${size.radius}px;`);
+        } else {
+            this._surface.set_style('background-color: transparent; border: none;');
+            this._box.set_style(`background-color: ${MENU_SURFACE}; border: 1px solid ${MENU_BORDER}; color: #ffffff; ` +
+                `box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62); ` +
+                `border-radius: ${size.radius}px; ` +
+                `padding: ${size.padding}px;`);
+        }
         this._box.set_size(size.width + 2 * size.padding + MENU_BORDER_WIDTH, this._menuHeight());
         this._layoutSearchRow(style);
         this._entry.set_style(`background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;`);
@@ -372,7 +382,8 @@ export class StartMenu {
         const isEnabled = this.settings.get_boolean('blur-enabled');
         if (isEnabled && !this._blur) {
             const insets = { top: BLUR_BASE_PAD, bottom: BLUR_BASE_PAD, left: BLUR_BASE_PAD, right: BLUR_BASE_PAD };
-            this._blur = new BlurPanel(this._box, this.settings, MENU_RADIUS - BLUR_BASE_PAD, this._box, insets);
+            const radius = this._styleSize().radius - BLUR_BASE_PAD;
+            this._blur = new BlurPanel(this._box, this.settings, radius, this._box, insets);
         } else if (!isEnabled && this._blur) {
             this._blur.destroy();
             this._blur = null;
@@ -1040,8 +1051,18 @@ export class StartMenu {
         });
         this._folderLayer.add_child(this._folderBox);
 
+        /* One rounded container for the whole menu; the full-bleed styles paint
+           their own columns inside it, so nothing square shows behind the arcs. */
+        this._surface = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            y_expand: true,
+            clip_to_allocation: true,
+        });
+        this._surface.add_child(this._content);
+
         this._root = new St.Widget({ layout_manager: new Clutter.BinLayout(), x_expand: true });
-        this._root.add_child(this._content);
+        this._root.add_child(this._surface);
         this._root.add_child(this._folderLayer);
         this._root.add_child(this._contextLayer);
         this._root.connectObject('key-press-event', (_actor, event) => this._onRootKeyPress(event), this);

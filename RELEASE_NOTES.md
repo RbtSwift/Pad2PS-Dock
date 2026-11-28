@@ -1,3 +1,39 @@
+# Pad2PS Dock 1.1.5
+
+Fecha as pendências do menu Windows 7, do relógio e do botão de aplicativos.
+
+## Menu Windows 7 / Zorin
+
+- As categorias agora listam os aplicativos reais: o clique troca a lista de
+  categorias pela lista rolável de apps daquela categoria, com **← Voltar** no
+  topo. A classificação usa as categorias do desktop file e também a árvore
+  `applications.menu` via `gi://GMenu` (como o ArcMenu), então apps Flatpak sem
+  `Categories` deixam de ficar de fora.
+- Some as pontas quadradas atrás dos cantos arredondados: o `PopupMenu.box`
+  fica transparente, sem borda, sem sombra e sem padding, e a superfície
+  arredondada única desenha a borda de 1 px com raio de 16 px.
+- Coluna direita de 240 → **260 px** (menu de 600 × 530), com o subtítulo
+  **Pad2PS OS** aparecendo inteiro sob o nome do usuário.
+
+## Relógio
+
+- A dock passa a seguir `org.gnome.desktop.interface`
+  (`clock-format` e `clock-show-seconds`) e reage a `changed::` na hora:
+  `%H:%M` em 24h e `%l:%M %p` em 12h, com segundos quando ligados.
+
+## Barra e botão de aplicativos
+
+- O rótulo **"Aplicativos"** ao lado dos espaços de trabalho fica oculto por
+  padrão, com um novo interruptor em **Painel & Módulos**.
+- O controle **Tamanho do ícone** (Menu de Apps) vale para a logo padrão, para
+  o ícone personalizado e para a grade clássica, e redimensiona o ícone da dock
+  em tempo real ao arrastar o slider.
+
+## Identidade visual
+
+- `assets/pad2ps-dock.png` e `extension/icons/pad2ps-dock.png` atualizados com
+  os arquivos oficiais, e os pacotes rpm/deb/zip instalam os SVGs novos.
+
 # Pad2PS Dock 1.1.4
 
 Fecha a aplicação da identidade visual: a página **Sobre** (preferências da extensão)

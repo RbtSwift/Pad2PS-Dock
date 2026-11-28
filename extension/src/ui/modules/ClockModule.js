@@ -21,6 +21,7 @@
 
 
 import St from 'gi://St';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import Clutter from 'gi://Clutter';
@@ -32,6 +33,28 @@ import { TimeoutTracker } from '../../core/TimeoutTracker.js';
 
 
 const CLOCK_TICK_INTERVAL_MS = 1000;
+const GNOME_INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+
+
+/* The panel reads org.gnome.desktop.interface, so the dock reads it too and the
+   two never disagree. Guarded because the schema is absent in minimal sessions. */
+function gnomeInterface() {
+    const source = Gio.SettingsSchemaSource.get_default();
+    if (!source || !source.lookup(GNOME_INTERFACE_SCHEMA, true)) return null;
+    return new Gio.Settings({ schema_id: GNOME_INTERFACE_SCHEMA });
+}
+
+
+function clockFormat(iface) {
+    const use12h = iface
+        ? iface.get_string('clock-format') === '12h'
+        : !Settings.use24hClock;
+    const showSeconds = iface ? iface.get_boolean('clock-show-seconds') : false;
+
+    if (use12h) return showSeconds ? '%-l:%M:%S %p' : '%-l:%M %p';
+    return showSeconds ? '%H:%M:%S' : '%H:%M';
+}
+
 
 export function buildClockModule(dockUI) {
     const isVertical = dockUI.dockPosition === 'LEFT' || dockUI.dockPosition === 'RIGHT';
@@ -41,9 +64,9 @@ export function buildClockModule(dockUI) {
     }
 
     const fontSize = Settings.clockFontSize || 15;
-    const is24h = Settings.use24hClock;
-    
-    const timeFormat = is24h ? '%a %d | %H:%M' : '%a %d | %I:%M %p';
+    const iface = gnomeInterface();
+
+    let timeFormat = clockFormat(iface);
     let currentTimeString = GLib.DateTime.new_now_local().format(timeFormat);
 
     const clockLabel = new St.DrawingArea({
@@ -113,24 +136,43 @@ export function buildClockModule(dockUI) {
     clockBtn.timers = new TimeoutTracker();
     clockBtn._timeoutId = 0;
 
-    const updateClock = () => {
-        const fmt = Settings.use24hClock ? '%a %d | %H:%M' : '%a %d | %I:%M %p';
-        const next = GLib.DateTime.new_now_local().format(fmt);
-        if (next === currentTimeString) return GLib.SOURCE_CONTINUE;
-
+    const refresh = force => {
+        const next = GLib.DateTime.new_now_local().format(timeFormat);
+        if (!force && next === currentTimeString) return;
         currentTimeString = next;
         updateDimensions();
         clockLabel.queue_repaint();
+    };
+
+    const updateClock = () => {
+        refresh(false);
         return GLib.SOURCE_CONTINUE;
     };
-    
+
+    /* Format changes (24h/12h and seconds) repaint right away instead of
+       waiting for the next tick or a Shell restart. */
+    if (iface) {
+        iface.connectObject(
+            'changed::clock-format', () => {
+                timeFormat = clockFormat(iface);
+                refresh(true);
+            },
+            'changed::clock-show-seconds', () => {
+                timeFormat = clockFormat(iface);
+                refresh(true);
+            },
+            clockBtn
+        );
+    }
+
     if (clockBtn._timeoutId) {
         clockBtn.timers.remove(clockBtn._timeoutId);
         clockBtn._timeoutId = 0;
     }
     clockBtn._timeoutId = clockBtn.timers.addTimeout(GLib.PRIORITY_DEFAULT, CLOCK_TICK_INTERVAL_MS, updateClock);
-    
+
     clockBtn.connectObject('destroy', () => {
+        if (iface) iface.disconnectObject(clockBtn);
         if (clockBtn._timeoutId) {
             clockBtn.timers.remove(clockBtn._timeoutId);
             clockBtn._timeoutId = 0;

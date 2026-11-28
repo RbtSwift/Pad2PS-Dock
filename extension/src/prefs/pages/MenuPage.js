@@ -124,7 +124,7 @@ function buildStyleSection(page, settings) {
         {
             value: 'windows7',
             title: _('Windows 7 · Clássico'),
-            description: _('Duas colunas, Todos os programas e busca na base. 540 × 490'),
+            description: _('Duas colunas, categorias com a lista de apps e busca na base. 600 × 530'),
             icon: 'view-list-symbolic',
         },
         {
@@ -190,14 +190,14 @@ function buildButtonSection(page, settings, window) {
     onSettingChanged(settings, CUSTOM_GRID_ICON_KEY, syncIcon);
     syncIcon();
 
-    const scaleRow = addSliderRow(group, settings, 'custom-grid-icon-scale', _('Tamanho do ícone'), null,
+    const scaleRow = addSliderRow(group, settings, 'custom-grid-icon-scale', _('Tamanho do ícone'),
+        _('Vale para a logo padrão, para o ícone personalizado e para a grade clássica'),
         { lower: 50, upper: 300, step: 5 }, fmt.percent);
     const oldIconRow = addSwitchRow(group, settings, 'use-old-grid-icon', _('Ícone clássico da grade'),
         _('Grade pontilhada em vez da logo do Pad2PS Dock'));
     const colorRow = addColorRow(group, settings, 'grid-icon-color', _('Cor do ícone da grade'));
 
     const hasCustomIcon = () => Boolean(settings.get_string(CUSTOM_GRID_ICON_KEY));
-    showWhen(scaleRow, settings, [CUSTOM_GRID_ICON_KEY], hasCustomIcon);
     showWhen(oldIconRow, settings, [CUSTOM_GRID_ICON_KEY], () => !hasCustomIcon());
     showWhen(colorRow, settings, [CUSTOM_GRID_ICON_KEY, 'use-old-grid-icon'],
         () => !hasCustomIcon() && settings.get_boolean('use-old-grid-icon'));

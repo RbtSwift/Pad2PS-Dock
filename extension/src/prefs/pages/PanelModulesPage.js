@@ -95,6 +95,8 @@ function buildWorkspaceSection(page, settings) {
 
     addSwitchRow(group, settings, 'panel-workspace-indicator', _('Espaços de trabalho'),
         _('Mostrar quantas áreas de trabalho existem e em qual você está'));
+    addSwitchRow(group, settings, 'show-app-grid-label', _('Mostrar rótulo "Aplicativos" na barra'),
+        _('Nome do botão da grade ao lado dos espaços de trabalho. Desligado, a barra fica só com os ícones'));
     addSegmentedRow(group, settings, 'panel-icon-alignment', _('Alinhamento dos ícones'), null, [
         { name: _('Início'), value: 'START' },
         { name: _('Centro'), value: 'CENTER' },
