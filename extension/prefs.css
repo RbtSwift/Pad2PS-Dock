@@ -1,23 +1,13 @@
-/* Pad2PS Dock — preferências (GTK4/Libadwaita). Paleta: #14141e / #f86999. */
+/* Preferências da Pad2PS Dock — ajustes mínimos sobre o Libadwaita nativo. */
 
-.pad2ps-prefs-title {
+.pad2ps-prefs-group-title {
     font-weight: 700;
-    color: #f86999;
 }
 
-.pad2ps-sidebar-title {
-    font-size: 13px;
+row.pad2ps-prefs-row {
+    min-height: 44px;
 }
 
-.navigation-sidebar row {
+button.pad2ps-prefs-reset {
     border-radius: 8px;
-}
-
-.navigation-sidebar row:selected {
-    background-color: alpha(#f86999, 0.22);
-}
-
-.navigation-sidebar row:selected label {
-    color: #f86999;
-    font-weight: 600;
 }

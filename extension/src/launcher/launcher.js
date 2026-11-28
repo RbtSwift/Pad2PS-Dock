@@ -1,952 +1,682 @@
-/*
- * Pad2PS Dock — menu de aplicativos.
- *
- * Três estilos, como pedido:
- *  · launchpad  → janela compacta do dde-launchpad (busca no topo, categorias,
- *                 grade e rodapé com energia/configurações);
- *  · fullscreen → grade translúcida em tela cheia do dde-launcher;
- *  · windows7   → duas colunas: categorias/busca/lista à esquerda e perfil,
- *                 pastas, atalhos do sistema e energia à direita.
- *
- * O popup é um PopupMenu do Shell com o `popup-menu-content` zerado por CSS,
- * então nunca aparece uma ponta quadrada atrás da superfície arredondada.
- *
- * GPL-3.0-or-later.
- */
+// Menu de aplicativos Deepin (dde-launcher + dde-launchpad + dde-grand-search)
+// com pré-visualização rápida de arquivos (dde-file-manager).
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import { launchDesktopId, logout, openPath, powerOff, reboot, suspend } from '../core/actions.js';
-import { UnifiedSearch } from '../core/search.js';
+import {DDE} from '../core/settings.js';
+import {openSettingsPanel, openUri} from '../core/actions.js';
+import {UnifiedSearch} from '../core/search.js';
+import {QuickLook} from '../core/preview.js';
 
-const SIDE_MARGIN = 48;
-const TERMINAL_CANDIDATES = ['org.gnome.Console.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Terminal.desktop'];
-
-const SPECIAL_DIRECTORIES = [
-    ['user-home-symbolic', 'Pasta pessoal', () => GLib.get_home_dir()],
-    ['folder-documents-symbolic', 'Documentos', () => GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS)],
-    ['folder-download-symbolic', 'Downloads', () => GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)],
-    ['folder-pictures-symbolic', 'Imagens', () => GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)],
-    ['folder-music-symbolic', 'Músicas', () => GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_MUSIC)],
-    ['folder-videos-symbolic', 'Vídeos', () => GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS)],
-];
-
-function createIcon(app, size) {
-    try {
-        const icon = app.create_icon_texture(size);
-        if (icon)
-            return icon;
-    } catch (error) {
-        console.warn(`[Pad2PS Dock] ícone de ${app.get_id()}: ${error.message}`);
-    }
-    return new St.Icon({ icon_name: 'application-x-executable', icon_size: size });
-}
-
-function wrapLabel(label, width) {
-    label.set_width(width);
-    label.clutter_text.set_line_wrap(true);
-    label.clutter_text.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
-    label.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-    label.clutter_text.set_justify(Pango.Justification.CENTER);
-    return label;
-}
-
-/** Cartão quadrado de aplicativo (grade do launchpad/fullscreen). */
-class AppTile {
-    constructor(app, { iconSize, cellWidth, onActivate }) {
-        this.app = app;
-
-        this.actor = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            style_class: 'pad2ps-tile',
-            reactive: true,
-            track_hover: true,
-            width: cellWidth,
-            x_align: Clutter.ActorAlign.CENTER,
-        });
-
-        this._icon = createIcon(app, iconSize);
-        this._icon.set_x_align(Clutter.ActorAlign.CENTER);
-        this.actor.add_child(this._icon);
-
-        this._label = wrapLabel(new St.Label({
-            text: app.get_name(),
-            style_class: 'pad2ps-tile-label',
-            x_align: Clutter.ActorAlign.CENTER,
-        }), cellWidth - 10);
-        this.actor.add_child(this._label);
-
-        this.actor.connect('button-press-event', (actor, event) => {
-            if (event.get_button() === 1) {
-                onActivate?.(app);
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-    }
-
-    setSelected(selected) {
-        if (selected)
-            this.actor.add_style_class_name('pad2ps-tile-selected');
-        else
-            this.actor.remove_style_class_name('pad2ps-tile-selected');
-    }
-}
-
-/** Linha de aplicativo (lista do modo Windows 7). */
-class AppRow {
-    constructor(app, { iconSize, onActivate }) {
-        this.app = app;
-
-        this.actor = new St.BoxLayout({
-            style_class: 'pad2ps-app-row',
-            reactive: true,
-            track_hover: true,
-            x_expand: true,
-        });
-
-        this.actor.add_child(createIcon(app, iconSize));
-        this.actor.add_child(new St.Label({
-            text: app.get_name(),
-            style_class: 'pad2ps-app-row-label',
-            x_expand: true,
-            x_align: Clutter.ActorAlign.START,
-            y_align: Clutter.ActorAlign.CENTER,
-        }));
-
-        this.actor.connect('button-press-event', (actor, event) => {
-            if (event.get_button() === 1) {
-                onActivate?.(app);
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-    }
-
-    setSelected(selected) {
-        if (selected)
-            this.actor.add_style_class_name('pad2ps-app-row-selected');
-        else
-            this.actor.remove_style_class_name('pad2ps-app-row-selected');
-    }
-}
-
-/** Linha de resultado da busca unificada (Grand Search). */
-class SearchRow {
-    constructor(item, { onActivate }) {
-        this.item = item;
-
-        this.actor = new St.BoxLayout({
-            style_class: 'pad2ps-search-row',
-            reactive: true,
-            track_hover: true,
-            x_expand: true,
-        });
-
-        const icon = item.app
-            ? createIcon(item.app, 28)
-            : new St.Icon({
-                icon_name: item.icon ?? 'application-x-executable',
-                icon_size: 24,
-            });
-        icon.set_y_align(Clutter.ActorAlign.CENTER);
-        this.actor.add_child(icon);
-
-        const labels = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        labels.add_child(new St.Label({
-            text: item.title,
-            style_class: 'pad2ps-search-row-title',
-            x_align: Clutter.ActorAlign.START,
-        }));
-
-        if (item.subtitle) {
-            labels.add_child(new St.Label({
-                text: item.subtitle,
-                style_class: 'pad2ps-search-row-subtitle',
-                x_align: Clutter.ActorAlign.START,
-            }));
-        }
-
-        this.actor.add_child(labels);
-
-        this.actor.connect('button-press-event', (actor, event) => {
-            if (event.get_button() === 1) {
-                onActivate?.();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-    }
-
-    activate() {
-        this.item.activate();
-    }
-
-    setSelected(selected) {
-        if (selected)
-            this.actor.add_style_class_name('pad2ps-search-row-selected');
-        else
-            this.actor.remove_style_class_name('pad2ps-search-row-selected');
-    }
-}
+const SEARCH_HINT = 'Pesquisar aplicativos, arquivos e configurações…';
 
 export class Launcher {
-    constructor({ settings, catalog, openPreferences }) {
+    constructor({settings, theme, catalog, powerOverlay}) {
         this._settings = settings;
+        this._theme = theme;
         this._catalog = catalog;
-        this._openPreferences = openPreferences;
-        this._search = new UnifiedSearch({ catalog, settings });
+        this._powerOverlay = powerOverlay;
+        this._search = new UnifiedSearch(settings, catalog);
+        this._search.loadRecents();
 
+        this._overlay = null;
+        this._grab = null;
+        this._entry = null;
+        this._content = null;
+        this._footer = null;
+        this._dots = null;
+        this._quickLook = null;
+        this._rows = [];
+        this._selected = 0;
+        this._query = '';
+        this._page = 0;
+        this._view = 'apps';
+        this._category = 'Todos';
+        this._mode = null;
         this._menu = null;
-        this._surface = null;
-        this._cells = [];
-        this._selected = -1;
-        this._category = null;
-        this._columns = 1;
-    }
 
-    /* ------------------------------------------------------------- abrir */
-
-    toggle(sourceActor) {
-        if (this._menu) {
-            this.close();
-            return;
-        }
-        this.open(sourceActor);
-    }
-
-    open(sourceActor) {
-        if (this._menu)
-            return;
-
-        this._category = null;
-        this._render();
-
-        const menu = new PopupMenu.PopupMenu(sourceActor, 0.5, St.Side.NONE);
-        menu.box.add_style_class_name('pad2ps-launcher');
-        menu.actor.add_style_class_name('pad2ps-launcher-actor');
-        menu.box.add_child(this._surface);
-        menu.actor.connect('captured-event', (actor, event) => this._onKeyEvent(event));
-        menu.connect('open-state-changed', (self, isOpen) => {
-            if (isOpen) {
-                this._focusSearch();
-                return;
-            }
-            this._onClosed(self);
+        this._settings.connect('launcher-mode', () => {
+            if (this._overlay)
+                this.close();
         });
+    }
 
-        this._menu = menu;
-        menu.open();
+    get visible() {
+        return this._overlay != null;
+    }
+
+    toggle(dock) {
+        if (this._overlay)
+            this.close();
+        else
+            this.open(dock);
+    }
+
+    open(dock) {
+        if (this._overlay)
+            return;
+        this._dock = dock;
+        this._page = 0;
+        this._query = '';
+        this._view = 'apps';
+        this._category = 'Todos';
+        this._mode = this._settings.launcherMode;
+        if (this._mode === 'windowed' && dock)
+            this._openWindowed(dock);
+        else
+            this._openFullscreen();
     }
 
     close() {
-        if (!this._menu)
-            return;
-        this._menu.close();
-    }
-
-    _onClosed(menu) {
-        if (this._menu !== menu)
-            return;
-
-        this._menu = null;
-        this._surface = null;
-        this._searchEntry = null;
-        this._holder = null;
-        this._bodyScroll = null;
-        this._chipsHolder = null;
-        this._cells = [];
-        this._selected = -1;
-        this._category = null;
-
-        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            try {
-                menu.destroy();
-            } catch {
-                /* já destruído */
-            }
-            return GLib.SOURCE_REMOVE;
-        });
-    }
-
-    destroy() {
-        const menu = this._menu;
-        this._menu = null;
-        this._surface = null;
-        this._searchEntry = null;
-        this._holder = null;
-        this._bodyScroll = null;
-        this._chipsHolder = null;
-        this._cells = [];
-        this._selected = -1;
-
-        if (!menu)
-            return;
-        try {
-            menu.close();
-            menu.destroy();
-        } catch {
-            /* já destruído */
+        if (this._menu) {
+            this._menu.destroy();
+            this._menu = null;
         }
+        if (this._grab) {
+            try {
+                Main.popModal(this._grab);
+            } catch (e) {
+                /* ignore */
+            }
+            this._grab = null;
+        }
+        if (this._overlay) {
+            const overlay = this._overlay;
+            this._overlay = null;
+            try {
+                overlay.destroy();
+            } catch (e) {
+                /* ignore */
+            }
+        }
+        this._entry = null;
+        this._content = null;
+        this._footer = null;
+        this._dots = null;
+        this._quickLook = null;
+        this._rows = [];
+        this._selected = 0;
     }
 
-    /* --------------------------------------------------------- superfície */
+    /* ------------------------------------------------------- fullscreen */
+    _openFullscreen() {
+        const monitor = Main.layoutManager.monitors[this._dock?.monitorIndex]
+            ?? Main.layoutManager.primaryMonitor;
 
-    _render() {
-        const style = this._settings.menuStyle;
-
-        this._surface?.destroy();
-        this._cells = [];
-        this._selected = -1;
-        this._columns = 1;
-
-        const surface = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            style_class: `pad2ps-launcher-surface pad2ps-surface-${style}`,
+        const overlay = new St.Widget({
+            style_class: 'pad2ps-launcher pad2ps-launcher-fullscreen',
+            reactive: true,
+            can_focus: true,
+            layout_manager: new Clutter.BinLayout(),
+            x: monitor.x,
+            y: monitor.y,
+            width: monitor.width,
+            height: monitor.height,
         });
-        this._surface = surface;
+        this._theme.apply(overlay);
 
-        this._searchEntry = this._buildSearchEntry();
-        surface.add_child(this._buildHeader(style));
+        const column = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher-column',
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.FILL,
+        });
 
-        this._chipsHolder = new St.BoxLayout({ style_class: 'pad2ps-chips-holder' });
-        surface.add_child(this._chipsHolder);
-
-        this._bodyScroll = new St.ScrollView({
-            style_class: 'pad2ps-launcher-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: style === 'windows7' ? St.PolicyType.NEVER : St.PolicyType.AUTOMATIC,
+        column.add_child(this._buildSearchBar());
+        this._content = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-content',
             x_expand: true,
             y_expand: true,
         });
-        this._holder = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-launcher-body' });
-        this._bodyScroll.set_child(this._holder);
-        surface.add_child(this._bodyScroll);
+        column.add_child(this._content);
+        column.add_child(this._buildFooter(true));
+        overlay.add_child(column);
 
-        if (style !== 'windows7')
-            surface.add_child(this._buildFooter());
+        Main.uiGroup.add_child(overlay);
+        this._overlay = overlay;
 
-        this._applySurfaceSize(surface, style);
-        this._refreshBody();
-    }
+        overlay.connect('key-press-event', (actor, event) => this._onKeyPress(event));
+        overlay.connect('scroll-event', (actor, event) => {
+            const direction = event.get_scroll_direction();
+            if (direction === Clutter.ScrollDirection.UP || direction === Clutter.ScrollDirection.LEFT)
+                this._changePage(-1);
+            else if (direction === Clutter.ScrollDirection.DOWN || direction === Clutter.ScrollDirection.RIGHT)
+                this._changePage(1);
+            return Clutter.EVENT_STOP;
+        });
 
-    _rebuildSurface() {
-        const menu = this._menu;
-        const previous = this._surface;
-
-        if (previous) {
-            if (menu)
-                menu.box.remove_child(previous);
-            previous.destroy();
-            this._surface = null;
+        try {
+            this._grab = Main.pushModal(overlay);
+        } catch (e) {
+            this._grab = null;
         }
-
+        this._entry.grab_key_focus();
+        overlay.opacity = 0;
+        overlay.ease_property('opacity', 255, {
+            duration: 160,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
         this._render();
-
-        if (menu)
-            menu.box.add_child(this._surface);
-
-        this._focusSearch();
     }
 
-    _applySurfaceSize(surface, style) {
-        const monitor = Main.layoutManager.primaryMonitor;
-        const width = monitor?.width ?? 1920;
-        const height = monitor?.height ?? 1080;
+    /* --------------------------------------------------------- windowed */
+    _openWindowed(dock) {
+        const menu = new PopupMenu.PopupMenu(dock.launcherButton, 0.5, dock.arrowSide);
+        Main.uiGroup.add_child(menu.actor);
+        menu.box.add_style_class_name('pad2ps-launcher-popup');
+        menu.actor.add_style_class_name('pad2ps-launcher-popup-actor');
 
-        if (style === 'fullscreen') {
-            surface.set_size(
-                Math.max(760, width - SIDE_MARGIN * 2),
-                Math.max(480, height - 180)
-            );
-            return;
-        }
+        const card = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher pad2ps-launcher-windowed',
+            width: DDE.windowedWidth,
+            height: DDE.windowedHeight,
+        });
+        this._theme.apply(card);
 
-        if (style === 'windows7') {
-            surface.set_size(Math.min(960, width - SIDE_MARGIN * 2), Math.max(520, Math.min(660, height - 220)));
-            return;
-        }
-
-        surface.set_size(Math.min(900, width - SIDE_MARGIN * 2), Math.max(520, Math.min(640, height - 240)));
-    }
-
-    _buildHeader(style) {
-        const header = new St.BoxLayout({
-            style_class: 'pad2ps-launcher-header',
+        card.add_child(this._buildSearchBar());
+        this._content = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-content',
             x_expand: true,
+            y_expand: true,
+        });
+        card.add_child(this._content);
+        card.add_child(this._buildFooter(false));
+
+        menu.box.add_child(card);
+        menu.connect('open-state-changed', (popup, open) => {
+            if (!open && this._menu === popup) {
+                this._menu = null;
+                this._overlay = null;
+                this._content = null;
+                this._entry = null;
+                this._quickLook = null;
+            }
         });
 
-        header.add_child(this._headerButton('system-shutdown-symbolic', 'Desligar', () => powerOff()));
-        header.add_child(this._searchEntry);
-
-        header.add_child(this._headerButton(
-            style === 'fullscreen' ? 'view-restore-symbolic' : 'view-fullscreen-symbolic',
-            style === 'fullscreen' ? 'Modo janela' : 'Tela cheia',
-            () => this._toggleFullscreen()
-        ));
-        header.add_child(this._headerButton('emblem-system-symbolic', 'Preferências do Pad2PS Dock', () => {
-            this.close();
-            this._openPreferences?.();
-        }));
-
-        return header;
+        this._overlay = card;
+        this._menu = menu;
+        menu.open();
+        this._entry.grab_key_focus();
+        this._render();
     }
 
-    _headerButton(iconName, _tooltip, callback) {
-        const button = new St.Button({
-            style_class: 'pad2ps-header-button',
-            can_focus: false,
-            reactive: true,
-            track_hover: true,
+    /* ------------------------------------------------------------- parts */
+    _buildSearchBar() {
+        const bar = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-searchbar',
+            x_align: Clutter.ActorAlign.CENTER,
         });
-        button.set_child(new St.Icon({ icon_name: iconName, icon_size: 16 }));
-        button.connect('clicked', callback);
-        return button;
-    }
-
-    _toggleFullscreen() {
-        const next = this._settings.menuStyle === 'fullscreen' ? 'launchpad' : 'fullscreen';
-        this._settings.gsettings.set_string('app-menu-style', next);
-        this._rebuildSurface();
-    }
-
-    _buildSearchEntry() {
-        const entry = new St.Entry({
-            style_class: 'pad2ps-search',
-            hint_text: 'Pesquisar apps, arquivos, configurações…',
+        this._entry = new St.Entry({
+            hint_text: SEARCH_HINT,
+            style_class: 'pad2ps-launcher-search',
             can_focus: true,
             x_expand: true,
-            track_hover: true,
         });
-
-        entry.set_primary_icon(new St.Icon({
-            icon_name: 'system-search-symbolic',
-            icon_size: 16,
-            style_class: 'pad2ps-search-icon',
-        }));
-
-        entry.clutter_text.connect('text-changed', () => this._refreshBody(false));
-        return entry;
+        this._entry.clutter_text.connect('text-changed', () => {
+            this._query = this._entry.text.trim();
+            this._page = 0;
+            this._render();
+        });
+        this._entry.clutter_text.connect('key-press-event', (actor, event) => this._onKeyPress(event));
+        this._entry.clutter_text.connect('activate', () => this._activateFirst());
+        bar.add_child(this._entry);
+        return bar;
     }
 
-    _buildFooter() {
+    _buildFooter(fullscreen) {
         const footer = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
             style_class: 'pad2ps-launcher-footer',
+        });
+
+        this._viewButton = new St.Button({
+            style_class: 'pad2ps-launcher-view-toggle',
+            can_focus: true,
+        });
+        const viewContent = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-view-content',
+        });
+        viewContent.add_child(new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 16}));
+        viewContent.add_child(new St.Label({
+            text: 'Categorias',
+            style_class: 'pad2ps-launcher-view-label',
+        }));
+        this._viewButton.set_child(viewContent);
+        this._viewButton.connect('clicked', () => {
+            this._view = this._view === 'apps' ? 'categories' : 'apps';
+            this._page = 0;
+            this._render();
+        });
+        footer.add_child(this._viewButton);
+
+        this._dots = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-dots',
             x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
         });
+        footer.add_child(this._dots);
 
-        footer.add_child(this._buildPowerButtons());
-        footer.add_child(new St.Widget({ x_expand: true }));
+        if (!fullscreen) {
+            const footerActions = new St.BoxLayout({
+                orientation: Clutter.Orientation.HORIZONTAL,
+                style_class: 'pad2ps-launcher-footer-actions',
+            });
+            const user = GLib.get_user_name();
+            footerActions.add_child(new St.Icon({
+                icon_name: 'avatar-default-symbolic',
+                icon_size: 20,
+                style_class: 'pad2ps-launcher-avatar',
+            }));
+            footerActions.add_child(new St.Label({text: user, style_class: 'pad2ps-launcher-user'}));
 
-        const settings = new St.Button({
-            style_class: 'pad2ps-footer-button',
-            can_focus: false,
-            reactive: true,
-            track_hover: true,
-        });
-        settings.set_child(new St.Icon({ icon_name: 'emblem-system-symbolic', icon_size: 16 }));
-        settings.connect('clicked', () => {
-            this.close();
-            this._openPreferences?.();
-        });
-        footer.add_child(settings);
+            const settingsButton = new St.Button({
+                style_class: 'pad2ps-launcher-footer-button',
+                can_focus: true,
+                child: new St.Icon({icon_name: 'emblem-system-symbolic', icon_size: 16}),
+            });
+            settingsButton.connect('clicked', () => {
+                this.close();
+                openSettingsPanel();
+            });
+            footerActions.add_child(settingsButton);
+
+            const powerButton = new St.Button({
+                style_class: 'pad2ps-launcher-footer-button',
+                can_focus: true,
+                child: new St.Icon({icon_name: 'system-shutdown-symbolic', icon_size: 16}),
+            });
+            powerButton.connect('clicked', () => {
+                this.close();
+                this._powerOverlay?.show();
+            });
+            footerActions.add_child(powerButton);
+            footer.add_child(footerActions);
+        } else {
+            const powerButton = new St.Button({
+                style_class: 'pad2ps-launcher-footer-button',
+                can_focus: true,
+                child: new St.Icon({icon_name: 'system-shutdown-symbolic', icon_size: 18}),
+            });
+            powerButton.connect('clicked', () => {
+                this.close();
+                this._powerOverlay?.show();
+            });
+            footer.add_child(powerButton);
+        }
 
         return footer;
     }
 
-    _buildPowerButtons() {
-        const actions = [
-            ['weather-clear-night-symbolic', () => suspend()],
-            ['system-reboot-symbolic', () => reboot()],
-            ['system-shutdown-symbolic', () => powerOff()],
-            ['system-log-out-symbolic', () => logout()],
-        ];
+    /* ------------------------------------------------------------ pages */
+    _pageSize() {
+        return Math.max(4, Math.min(10, this._settings.launcherColumns)) * DDE.launcherRows;
+    }
 
-        const row = new St.BoxLayout({ style_class: 'pad2ps-power-row' });
+    _entriesForView() {
+        if (this._view === 'categories') {
+            const category = this._catalog.categories.find(item => item.name === this._category)
+                ?? this._catalog.categories[0];
+            return category ? category.apps : [];
+        }
+        return this._catalog.apps;
+    }
 
-        for (const [iconName, callback] of actions) {
-            const button = new St.Button({
-                style_class: 'pad2ps-power-button',
-                can_focus: false,
-                reactive: true,
-                track_hover: true,
-            });
-            button.set_child(new St.Icon({ icon_name: iconName, icon_size: 15 }));
-            button.connect('clicked', callback);
-            row.add_child(button);
+    /* ----------------------------------------------------------- render */
+    _render() {
+        if (!this._content)
+            return;
+        while (this._content.get_first_child())
+            this._content.remove_child(this._content.get_first_child());
+        this._rows = [];
+        this._selected = 0;
+
+        if (this._quickLook) {
+            this._quickLook.destroy();
+            this._quickLook = null;
         }
 
-        return row;
-    }
-
-    /* -------------------------------------------------------------- chips */
-
-    _rebuildChips() {
-        if (!this._chipsHolder)
+        if (this._settings.searchEnabled && this._query.length > 0) {
+            this._renderSearch();
             return;
+        }
 
-        let child;
-        while ((child = this._chipsHolder.get_first_child()))
-            child.destroy();
+        if (this._view === 'categories')
+            this._renderCategoriesSidebar();
 
-        this._chipsHolder.add_child(this._buildChips());
-    }
-
-    _buildChips() {
-        const scroll = new St.ScrollView({
-            style_class: 'pad2ps-chips-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.NEVER,
+        const gridHost = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher-grid-host',
             x_expand: true,
+            y_expand: true,
+        });
+        this._content.add_child(gridHost);
+
+        const entries = this._entriesForView();
+        const pageSize = this._pageSize();
+        const pageCount = Math.max(1, Math.ceil(entries.length / pageSize));
+        this._page = Math.max(0, Math.min(this._page, pageCount - 1));
+        const start = this._page * pageSize;
+        const pageEntries = entries.slice(start, start + pageSize);
+
+        const columns = Math.max(4, Math.min(10, this._settings.launcherColumns));
+        const grid = new St.Widget({
+            style_class: 'pad2ps-launcher-grid',
+            layout_manager: new Clutter.GridLayout({column_spacing: 12, row_spacing: 12}),
+            x_expand: true,
+            y_expand: true,
+        });
+        const layout = grid.layout_manager;
+
+        pageEntries.forEach((entry, index) => {
+            const column = index % columns;
+            const row = Math.floor(index / columns);
+            layout.attach(this._appTile(entry), column, row, 1, 1);
         });
 
-        const row = new St.BoxLayout({ style_class: 'pad2ps-chips' });
-        row.add_child(this._chip('Todos', null));
+        gridHost.add_child(grid);
 
-        for (const category of this._catalog.categories)
-            row.add_child(this._chip(category.name, category.name));
-
-        scroll.set_child(row);
-        return scroll;
+        if (this._viewButton) {
+            this._viewButton.visible = true;
+            const label = this._viewButton.get_child().get_last_child();
+            if (label)
+                label.text = this._view === 'apps' ? 'Categorias' : 'Aplicativos';
+        }
+        this._renderDots(pageCount);
     }
 
-    _chip(label, category) {
-        const active = this._category === category;
+    _appTile(entry) {
         const button = new St.Button({
-            style_class: active ? 'pad2ps-chip pad2ps-chip-active' : 'pad2ps-chip',
-            label,
-            can_focus: false,
-            reactive: true,
-            track_hover: true,
+            style_class: 'pad2ps-launcher-tile',
+            can_focus: true,
+            x_expand: true,
+            y_expand: true,
         });
-
+        const box = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher-tile-box',
+        });
+        box.add_child(new St.Icon({
+            gicon: entry.icon,
+            icon_size: this._settings.launcherIconSize,
+            style_class: 'pad2ps-launcher-tile-icon',
+            fallback_icon_name: 'application-x-executable',
+        }));
+        const label = new St.Label({
+            text: entry.name,
+            style_class: 'pad2ps-launcher-tile-label',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        label.clutter_text.line_wrap = true;
+        label.clutter_text.ellipsize = 3;
+        box.add_child(label);
+        button.set_child(box);
         button.connect('clicked', () => {
-            this._category = category;
-            this._refreshBody();
-            this._focusSearch();
+            this._launchApp(entry);
         });
-
         return button;
     }
 
-    _buildBackRow() {
-        if (!this._category)
-            return null;
-
-        const row = new St.BoxLayout({ style_class: 'pad2ps-back-row' });
-        row.add_child(new St.Label({ text: this._category, style_class: 'pad2ps-section-title' }));
-
-        const back = new St.Button({
-            style_class: 'pad2ps-back-button',
-            label: '← Voltar',
-            can_focus: false,
-            reactive: true,
-            track_hover: true,
-        });
-        back.connect('clicked', () => {
-            this._category = null;
-            this._refreshBody();
-            this._focusSearch();
-        });
-        row.add_child(back);
-
-        return row;
-    }
-
-    /* ------------------------------------------------------------ conteúdo */
-
-    _refreshBody(rebuildChips = true) {
-        if (!this._holder)
-            return;
-
-        if (rebuildChips)
-            this._rebuildChips();
-
-        let child;
-        while ((child = this._holder.get_first_child()))
-            child.destroy();
-
-        this._cells = [];
-        this._selected = -1;
-        this._columns = 1;
-
-        const text = this._searchEntry?.get_text().trim() ?? '';
-
-        if (text) {
-            this._holder.add_child(this._buildResults(text));
-            if (this._cells.length > 0)
-                this._setSelection(0, false);
-            return;
-        }
-
-        const apps = this._category
-            ? this._catalog.appsInCategory(this._category)
-            : this._catalog.apps;
-
-        const back = this._buildBackRow();
-        if (back)
-            this._holder.add_child(back);
-
-        if (apps.length === 0) {
-            this._holder.add_child(new St.Label({
-                text: 'Nenhum aplicativo instalado.',
-                style_class: 'pad2ps-empty',
-            }));
-            return;
-        }
-
-        if (this._settings.menuStyle === 'windows7')
-            this._holder.add_child(this._buildWindows7(apps));
-        else
-            this._holder.add_child(this._buildGrid(apps));
-
-        if (this._cells.length > 0)
-            this._setSelection(0, false);
-    }
-
-    /** Resultados agrupados em seções, como no dde-grand-search. */
-    _buildResults(text) {
-        const holder = new St.BoxLayout({
+    _renderCategoriesSidebar() {
+        const sidebar = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
-            style_class: 'pad2ps-search-results',
+            style_class: 'pad2ps-launcher-categories',
+        });
+        const categories = [{name: 'Todos', apps: this._catalog.apps}, ...this._catalog.categories];
+        for (const category of categories) {
+            const button = new St.Button({
+                style_class: 'pad2ps-launcher-category',
+                can_focus: true,
+                label: category.name,
+            });
+            if (category.name === this._category)
+                button.add_style_class_name('selected');
+            button.connect('clicked', () => {
+                this._category = category.name;
+                this._page = 0;
+                this._render();
+            });
+            sidebar.add_child(button);
+        }
+        this._content.add_child(sidebar);
+    }
+
+    _renderDots(pageCount) {
+        if (!this._dots)
+            return;
+        while (this._dots.get_first_child())
+            this._dots.remove_child(this._dots.get_first_child());
+        if (pageCount <= 1)
+            return;
+        for (let index = 0; index < pageCount; index++) {
+            const dot = new St.Button({style_class: 'pad2ps-launcher-dot', can_focus: false});
+            if (index === this._page)
+                dot.add_style_class_name('active');
+            dot.connect('clicked', () => {
+                this._page = index;
+                this._render();
+            });
+            this._dots.add_child(dot);
+        }
+    }
+
+    /* ----------------------------------------------------------- search */
+    _renderSearch() {
+        const groups = this._search.search(this._query);
+        const list = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher-search-results',
             x_expand: true,
         });
 
-        const sections = this._search.search(text);
+        const resultsHost = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-search-host',
+            x_expand: true,
+            y_expand: true,
+        });
+        resultsHost.add_child(list);
 
-        if (sections.length === 0) {
-            holder.add_child(new St.Label({
-                text: `Nenhum resultado para “${text}”.`,
-                style_class: 'pad2ps-empty',
+        if (this._settings.previewEnabled) {
+            this._quickLook = new QuickLook();
+            resultsHost.add_child(this._quickLook);
+        }
+        this._content.add_child(resultsHost);
+
+        let empty = true;
+        for (const group of groups) {
+            if (!group.items.length)
+                continue;
+            empty = false;
+            list.add_child(new St.Label({
+                text: group.title,
+                style_class: 'pad2ps-launcher-section',
             }));
-            return holder;
+            for (const item of group.items)
+                list.add_child(this._resultRow(item));
         }
 
-        for (const section of sections) {
-            holder.add_child(new St.Label({
-                text: section.title,
-                style_class: 'pad2ps-search-section',
-                x_align: Clutter.ActorAlign.START,
+        if (empty) {
+            list.add_child(new St.Label({
+                text: 'Nenhum resultado',
+                style_class: 'pad2ps-launcher-empty',
             }));
+        }
+        if (this._viewButton)
+            this._viewButton.visible = false;
+        this._renderDots(0);
+        this._updateSelection();
+    }
 
-            for (const item of section.items) {
-                const row = new SearchRow(item, { onActivate: () => this._activateItem(item) });
-                this._cells.push(row);
-                holder.add_child(row.actor);
+    _resultRow(item) {
+        const button = new St.Button({
+            style_class: 'pad2ps-launcher-result',
+            can_focus: true,
+            x_expand: true,
+        });
+        const box = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-result-box',
+        });
+
+        let icon;
+        if (item.kind === 'app')
+            icon = new St.Icon({gicon: item.app.icon, icon_size: 28});
+        else if (item.kind === 'file')
+            icon = new St.Icon({icon_name: 'text-x-generic-symbolic', icon_size: 24});
+        else if (item.kind === 'settings')
+            icon = new St.Icon({icon_name: 'emblem-system-symbolic', icon_size: 24});
+        else if (item.kind === 'calc')
+            icon = new St.Icon({icon_name: 'accessories-calculator-symbolic', icon_size: 24});
+        else
+            icon = new St.Icon({icon_name: 'web-browser-symbolic', icon_size: 24});
+        box.add_child(icon);
+
+        const texts = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-launcher-result-texts',
+            x_expand: true,
+        });
+        texts.add_child(new St.Label({text: item.title, style_class: 'pad2ps-launcher-result-title'}));
+        if (item.subtitle)
+            texts.add_child(new St.Label({text: item.subtitle, style_class: 'pad2ps-launcher-result-subtitle'}));
+        box.add_child(texts);
+
+        button.set_child(box);
+        button.item = item;
+        button.connect('clicked', () => this._activateItem(item));
+        button.connect('notify::hover', () => {
+            if (button.hover) {
+                this._selected = this._rows.indexOf(button);
+                this._updateSelection();
             }
-        }
+        });
+        this._rows.push(button);
+        return button;
+    }
 
-        return holder;
+    _updateSelection() {
+        this._rows.forEach((row, index) => {
+            row.remove_style_class_name('selected');
+            if (index === this._selected) {
+                row.add_style_class_name('selected');
+                if (row.item?.kind === 'file' && this._quickLook)
+                    this._quickLook.showFile(row.item.uri);
+            }
+        });
+    }
+
+    _activateFirst() {
+        if (this._rows.length > 0)
+            this._rows[this._selected]?.emit('clicked', 0);
     }
 
     _activateItem(item) {
-        this.close();
-        try {
-            item.activate();
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] resultado da busca: ${error.message}`);
-        }
-    }
-
-    _buildGrid(apps) {
-        const style = this._settings.menuStyle;
-        const columns = style === 'fullscreen' ? 8 : 6;
-        const iconSize = this._settings.menuIconSize;
-        const cellWidth = iconSize + 64;
-
-        this._columns = columns;
-
-        const grid = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-grid' });
-        grid.set_width(columns * cellWidth);
-
-        for (let index = 0; index < apps.length; index += columns) {
-            const row = new St.BoxLayout({ style_class: 'pad2ps-grid-row' });
-            row.set_width(columns * cellWidth);
-
-            for (let column = index; column < Math.min(index + columns, apps.length); column++) {
-                const tile = new AppTile(apps[column], {
-                    iconSize,
-                    cellWidth,
-                    onActivate: app => this._activateApp(app),
-                });
-                this._cells.push(tile);
-                row.add_child(tile.actor);
-            }
-
-            grid.add_child(row);
-        }
-
-        return grid;
-    }
-
-    _buildWindows7(apps) {
-        this._columns = 1;
-
-        const layout = new St.BoxLayout({
-            style_class: 'pad2ps-win7',
-            x_expand: true,
-            y_expand: true,
-        });
-
-        const scroll = new St.ScrollView({
-            style_class: 'pad2ps-win7-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            x_expand: true,
-            y_expand: true,
-        });
-
-        const list = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'pad2ps-win7-list' });
-        for (const app of apps) {
-            const row = new AppRow(app, {
-                iconSize: 28,
-                onActivate: item => this._activateApp(item),
-            });
-            this._cells.push(row);
-            list.add_child(row.actor);
-        }
-
-        scroll.set_child(list);
-        layout.add_child(scroll);
-        layout.add_child(this._buildProfile());
-
-        return layout;
-    }
-
-    _buildProfile() {
-        const profile = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            style_class: 'pad2ps-profile',
-        });
-        profile.set_width(260);
-
-        const user = new St.BoxLayout({ style_class: 'pad2ps-profile-user' });
-        user.add_child(new St.Icon({
-            icon_name: 'avatar-default-symbolic',
-            icon_size: 40,
-            style_class: 'pad2ps-avatar',
-            y_align: Clutter.ActorAlign.CENTER,
-        }));
-
-        const nameBox = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, y_align: Clutter.ActorAlign.CENTER });
-        nameBox.add_child(new St.Label({ text: GLib.get_user_name(), style_class: 'pad2ps-profile-name' }));
-        nameBox.add_child(new St.Label({ text: 'Pad2PS Dock', style_class: 'pad2ps-profile-sub' }));
-        user.add_child(nameBox);
-        profile.add_child(user);
-
-        profile.add_child(this._divider());
-
-        for (const [iconName, label, getPath] of SPECIAL_DIRECTORIES) {
-            const path = getPath();
-            if (!path)
-                continue;
-            profile.add_child(this._profileLink(iconName, label, () => openPath(path)));
-        }
-
-        profile.add_child(this._divider());
-
-        profile.add_child(this._profileLink('preferences-system-symbolic', 'Configurações',
-            () => launchDesktopId('org.gnome.Settings.desktop')));
-        profile.add_child(this._profileLink('system-file-manager-symbolic', 'Arquivos',
-            () => launchDesktopId('org.gnome.Nautilus.desktop')));
-        profile.add_child(this._profileLink('utilities-terminal-symbolic', 'Terminal',
-            () => this._launchFirstAvailable(TERMINAL_CANDIDATES)));
-        profile.add_child(this._profileLink('utilities-system-monitor-symbolic', 'Monitor do sistema',
-            () => this._launchFirstAvailable(['org.gnome.SystemMonitor.desktop', 'gnome-system-monitor.desktop'])));
-
-        profile.add_child(new St.Widget({ y_expand: true }));
-        profile.add_child(this._divider());
-        profile.add_child(this._buildPowerButtons());
-
-        return profile;
-    }
-
-    _launchFirstAvailable(ids) {
-        for (const id of ids) {
-            if (Gio.DesktopAppInfo.new(id)) {
-                launchDesktopId(id);
-                return;
-            }
-        }
-        console.warn(`[Pad2PS Dock] nenhum destes .desktop existe: ${ids.join(', ')}`);
-    }
-
-    _divider() {
-        return new St.Widget({ style_class: 'pad2ps-profile-divider', height: 1, x_expand: true });
-    }
-
-    _profileLink(iconName, label, callback) {
-        const button = new St.Button({
-            style_class: 'pad2ps-profile-link',
-            can_focus: false,
-            reactive: true,
-            track_hover: true,
-            x_expand: true,
-        });
-
-        const box = new St.BoxLayout({ style_class: 'pad2ps-profile-link-box' });
-        box.add_child(new St.Icon({ icon_name: iconName, icon_size: 16, y_align: Clutter.ActorAlign.CENTER }));
-        box.add_child(new St.Label({
-            text: label,
-            x_expand: true,
-            x_align: Clutter.ActorAlign.START,
-            y_align: Clutter.ActorAlign.CENTER,
-            style_class: 'pad2ps-profile-link-label',
-        }));
-
-        button.set_child(box);
-        button.connect('clicked', callback);
-        return button;
-    }
-
-    _activateApp(app) {
-        this.close();
-        try {
-            app.activate();
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] abrir ${app.get_id()}: ${error.message}`);
+        switch (item.kind) {
+        case 'app':
+            this._launchApp(item.app);
+            break;
+        case 'file':
+            openUri(item.uri);
+            this.close();
+            break;
+        case 'settings':
+            openSettingsPanel(item.panel);
+            this.close();
+            break;
+        case 'calc':
             try {
-                app.open_new_window(-1);
-            } catch {
-                /* aplicativo não pode ser aberto */
+                St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, String(item.value));
+            } catch (e) {
+                /* ignore */
+            }
+            this.close();
+            break;
+        case 'web':
+            openUri(`https://duckduckgo.com/?q=${encodeURIComponent(item.query)}`);
+            this.close();
+            break;
+        default:
+            break;
+        }
+    }
+
+    _launchApp(entry) {
+        try {
+            const app = entry.app ?? Shell.AppSystem.get_default().lookup_app(entry.id);
+            app?.activate();
+        } catch (e) {
+            logError(e, `Pad2PS: não foi possível abrir ${entry.id}`);
+        }
+        this.close();
+    }
+
+    /* --------------------------------------------------------- keyboard */
+    _changePage(delta) {
+        if (this._query)
+            return;
+        this._page = Math.max(0, this._page + delta);
+        this._render();
+    }
+
+    _onKeyPress(event) {
+        const symbol = event.get_key_symbol();
+        if (symbol === Clutter.KEY_Escape) {
+            this.close();
+            return Clutter.EVENT_STOP;
+        }
+        if (symbol === Clutter.KEY_Left || symbol === Clutter.KEY_Page_Up) {
+            this._changePage(-1);
+            return Clutter.EVENT_STOP;
+        }
+        if (symbol === Clutter.KEY_Right || symbol === Clutter.KEY_Page_Down) {
+            this._changePage(1);
+            return Clutter.EVENT_STOP;
+        }
+        if (symbol === Clutter.KEY_Down || symbol === Clutter.KEY_Tab) {
+            if (this._rows.length) {
+                this._selected = Math.min(this._rows.length - 1, this._selected + 1);
+                this._updateSelection();
+                return Clutter.EVENT_STOP;
             }
         }
-    }
-
-    /* ------------------------------------------------------------- teclado */
-
-    _focusSearch() {
-        if (!this._searchEntry)
-            return;
-        this._searchEntry.grab_key_focus();
-    }
-
-    _entryHasText() {
-        return (this._searchEntry?.get_text().length ?? 0) > 0;
-    }
-
-    _onKeyEvent(event) {
-        if (event.type() !== Clutter.EventType.KEY_PRESS)
-            return Clutter.EVENT_PROPAGATE;
-
-        const symbol = event.get_key_symbol();
-
-        switch (symbol) {
-        case Clutter.KEY_Escape:
-            this.close();
-            return Clutter.EVENT_STOP;
-        case Clutter.KEY_Up:
-            this._moveSelection(0, -1);
-            return Clutter.EVENT_STOP;
-        case Clutter.KEY_Down:
-            this._moveSelection(0, 1);
-            return Clutter.EVENT_STOP;
-        case Clutter.KEY_Left:
-            if (this._entryHasText())
-                return Clutter.EVENT_PROPAGATE;
-            this._moveSelection(-1, 0);
-            return Clutter.EVENT_STOP;
-        case Clutter.KEY_Right:
-            if (this._entryHasText())
-                return Clutter.EVENT_PROPAGATE;
-            this._moveSelection(1, 0);
-            return Clutter.EVENT_STOP;
-        case Clutter.KEY_Return:
-        case Clutter.KEY_KP_Enter:
-            this._activateSelected();
-            return Clutter.EVENT_STOP;
-        default:
-            return Clutter.EVENT_PROPAGATE;
+        if (symbol === Clutter.KEY_Up) {
+            if (this._rows.length) {
+                this._selected = Math.max(0, this._selected - 1);
+                this._updateSelection();
+                return Clutter.EVENT_STOP;
+            }
         }
-    }
-
-    _moveSelection(deltaX, deltaY) {
-        if (this._cells.length === 0)
-            return;
-
-        const columns = Math.max(1, this._columns);
-        let next = this._selected;
-
-        if (next < 0) {
-            next = 0;
-        } else if (deltaY !== 0) {
-            const candidate = next + deltaY * columns;
-            if (candidate >= 0 && candidate < this._cells.length)
-                next = candidate;
-            else if (deltaY > 0)
-                next = this._cells.length - 1;
-        } else if (deltaX !== 0) {
-            const candidate = next + deltaX;
-            if (candidate >= 0 && candidate < this._cells.length)
-                next = candidate;
+        if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) {
+            if (this._rows.length) {
+                this._activateFirst();
+                return Clutter.EVENT_STOP;
+            }
         }
-
-        this._setSelection(next, true);
-    }
-
-    _setSelection(index, scrollToIt) {
-        if (index < 0 || index >= this._cells.length)
-            return;
-
-        this._cells[this._selected]?.setSelected(false);
-        this._selected = index;
-        const cell = this._cells[index];
-        cell?.setSelected(true);
-
-        if (scrollToIt)
-            this._scrollIntoView(cell);
-    }
-
-    _scrollIntoView(cell) {
-        if (!cell || !this._bodyScroll)
-            return;
-
-        const [, cellY] = cell.actor.get_transformed_position();
-        const [, holderY] = this._holder.get_transformed_position();
-        const [, scrollY] = this._bodyScroll.get_transformed_position();
-
-        const top = cellY - holderY;
-        const height = this._bodyScroll.height;
-        const adjustment = this._bodyScroll.vscroll_adjustment;
-        if (!adjustment)
-            return;
-
-        const visibleTop = adjustment.value - (holderY - scrollY);
-        const visibleBottom = visibleTop + height;
-
-        if (top < visibleTop)
-            adjustment.value = Math.max(0, adjustment.value - (visibleTop - top) - 16);
-        else if (top + cell.actor.height > visibleBottom)
-            adjustment.value += (top + cell.actor.height) - visibleBottom + 16;
-    }
-
-    _activateSelected() {
-        if (this._cells.length === 0)
-            return;
-
-        const index = this._selected >= 0 ? this._selected : 0;
-        const cell = this._cells[index];
-        if (!cell)
-            return;
-
-        if (typeof cell.activate === 'function') {
-            this.close();
-            cell.activate();
-            return;
+        if (symbol === Clutter.KEY_space && this._rows.length) {
+            const item = this._rows[this._selected]?.item;
+            if (item?.kind === 'file' && this._quickLook && this._settings.previewEnabled) {
+                this._quickLook.showFile(item.uri);
+                return Clutter.EVENT_STOP;
+            }
         }
+        return Clutter.EVENT_PROPAGATE;
+    }
 
-        this._activateApp(cell.app);
+    destroy() {
+        this.close();
+        this._catalog = null;
+        this._theme = null;
     }
 }

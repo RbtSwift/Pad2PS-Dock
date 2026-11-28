@@ -1,7 +1,7 @@
 {
   "name": "pad2ps-dock",
-  "version": "2.0.0",
-  "description": "Pad2PS Dock — dock do GNOME Shell reconstruída do zero com arquitetura e proporções inspiradas no DDE (Deepin), em GJS puro.",
+  "version": "3.0.0",
+  "description": "Pad2PS Dock 3.0.0 — porta fiel do Deepin Desktop Environment (dde-dock, dde-launcher, dde-launchpad, deepin-system-monitor, dde-grand-search, dde-session-ui, dde-clipboard, dde-file-manager, dde-calendar) para o GNOME Shell 45–51, em GJS puro.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",

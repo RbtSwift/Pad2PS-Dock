@@ -1,512 +1,623 @@
-/*
- * Pad2PS Dock — dock principal.
- *
- * Dois modos, como no dde-dock:
- *  · fashion    → cápsula flutuante, cantos arredondados, margem da borda;
- *  · efficient  → barra contínua de ponta a ponta, com pílula de áreas de
- *                 trabalho, bandeja, relógio e botão de área de trabalho.
- *
- * A geometria é recalculada a cada `monitors-changed` e o ator é registrado no
- * chrome do Shell com `trackFullscreen`, então a dock desaparece sozinha sobre
- * apps em tela cheia.
- *
- * GPL-3.0-or-later.
- */
+// Dock principal — porta do dde-dock para o GNOME Shell 51.
+//
+// Regra de posicionamento: a dock é sempre ancorada na borda do monitor.
+// A posição é recalculada após cada mudança de tamanho (notify::width /
+// notify::height), após reconstruir os módulos e em monitors-changed.
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { rgba } from '../core/settings.js';
-import { Launcher } from '../launcher/launcher.js';
+import {DDE} from '../core/settings.js';
+import {addBlurEffect} from '../core/theme.js';
+import {showDesktop, toggleOverview} from '../core/actions.js';
+
+import {AppButton} from './appItem.js';
+import {ClockButton} from './clock.js';
+import {SystemMonitorButton} from './systemMonitor.js';
+import {ClipboardButton} from './clipboard.js';
 import {
     BatteryIndicator,
     KeyboardLayoutIndicator,
     NotificationIndicator,
-    PowerButton,
+    QuickToggles,
     TrashIndicator,
 } from './indicators.js';
-import { Intellihide } from './intellihide.js';
-import { DockItem } from './item.js';
-import { ClockModule, DesktopButton, TrayButton, WorkspacePill, createSeparator } from './modules.js';
-import { SystemMonitorModule } from './systemMonitor.js';
-
-const REBUILD_DEBOUNCE_MS = 60;
-
-/** Fatores de ampliação por distância do ícone sob o cursor. */
-const HOVER_FALLOFF = [1, 0.55, 0.22];
+import {Intellihide} from './intellihide.js';
 
 export class Dock {
-    constructor({ settings, catalog, bag, path, openPreferences }) {
+    constructor({settings, theme, catalog, monitorIndex, launcher, powerOverlay}) {
         this._settings = settings;
+        this._theme = theme;
         this._catalog = catalog;
-        this._bag = bag;
-        this._path = path;
-        this._openPreferences = openPreferences;
+        this._monitorIndex = monitorIndex;
+        this._launcher = launcher;
+        this._powerOverlay = powerOverlay;
 
-        this._items = [];
-        this._hovered = null;
-        this._rebuildId = 0;
-        this._container = null;
-        this._box = null;
-        this._modules = [];
+        this._apps = new Map();
+        this._buttons = [];
+        this._signals = [];
+        this._blurEffect = null;
+        this._layoutId = 0;
+        this._updatingGeometry = false;
         this._intellihide = null;
-    }
+        this._chromeAdded = false;
+        this._destroyed = false;
 
-    /* ------------------------------------------------------------ ciclo */
-
-    enable() {
-        this._launcher = new Launcher({
-            settings: this._settings,
-            catalog: this._catalog,
-            openPreferences: this._openPreferences,
-        });
-
-        this._container = new St.Widget({
-            reactive: false,
-            layout_manager: new Clutter.BinLayout(),
-        });
-        Main.layoutManager.addChrome(this._container, { trackFullscreen: true });
-
-        this._box = new St.BoxLayout({
+        this.actor = new St.BoxLayout({
+            name: 'pad2ps-dock',
             style_class: 'pad2ps-dock',
             reactive: true,
             track_hover: true,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.END,
         });
-        this._container.add_child(this._box);
+        this.actor.add_style_class_name(settings.dockMode === 'fashion'
+            ? 'pad2ps-fashion'
+            : 'pad2ps-efficient');
+        this._theme.apply(this.actor);
 
-        this._intellihide = new Intellihide({
-            actor: this._box,
-            settings: this._settings,
-            bag: this._bag,
-        });
-
-        this._buildContent();
-        this._applyStyle();
-        this._syncGeometry();
+        this._build();
+        this._addChrome();
+        this._setupIntellihide();
         this._connectSignals();
+        this._scheduleGeometry();
+
+        this._themeListener = (theme) => {
+            theme.apply(this.actor);
+            this._applyGlass();
+            this._applyBlur();
+        };
+        this._theme.connect(this._themeListener);
+        this._applyGlass();
+        this._applyBlur();
     }
 
-    destroy() {
-        if (this._rebuildId) {
-            GLib.source_remove(this._rebuildId);
-            this._rebuildId = 0;
-        }
-
-        this._launcher?.destroy();
-        this._launcher = null;
-
-        this._destroyItems();
-        this._destroyModules();
-        this._intellihide = null;
-
-        if (this._container) {
-            Main.layoutManager.removeChrome(this._container);
-            this._container.destroy();
-            this._container = null;
-        }
-        this._box = null;
-        this._items = [];
+    get monitorIndex() {
+        return this._monitorIndex;
     }
 
-    /* ---------------------------------------------------------- estrutura */
+    get launcherButton() {
+        return this._launcherButton;
+    }
 
-    _buildContent() {
-        this._destroyItems();
-        this._destroyModules();
+    get arrowSide() {
+        return this._arrowSide();
+    }
 
-        let child;
-        while ((child = this._box.get_first_child()))
-            child.destroy();
+    get monitor() {
+        return Main.layoutManager.monitors[this._monitorIndex]
+            ?? Main.layoutManager.primaryMonitor;
+    }
 
-        const efficient = this._settings.isEfficient;
+    get position() {
+        return this._settings.dockPosition;
+    }
 
-        this._launcherButton = this._buildLauncherButton();
-        this._box.add_child(this._launcherButton);
+    get isHorizontal() {
+        return this.position === 'bottom' || this.position === 'top';
+    }
 
-        if (efficient && this._settings.showWorkspacePill) {
-            this._workspacePill = new WorkspacePill(this._bag);
-            this._box.add_child(this._workspacePill.actor);
-            this._box.add_child(createSeparator('pad2ps-dock-separator'));
+    get iconSize() {
+        return Math.max(DDE.iconSizeMin,
+            Math.min(DDE.iconSizeMax, this._settings.dockIconSize));
+    }
+
+    /* ------------------------------------------------------------- build */
+    _build() {
+        this.actor.orientation = this.isHorizontal
+            ? Clutter.Orientation.HORIZONTAL
+            : Clutter.Orientation.VERTICAL;
+        this.actor.add_style_class_name(this.isHorizontal
+            ? 'pad2ps-horizontal'
+            : 'pad2ps-vertical');
+
+        this._launcherButton = new St.Button({
+            style_class: 'pad2ps-launcher-button',
+            can_focus: true,
+            child: new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 24}),
+        });
+        this._launcherButton.connect('clicked', () => this._launcher?.toggle(this));
+        this.actor.add_child(this._launcherButton);
+
+        if (this._settings.showMultitask) {
+            this._multitaskButton = new St.Button({
+                style_class: 'pad2ps-multitask-button',
+                can_focus: true,
+                child: new St.Icon({icon_name: 'view-grid-symbolic', icon_size: 20}),
+            });
+            this._multitaskButton.connect('clicked', () => toggleOverview());
+            this.actor.add_child(this._multitaskButton);
         }
 
         this._appsBox = new St.BoxLayout({
-            style_class: 'pad2ps-dock-apps',
-            reactive: true,
-            y_align: Clutter.ActorAlign.END,
-            x_align: Clutter.ActorAlign.CENTER,
+            orientation: this.actor.orientation,
+            style_class: 'pad2ps-apps',
         });
-        this._appsBox.x_expand = efficient;
-        this._box.add_child(this._appsBox);
+        this.actor.add_child(this._appsBox);
+        this._syncApps();
 
-        this._rebuildApps();
-
-        this._modulesBox = new St.BoxLayout({
-            style_class: 'pad2ps-dock-modules',
-            reactive: false,
-            y_align: Clutter.ActorAlign.END,
-            x_align: Clutter.ActorAlign.END,
+        this._trayBox = new St.BoxLayout({
+            orientation: this.actor.orientation,
+            style_class: 'pad2ps-tray',
         });
+        this.actor.add_child(this._trayBox);
+        this._buildTray();
+
+        if (this._settings.showDesktop) {
+            this._showDesktopButton = new St.Button({
+                style_class: 'pad2ps-show-desktop',
+                can_focus: true,
+            });
+            this._showDesktopButton.connect('clicked', () => showDesktop());
+            this.actor.add_child(this._showDesktopButton);
+        }
+    }
+
+    _separator() {
+        return new St.Widget({style_class: 'pad2ps-separator'});
+    }
+
+    _buildTray() {
+        const arrowSide = this._arrowSide();
+        this._trayBox.add_child(this._separator());
 
         if (this._settings.showSystemMonitor) {
-            this._monitor = new SystemMonitorModule(this._settings, this._bag);
-            this._addModule(this._monitor);
+            this._systemMonitor = new SystemMonitorButton(this._settings, {arrowSide});
+            this._trayBox.add_child(this._systemMonitor);
         }
+
+        if (this._settings.showClipboard) {
+            this._clipboard = new ClipboardButton(this._settings, {arrowSide});
+            this._trayBox.add_child(this._clipboard);
+        }
+
         if (this._settings.showKeyboardLayout) {
-            this._layout = new KeyboardLayoutIndicator();
-            this._addModule(this._layout);
+            this._keyboard = new KeyboardLayoutIndicator(this._settings);
+            this._trayBox.add_child(this._keyboard);
         }
+
         if (this._settings.showBattery) {
-            this._battery = new BatteryIndicator();
-            this._addModule(this._battery);
+            this._battery = new BatteryIndicator(this._settings);
+            this._trayBox.add_child(this._battery);
         }
+
         if (this._settings.showNotifications) {
-            this._notifications = new NotificationIndicator();
-            this._addModule(this._notifications);
+            this._notifications = new NotificationIndicator(this._settings);
+            this._trayBox.add_child(this._notifications);
         }
+
         if (this._settings.showTrash) {
-            this._trash = new TrashIndicator();
-            this._addModule(this._trash);
-        }
-        if (this._settings.showClock) {
-            this._clock = new ClockModule(this._settings, { onClick: () => this._toggleCalendar() });
-            this._addModule(this._clock);
-        }
-        if (this._settings.showTray) {
-            this._tray = new TrayButton();
-            this._addModule(this._tray);
-        }
-        if (this._settings.showPowerButton) {
-            this._power = new PowerButton();
-            this._addModule(this._power);
-        }
-        if (this._settings.showDesktopButton) {
-            this._desktop = new DesktopButton();
-            this._addModule(this._desktop);
+            this._trash = new TrashIndicator(this._settings, {arrowSide});
+            this._trayBox.add_child(this._trash);
         }
 
-        if (this._modulesBox.get_n_children() > 0) {
-            this._box.add_child(createSeparator('pad2ps-dock-separator'));
-            this._box.add_child(this._modulesBox);
-        }
-
-        this._applyStyle();
-    }
-
-    _addModule(module) {
-        if (!module)
-            return;
-        this._modules.push(module);
-        this._modulesBox.add_child(module.actor);
-    }
-
-    _destroyModules() {
-        for (const module of this._modules) {
-            try {
-                module.destroy();
-            } catch (error) {
-                console.warn(`[Pad2PS Dock] módulo: ${error.message}`);
-            }
-        }
-
-        this._modules = [];
-        this._monitor = null;
-        this._layout = null;
-        this._battery = null;
-        this._notifications = null;
-        this._trash = null;
-        this._power = null;
-        this._clock = null;
-        this._workspacePill = null;
-        this._tray = null;
-        this._desktop = null;
-    }
-
-    _toggleCalendar() {
-        try {
-            Main.panel.statusArea?.dateMenu?.menu?.toggle();
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] calendário: ${error.message}`);
-        }
-    }
-
-    _buildLauncherButton() {
-        const button = new St.BoxLayout({
-            style_class: 'pad2ps-launcher-button',
-            reactive: true,
-            track_hover: true,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        this._launcherIcon = new St.Icon({
-            style_class: 'pad2ps-launcher-icon',
-            icon_size: this._settings.launcherIconSize,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        const logo = this._logoGicon();
-        if (logo)
-            this._launcherIcon.set_gicon(logo);
-        else
-            this._launcherIcon.set_icon_name('view-app-grid-symbolic');
-
-        this._launcherLabel = new St.Label({
-            text: 'Aplicativos',
-            style_class: 'pad2ps-launcher-label',
-            visible: this._settings.showAppsLabel,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-
-        button.add_child(this._launcherIcon);
-        button.add_child(this._launcherLabel);
-
-        button.connect('button-press-event', (actor, event) => {
-            const mouseButton = event.get_button();
-            if (mouseButton === 1) {
-                this._launcher.toggle(button);
-                return Clutter.EVENT_STOP;
-            }
-            if (mouseButton === 3) {
-                this._openPreferences?.();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-
-        return button;
-    }
-
-    _logoGicon() {
-        const path = this._path ? `${this._path}/assets/pad2ps-dock.svg` : null;
-        if (!path)
-            return null;
-
-        const file = Gio.File.new_for_path(path);
-        return file.query_exists(null) ? new Gio.FileIcon({ file }) : null;
-    }
-
-    /* ------------------------------------------------------------- estilo */
-
-    _applyStyle() {
-        if (!this._box)
-            return;
-
-        const efficient = this._settings.isEfficient;
-        this._box.set_style_class_name(`pad2ps-dock ${efficient ? 'pad2ps-dock-efficient' : 'pad2ps-dock-fashion'}`);
-
-        const radius = efficient ? 0 : this._settings.borderRadius;
-        const background = rgba(
-            this._settings.backgroundColor,
-            this._settings.backgroundOpacity / 100
-        );
-
-        this._box.set_style(`background-color: ${background}; border-radius: ${radius}px;`);
-
-        if (this._appsBox)
-            this._appsBox.set_style(`spacing: ${this._settings.iconSpacing}px;`);
-
-        if (this._launcherIcon) {
-            this._launcherIcon.icon_size = this._settings.launcherIconSize;
-            this._launcherIcon.set_style(`color: ${this._settings.accentColor};`);
-        }
-        if (this._launcherLabel)
-            this._launcherLabel.visible = this._settings.showAppsLabel;
-
-        for (const item of this._items)
-            item.refreshIndicator();
-    }
-
-    _syncGeometry() {
-        if (!this._container)
-            return;
-
-        const monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor)
-            return;
-
-        const workArea = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
-        const efficient = this._settings.isEfficient;
-        const margin = efficient ? 0 : Math.min(this._settings.margin, Math.max(0, workArea.height - 96));
-
-        this._container.set_position(workArea.x, workArea.y);
-        this._container.set_size(workArea.width, Math.max(56, workArea.height - margin));
-
-        this._box.x_expand = efficient;
-        this._box.x_align = efficient ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER;
-
-        const height = this._box.height || Math.max(56, this._settings.iconSize + 24);
-        this._intellihide?.updateGeometry({
-            x: workArea.x,
-            y: workArea.y + workArea.height - height,
-            width: workArea.width,
-            height,
-        });
-    }
-
-    /* ---------------------------------------------------------- aplicativos */
-
-    _destroyItems() {
-        for (const item of this._items)
-            item.destroy();
-        this._items = [];
-        this._hovered = null;
-    }
-
-    _rebuildApps() {
-        if (!this._appsBox)
-            return;
-
-        this._destroyItems();
-
-        let child;
-        while ((child = this._appsBox.get_first_child()))
-            child.destroy();
-
-        const favorites = AppFavorites.getAppFavorites();
-        let pinned = [];
-        try {
-            pinned = favorites.getFavorites().filter(app => app !== null);
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] favoritos: ${error.message}`);
-        }
-
-        const pinnedIds = new Set(pinned.map(app => app.get_id()));
-        for (const app of pinned)
-            this._addItem(app);
-
-        let running = [];
-        if (this._settings.showRunningApps) {
-            running = this._catalog.apps.filter(app => {
-                if (pinnedIds.has(app.get_id()))
-                    return false;
-                try {
-                    return app.state === Shell.AppState.RUNNING;
-                } catch {
-                    return false;
-                }
+        if (this._settings.quickToggles) {
+            this._quickToggles = new QuickToggles(this._settings, {
+                onPower: () => this._openQuickSettings(),
             });
+            this._trayBox.add_child(this._quickToggles);
         }
 
-        if (pinned.length > 0 && running.length > 0 && this._settings.showPinnedRunningSeparator)
-            this._appsBox.add_child(createSeparator('pad2ps-dock-apps-separator'));
+        if (this._settings.showClock) {
+            this._clock = new ClockButton(this._settings, {arrowSide});
+            this._trayBox.add_child(this._clock);
+        }
 
-        for (const app of running)
-            this._addItem(app);
-
-        this._syncIndicators();
+        if (this._settings.showPowerButton) {
+            this._powerButton = new St.Button({
+                style_class: 'pad2ps-indicator pad2ps-power-button',
+                can_focus: true,
+                child: new St.Icon({icon_name: 'system-shutdown-symbolic', icon_size: 16}),
+            });
+            this._powerButton.connect('clicked', () => this._powerOverlay?.toggle());
+            this._trayBox.add_child(this._powerButton);
+        }
     }
 
-    _addItem(app) {
-        const item = new DockItem(app, this._settings, {
-            onHover: hovered => this._onItemHover(hovered),
-            onLeave: () => this._resetHover(),
-            onActivate: () => this._resetHover(),
-        });
-        this._items.push(item);
-        this._appsBox.add_child(item.actor);
+    _openQuickSettings() {
+        try {
+            Main.panel.statusArea.quickSettings?.menu?.toggle();
+        } catch (e) {
+            /* quick settings indisponível */
+        }
     }
 
-    _syncIndicators() {
-        for (const item of this._items) {
-            let running = false;
-            let focused = false;
+    _arrowSide() {
+        switch (this.position) {
+        case 'top':
+            return St.Side.TOP;
+        case 'left':
+            return St.Side.LEFT;
+        case 'right':
+            return St.Side.RIGHT;
+        case 'bottom':
+        default:
+            return St.Side.BOTTOM;
+        }
+    }
 
+    /* ------------------------------------------------------------- apps */
+    _syncApps() {
+        const pinned = this._settings.pinnedApps;
+        const running = [];
+        for (const app of this._catalog.apps) {
+            if (!app.app)
+                continue;
+            let windows = [];
             try {
-                const windows = item.app.get_windows().filter(window => !window.is_skip_taskbar());
-                running = windows.length > 0;
-                focused = windows.some(window => window.has_focus());
-            } catch {
-                /* app sem janelas consultáveis */
+                windows = app.app.get_windows();
+            } catch (e) {
+                windows = [];
             }
-
-            item.updateState(running, focused);
+            if (windows.length > 0 && !pinned.includes(app.id))
+                running.push(app);
         }
+
+        const entries = [];
+        for (const id of pinned) {
+            const entry = this._catalog.lookup(id);
+            if (entry?.app)
+                entries.push({entry, pinned: true});
+        }
+        for (const entry of running)
+            entries.push({entry, pinned: false});
+
+        const previous = new Map(this._apps);
+        this._apps.clear();
+
+        while (this._appsBox.get_first_child())
+            this._appsBox.remove_child(this._appsBox.get_first_child());
+
+        for (const {entry, pinned: isPinned} of entries) {
+            const existing = previous.get(entry.id);
+            if (existing) {
+                existing.setPinned(isPinned);
+                this._appsBox.add_child(existing);
+                this._apps.set(entry.id, existing);
+                previous.delete(entry.id);
+                continue;
+            }
+            const button = new AppButton(entry, {
+                settings: this._settings,
+                iconSize: this.iconSize,
+                orientation: this.actor.orientation,
+                isPinned,
+                onDragMove: (item, x, y) => this._onAppDragMove(item, x, y),
+                onDragEnd: () => this._savePinnedOrder(),
+            });
+            this._appsBox.add_child(button);
+            this._apps.set(entry.id, button);
+        }
+
+        for (const leftover of previous.values())
+            leftover.destroy();
+
+        this._scheduleGeometry();
     }
 
-    _scheduleRebuild() {
-        if (this._rebuildId)
+    _updateStates() {
+        for (const button of this._apps.values())
+            button.updateState();
+    }
+
+    _onAppDragMove(button, x, y) {
+        const children = this._appsBox.get_children();
+        const current = children.indexOf(button);
+        if (current < 0)
             return;
 
-        this._rebuildId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, REBUILD_DEBOUNCE_MS, () => {
-            this._rebuildId = 0;
-            this._rebuildApps();
+        let target = current;
+        for (let index = 0; index < children.length; index++) {
+            const child = children[index];
+            if (child === button)
+                continue;
+            const [childX, childY] = child.get_transformed_position();
+            const middle = this.isHorizontal
+                ? childX + child.width / 2
+                : childY + child.height / 2;
+            const value = this.isHorizontal ? x : y;
+            if (value < middle) {
+                target = index;
+                break;
+            }
+            target = index;
+        }
+        if (target !== current)
+            this._appsBox.set_child_at_index(button, target);
+    }
+
+    _savePinnedOrder() {
+        const order = [];
+        for (const child of this._appsBox.get_children()) {
+            if (child instanceof AppButton && child.pinned)
+                order.push(child.entry.id);
+        }
+        const current = this._settings.pinnedApps;
+        if (order.length && order.join(',') !== current.join(','))
+            this._settings.setPinnedApps(order);
+    }
+
+    /* --------------------------------------------------------- chrome */
+    _addChrome() {
+        if (this._chromeAdded)
+            return;
+        const efficient = this._settings.dockMode === 'efficient';
+        Main.layoutManager.addChrome(this.actor, {
+            affectsStruts: efficient,
+            trackFullscreen: true,
+        });
+        this._chromeAdded = true;
+    }
+
+    _removeChrome() {
+        if (!this._chromeAdded)
+            return;
+        try {
+            Main.layoutManager.removeChrome(this.actor);
+        } catch (e) {
+            /* já removido */
+        }
+        this._chromeAdded = false;
+    }
+
+    /** Vidro fosco original do DDE: cor nativa + opacidade configurada. */
+    _applyGlass() {
+        const rgb = this._theme.isDark ? '30, 32, 38' : '240, 242, 245';
+        const alpha = Math.max(0.30, Math.min(1.0, this._settings.dockOpacity));
+        this.actor.set_style(
+            `background-color: rgba(${rgb}, ${alpha}); ` +
+            'border-width: 1px; border-style: solid; border-color: rgba(255, 255, 255, 0.22);');
+    }
+
+    _applyBlur() {
+        if (this._blurEffect) {
+            try {
+                this.actor.remove_effect(this._blurEffect);
+            } catch (e) {
+                /* ignore */
+            }
+            this._blurEffect = null;
+        }
+        if (this._settings.dockBlur)
+            this._blurEffect = addBlurEffect(this.actor, 28);
+    }
+
+    /* ------------------------------------------------------ geometry */
+    _scheduleGeometry() {
+        if (this._layoutId)
+            return;
+        this._layoutId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._layoutId = 0;
+            this._updateGeometry();
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    /* --------------------------------------------------------------- zoom */
-
-    _onItemHover(item) {
-        this._hovered = item;
-        const index = this._items.indexOf(item);
-        if (index < 0)
+    _updateGeometry() {
+        if (this._destroyed || this._updatingGeometry)
+            return;
+        const monitor = this.monitor;
+        if (!monitor)
             return;
 
-        const factor = this._settings.hoverZoom ? this._settings.hoverZoomFactor : 1;
+        this._updatingGeometry = true;
+        try {
+            const fashion = this._settings.dockMode === 'fashion';
+            const horizontal = this.isHorizontal;
+            const thickness = fashion
+                ? this.iconSize + 16
+                : DDE.effectiveHeight;
+            const margin = fashion ? DDE.fashionMargin : 0;
 
-        this._items.forEach((other, position) => {
-            const distance = Math.abs(position - index);
-            const influence = HOVER_FALLOFF[distance] ?? 0;
-            other.setHover(1 + (factor - 1) * influence);
+            // Tamanho primeiro: a posição depende dele.
+            if (horizontal) {
+                this.actor.set_height(thickness);
+                if (fashion) {
+                    const natural = this.actor.get_preferred_width(-1)[1];
+                    this.actor.set_width(Math.max(natural, 60));
+                } else {
+                    this.actor.set_width(monitor.width);
+                }
+            } else {
+                this.actor.set_width(thickness);
+                if (fashion) {
+                    const natural = this.actor.get_preferred_height(-1)[1];
+                    this.actor.set_height(Math.max(natural, 60));
+                } else {
+                    this.actor.set_height(monitor.height);
+                }
+            }
+
+            const width = this.actor.width;
+            const height = this.actor.height;
+            let x = monitor.x;
+            let y = monitor.y;
+
+            switch (this.position) {
+            case 'top':
+                x = monitor.x + Math.round((monitor.width - width) / 2);
+                y = monitor.y + margin;
+                break;
+            case 'left':
+                x = monitor.x + margin;
+                y = monitor.y + Math.round((monitor.height - height) / 2);
+                break;
+            case 'right':
+                x = monitor.x + monitor.width - width - margin;
+                y = monitor.y + Math.round((monitor.height - height) / 2);
+                break;
+            case 'bottom':
+            default:
+                x = monitor.x + Math.round((monitor.width - width) / 2);
+                y = monitor.y + monitor.height - height - margin;
+                break;
+            }
+
+            // Nunca permite sair do monitor.
+            x = Math.max(monitor.x, Math.min(x, monitor.x + monitor.width - width));
+            y = Math.max(monitor.y, Math.min(y, monitor.y + monitor.height - height));
+            this.actor.set_position(x, y);
+        } finally {
+            this._updatingGeometry = false;
+        }
+    }
+
+    geometry() {
+        const [x, y] = this.actor.get_transformed_position();
+        return {x, y, width: this.actor.width, height: this.actor.height};
+    }
+
+    _setupIntellihide() {
+        this._intellihide = new Intellihide({
+            actor: this.actor,
+            monitorIndex: this._monitorIndex,
+            getGeometry: () => this.geometry(),
+            getPosition: () => this.position,
         });
+        this._intellihide.setMode(this._settings.dockHideMode);
     }
 
-    _resetHover() {
-        this._hovered = null;
-        for (const item of this._items)
-            item.setHover(1);
-    }
-
-    /* ------------------------------------------------------------- sinais */
-
+    /* --------------------------------------------------------- signals */
     _connectSignals() {
-        const settings = this._settings.gsettings;
-
-        for (const key of ['dock-mode', 'show-clock', 'show-tray', 'show-desktop-button', 'show-workspace-pill',
-            'show-system-monitor', 'monitor-interval', 'show-battery', 'show-keyboard-layout',
-            'show-notifications', 'show-trash', 'show-power-button'])
-            this._bag.signal(settings, `changed::${key}`, () => this._buildContent());
-
-        this._bag.signal(settings, 'changed::intellihide-mode', () => {
-            this._intellihide?.setMode(this._settings.intellihideMode);
+        const shellAppSystem = Shell.AppSystem.get_default();
+        this._signals.push({
+            source: shellAppSystem,
+            id: shellAppSystem.connect('app-state-changed', () => {
+                this._syncApps();
+                this._updateStates();
+            }),
         });
 
-        for (const key of ['background-color', 'background-opacity', 'border-radius', 'accent-color',
-            'icon-spacing', 'show-apps-label', 'launcher-icon-size'])
-            this._bag.signal(settings, `changed::${key}`, () => this._applyStyle());
-
-        this._bag.signal(settings, 'changed::icon-size', () => {
-            for (const item of this._items)
-                item.setIconSize(this._settings.iconSize);
-            this._applyStyle();
-            this._syncGeometry();
+        this._signals.push({
+            source: this.actor,
+            id: this.actor.connect('notify::width', () => this._scheduleGeometry()),
+        });
+        this._signals.push({
+            source: this.actor,
+            id: this.actor.connect('notify::height', () => this._scheduleGeometry()),
+        });
+        this._signals.push({
+            source: Main.layoutManager,
+            id: Main.layoutManager.connect('monitors-changed', () => this._scheduleGeometry()),
         });
 
-        for (const key of ['indicator-style', 'show-pinned-running-separator', 'show-running-apps'])
-            this._bag.signal(settings, `changed::${key}`, () => this._rebuildApps());
+        const keys = [
+            'dock-hide-mode', 'show-desktop', 'dock-icon-size',
+            'dock-opacity', 'dock-blur', 'pinned-apps',
+        ];
+        for (const key of keys) {
+            this._signals.push({
+                source: this._settings,
+                id: this._settings.connect(key, () => this._onSettingChanged(key)),
+            });
+        }
+    }
 
-        this._bag.signal(Main.layoutManager, 'monitors-changed', () => this._syncGeometry());
+    _onSettingChanged(key) {
+        switch (key) {
+        case 'dock-hide-mode':
+            this._intellihide?.setMode(this._settings.dockHideMode);
+            break;
+        case 'dock-icon-size':
+            for (const button of this._apps.values())
+                button.setIconSize(this.iconSize);
+            this._scheduleGeometry();
+            break;
+        case 'dock-opacity':
+        case 'dock-blur':
+            this._applyBlur();
+            this._updateOpacity();
+            break;
+        case 'pinned-apps':
+            this._syncApps();
+            break;
+        default:
+            break;
+        }
+    }
 
-        this._bag.signal(Main.overview, 'showing', () => this._container?.hide());
-        this._bag.signal(Main.overview, 'hidden', () => this._container?.show());
+    _updateOpacity() {
+        this._applyGlass();
+    }
 
-        this._bag.signal(global.display, 'notify::focus-window', () => this._syncIndicators());
+    /* --------------------------------------------------------- refresh */
+    setMode() {
+        const fashion = this._settings.dockMode === 'fashion';
+        this.actor.remove_style_class_name('pad2ps-fashion');
+        this.actor.remove_style_class_name('pad2ps-efficient');
+        this.actor.add_style_class_name(fashion ? 'pad2ps-fashion' : 'pad2ps-efficient');
+        this._removeChrome();
+        this._addChrome();
+        this._scheduleGeometry();
+    }
 
-        const appSystem = Shell.AppSystem.get_default();
-        this._bag.signal(appSystem, 'app-state-changed', () => this._scheduleRebuild());
-        this._bag.signal(appSystem, 'installed-changed', () => {
-            this._catalog.invalidate();
-            this._scheduleRebuild();
-        });
+    setPosition() {
+        this.actor.orientation = this.isHorizontal
+            ? Clutter.Orientation.HORIZONTAL
+            : Clutter.Orientation.VERTICAL;
+        this.actor.remove_style_class_name('pad2ps-horizontal');
+        this.actor.remove_style_class_name('pad2ps-vertical');
+        this.actor.add_style_class_name(this.isHorizontal
+            ? 'pad2ps-horizontal'
+            : 'pad2ps-vertical');
+        this._appsBox.orientation = this.actor.orientation;
+        this._trayBox.orientation = this.actor.orientation;
+        this._scheduleGeometry();
+    }
 
-        this._bag.signal(AppFavorites.getAppFavorites(), 'changed', () => this._scheduleRebuild());
+    setMonitor(index) {
+        this._monitorIndex = index;
+        this._intellihide?.setMonitor(index);
+        this._scheduleGeometry();
+    }
+
+    rebuild() {
+        this._removeChrome();
+        for (const child of [...this.actor.get_children()]) {
+            this.actor.remove_child(child);
+            child.destroy();
+        }
+        this._apps.clear();
+        this._systemMonitor = null;
+        this._clipboard = null;
+        this._keyboard = null;
+        this._battery = null;
+        this._notifications = null;
+        this._trash = null;
+        this._quickToggles = null;
+        this._clock = null;
+        this._powerButton = null;
+        this._build();
+        this._addChrome();
+        this._scheduleGeometry();
+    }
+
+    destroy() {
+        this._destroyed = true;
+        if (this._layoutId) {
+            GLib.source_remove(this._layoutId);
+            this._layoutId = 0;
+        }
+        for (const {source, id} of this._signals) {
+            try {
+                source.disconnect(id);
+            } catch (e) {
+                /* ignore */
+            }
+        }
+        this._signals = [];
+        this._theme.disconnect(this._themeListener);
+        this._intellihide?.destroy();
+        this._intellihide = null;
+        this._removeChrome();
+        for (const child of [...this.actor.get_children()]) {
+            this.actor.remove_child(child);
+            child.destroy();
+        }
+        this._apps.clear();
+        this.actor.destroy();
+        this.actor = null;
     }
 }

@@ -1,260 +1,191 @@
-/*
- * Pad2PS Dock — catálogo de aplicativos e categorias.
- *
- * As categorias vêm do `applications.menu` de verdade (gi://GMenu), como no
- * dde-launchpad. Se o GMenu não estiver disponível na máquina, montamos as
- * categorias a partir de `X-GNOME-Categories`/`Categories` dos .desktop, para a
- * interface nunca aparecer vazia.
- *
- * GPL-3.0-or-later.
- */
+// Catálogo de aplicativos via GMenu (applications.menu) + Shell.AppSystem,
+// com categorias originais do menu e lista de arquivos recentes.
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GMenu from 'gi://GMenu';
 import Shell from 'gi://Shell';
 
-const ITEM_ENTRY = GMenu.TreeItemType?.ENTRY ?? 0;
-const ITEM_DIRECTORY = GMenu.TreeItemType?.DIRECTORY ?? 1;
-const ITEM_INVALID = GMenu.TreeItemType?.INVALID ?? -1;
+const RECENT_MAX = 24;
 
-/** Nomes amigáveis para o modo de emergência (sem GMenu). */
-const CATEGORY_FALLBACK_NAMES = {
-    AudioVideo: 'Som e vídeo',
-    Audio: 'Som',
-    Video: 'Vídeo',
-    Development: 'Desenvolvimento',
-    Education: 'Educação',
-    Game: 'Jogos',
-    Graphics: 'Gráficos',
-    Network: 'Internet',
-    Office: 'Escritório',
-    Science: 'Ciência',
-    System: 'Sistema',
-    Settings: 'Configurações',
-    Utility: 'Utilitários',
-};
-
-/** Remove acentos e caixa para buscas tolerantes ("video" acha "Vídeo"). */
-export function fold(text) {
-    return String(text ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
+function humanizeMenuId(menuId) {
+    const slug = String(menuId || '').split('.').pop().split('-').pop();
+    if (!slug)
+        return 'Outros';
+    return slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 
-function appName(app) {
-    try {
-        return app.get_name() ?? '';
-    } catch {
-        return '';
-    }
+function decodeEntities(text) {
+    return text
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'");
 }
 
 export class AppCatalog {
     constructor() {
-        this._apps = null;
-        this._categories = null;
+        this._appSystem = Shell.AppSystem.get_default();
+        this._apps = [];
+        this._categories = [];
+        this._byId = new Map();
+        this._loadedFromMenu = false;
+        this.reload();
     }
 
-    invalidate() {
-        this._apps = null;
-        this._categories = null;
-    }
-
-    /** Aplicativos instalados e visíveis, em ordem alfabética. */
     get apps() {
-        if (this._apps)
-            return this._apps;
-
-        const seen = new Set();
-        const result = [];
-        for (const app of this._installed()) {
-            const id = app.get_id();
-            if (!id || seen.has(id))
-                continue;
-            seen.add(id);
-            result.push(app);
-        }
-
-        result.sort((a, b) => appName(a).localeCompare(appName(b), 'pt_BR', { sensitivity: 'base' }));
-        this._apps = result;
-        return result;
+        return this._apps;
     }
 
-    _installed() {
-        const system = Shell.AppSystem.get_default();
-        try {
-            const apps = system.get_installed();
-            if (apps?.length)
-                return apps.filter(app => this._isVisible(app));
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] get_installed falhou: ${error.message}`);
-        }
-
-        const fallback = [];
-        for (const info of Gio.AppInfo.get_all()) {
-            if (!info.should_show())
-                continue;
-            const app = system.lookup_app(info.get_id());
-            if (app && this._isVisible(app))
-                fallback.push(app);
-        }
-        return fallback;
-    }
-
-    _isVisible(app) {
-        try {
-            if (app.is_window_backed())
-                return false;
-            const info = app.get_app_info();
-            return info ? info.should_show() : true;
-        } catch {
-            return false;
-        }
-    }
-
-    lookup(id) {
-        return Shell.AppSystem.get_default().lookup_app(id);
-    }
-
-    /** Busca por nome, palavras-chave e executável. */
-    search(text) {
-        const query = fold(text);
-        if (!query)
-            return this.apps;
-
-        return this.apps.filter(app => {
-            if (fold(appName(app)).includes(query))
-                return true;
-
-            try {
-                const info = app.get_app_info();
-                const keywords = info?.get_keywords?.() ?? [];
-                if (keywords.some(keyword => fold(keyword).includes(query)))
-                    return true;
-
-                const executable = info?.get_executable?.() ?? '';
-                return fold(executable).includes(query);
-            } catch {
-                return false;
-            }
-        });
-    }
-
-    /**
-     * Categorias reais: [{ name, apps }].
-     * Sempre devolve uma lista nova; cacheada até `invalidate()`.
-     */
     get categories() {
-        if (this._categories)
-            return this._categories;
-
-        this._categories = this._fromGMenu() ?? this._fromDesktopFiles();
-        this._categories = this._categories
-            .filter(category => category.apps.length > 0)
-            .sort((a, b) => a.name.localeCompare(b.name, 'pt_BR', { sensitivity: 'base' }));
         return this._categories;
     }
 
-    _fromGMenu() {
+    get loadedFromMenu() {
+        return this._loadedFromMenu;
+    }
+
+    lookup(appId) {
+        return this._byId.get(appId) ?? null;
+    }
+
+    reload() {
+        this._apps = [];
+        this._byId.clear();
+        this._categories = [];
+
+        if (this._loadFromMenu())
+            this._loadedFromMenu = true;
+        else
+            this._loadFromAppInfo();
+    }
+
+    _entry(appInfo, category) {
+        const id = appInfo.get_id();
+        if (!id || this._byId.has(id))
+            return;
+        const app = this._appSystem.lookup_app(id);
+        const entry = {
+            id,
+            name: app ? app.get_name() : appInfo.get_name(),
+            description: appInfo.get_description() ?? '',
+            keywords: (appInfo.get_keywords?.() ?? []).join(' '),
+            icon: appInfo.get_icon(),
+            app,
+            category,
+        };
+        this._apps.push(entry);
+        this._byId.set(id, entry);
+    }
+
+    _loadFromMenu() {
         let tree;
         try {
-            tree = GMenu.Tree.new('applications.menu', 0);
+            tree = GMenu.Tree.new('applications.menu', GMenu.TreeFlags.SORT_DISPLAY_NAME);
             tree.load_sync();
-        } catch (error) {
-            console.warn(`[Pad2PS Dock] GMenu indisponível: ${error.message}`);
-            return null;
+        } catch (e) {
+            log('Pad2PS: GMenu indisponível, usando Gio.AppInfo');
+            return false;
         }
 
-        const known = new Map(this.apps.map(app => [app.get_id(), app]));
-        const categories = [];
+        const root = tree.get_root_directory();
+        const buckets = new Map();
 
-        let root;
-        try {
-            root = tree.get_root_directory();
-        } catch {
-            return null;
-        }
-
-        let guard = 0;
-        const iter = root.iter();
-        let type;
-        while ((type = iter.next()) !== ITEM_INVALID && guard++ < 256) {
-            if (type !== ITEM_DIRECTORY)
-                continue;
-
-            let directory;
-            try {
-                directory = iter.get_directory();
-            } catch {
-                continue;
-            }
-
-            const apps = [];
-            const seen = new Set();
-            const walk = dir => {
-                let inner = 0;
-                const sub = dir.iter();
-                let subType;
-                while ((subType = sub.next()) !== ITEM_INVALID && inner++ < 1024) {
-                    if (subType === ITEM_ENTRY) {
-                        let id;
-                        try {
-                            id = sub.get_entry().get_desktop_file_id();
-                        } catch {
-                            continue;
-                        }
-                        const app = known.get(id);
-                        if (app && !seen.has(id)) {
-                            seen.add(id);
-                            apps.push(app);
-                        }
-                    } else if (subType === ITEM_DIRECTORY) {
-                        try {
-                            walk(sub.get_directory());
-                        } catch {
-                            /* diretório ilegível */
-                        }
-                    }
+        const walk = (directory, category) => {
+            const iter = directory.iter();
+            let type = GMenu.TreeItemType.INVALID;
+            while ((type = iter.next()) !== GMenu.TreeItemType.INVALID) {
+                if (type === GMenu.TreeItemType.ENTRY) {
+                    const entry = iter.get_entry();
+                    const info = entry?.get_app_info?.() ?? entry?.get_app?.();
+                    if (info)
+                        this._entry(info, category);
+                } else if (type === GMenu.TreeItemType.DIRECTORY) {
+                    const sub = iter.get_directory();
+                    if (!sub)
+                        continue;
+                    const label = sub.get_name?.() || humanizeMenuId(sub.get_menu_id());
+                    walk(sub, label);
                 }
-            };
-            walk(directory);
-
-            let name = '';
-            try {
-                name = directory.get_name() ?? '';
-            } catch {
-                name = '';
             }
-            if (name && apps.length)
-                categories.push({ name, apps });
-        }
+        };
 
-        return categories.length ? categories : null;
+        walk(root, 'Todos');
+
+        for (const app of this._apps) {
+            const list = buckets.get(app.category) ?? [];
+            list.push(app);
+            buckets.set(app.category, list);
+        }
+        this._categories = [...buckets.entries()]
+            .map(([name, apps]) => ({name, apps}))
+            .sort((a, b) => {
+                if (a.name === 'Todos')
+                    return -1;
+                if (b.name === 'Todos')
+                    return 1;
+                return a.name.localeCompare(b.name);
+            });
+
+        this._apps.sort((a, b) => a.name.localeCompare(b.name));
+        return this._apps.length > 0;
     }
 
-    _fromDesktopFiles() {
-        const groups = new Map();
-        for (const app of this.apps) {
-            let main = 'Outros';
-            try {
-                const raw = app.get_app_info()?.get_categories?.() ?? '';
-                const first = raw.split(';').find(Boolean);
-                if (first)
-                    main = CATEGORY_FALLBACK_NAMES[first] ?? first;
-            } catch {
-                /* sem categorias */
+    _loadFromAppInfo() {
+        for (const info of Gio.AppInfo.get_all()) {
+            if (!info.should_show())
+                continue;
+            this._entry(info, 'Todos');
+        }
+        this._apps.sort((a, b) => a.name.localeCompare(b.name));
+        this._categories = [{name: 'Todos', apps: this._apps}];
+    }
+
+    /** Filtro por nome, descrição, palavras-chave e id. */
+    find(query) {
+        const needle = query.trim().toLowerCase();
+        if (!needle)
+            return this._apps;
+        const terms = needle.split(/\s+/);
+        return this._apps.filter(app => {
+            const haystack = `${app.name} ${app.description} ${app.keywords} ${app.id}`.toLowerCase();
+            return terms.every(term => haystack.includes(term));
+        });
+    }
+}
+
+/** Arquivos recentes do XBEL (~/.local/share/recently-used.xbel). */
+export function readRecentFiles(callback) {
+    const path = GLib.build_filenamev([GLib.get_user_data_dir(), 'recently-used.xbel']);
+    const file = Gio.File.new_for_path(path);
+
+    file.load_contents_async(null, (source, result) => {
+        let entries = [];
+        try {
+            const [, contents] = source.load_contents_finish(result);
+            const text = new TextDecoder('utf-8').decode(contents);
+            const regex = /<bookmark href="([^"]+)"([^>]*)>/g;
+            let match;
+            while ((match = regex.exec(text)) !== null && entries.length < RECENT_MAX) {
+                const uri = decodeEntities(match[1]);
+                if (!uri.startsWith('file://'))
+                    continue;
+                const modified = /modified="([^"]+)"/.exec(match[2]);
+                entries.push({
+                    uri,
+                    name: decodeURIComponent(uri.split('/').pop() || uri),
+                    modified: modified ? modified[1] : '',
+                });
             }
-            if (!groups.has(main))
-                groups.set(main, []);
-            groups.get(main).push(app);
+        } catch (e) {
+            // Sem histórico recente ou arquivo ilegível: segue vazio.
         }
-        return [...groups].map(([name, apps]) => ({ name, apps }));
-    }
+        callback(entries);
+    });
+}
 
-    /** Apps em uma categoria pelo nome; lista vazia se não existir. */
-    appsInCategory(name) {
-        return this.categories.find(category => category.name === name)?.apps ?? [];
-    }
+export function parentUri(uri) {
+    const index = uri.lastIndexOf('/');
+    return index > 7 ? uri.slice(0, index) : uri;
 }

@@ -1,6 +1,6 @@
 {
   "name": "Pad2PS Dock",
-  "description": "Dock do ecossistema Pad2PS para o GNOME Shell, reconstruída do zero com arquitetura inspirada no DDE (Deepin).\\n\\nRecursos:\\n• Dois modos de dock: Deepin Fashion (cápsula flutuante com cantos arredondados) e Deepin Efficient (barra contínua)\\n• Monitor de sistema embutido: CPU e RAM em tempo real de /proc, popover com barras de CPU, memória e rede e processos com encerrar\\n• Busca unificada estilo Grand Search: aplicativos, arquivos recentes, configurações, cálculos e web\\n• Overlay de energia translúcido com botões circulares em #f86999 (desligar, reiniciar, suspender, bloquear, sair)\\n• Indicadores rápidos: layout de teclado, bateria (UPower), notificações, lixeira com contagem e botão de energia\\n• Ocultação inteligente (intellihide) em três modos, popover de calendário no relógio\\n• Menu de aplicativos em três estilos: Deepin Launchpad, Deepin Fullscreen e Windows 7 (duas colunas)\\n• Paleta #14141e com acentos #f86999\\n\\nInspirado visual e arquiteturalmente em dde-dock, dde-launcher, dde-launchpad, dde-grand-search, deepin-system-monitor e dde-session-ui (GPL-3.0).",
+  "description": "Porta fiel do Deepin Desktop Environment (DDE) para o GNOME Shell 51 — dock Fashion flutuante e Efficient, menu de aplicativos Deepin, Grand Search, monitor de sistema, clipboard, calendário, overlay de energia e plugin de sessão.\\n\\nRecursos:\\n• Dock dde-dock com cápsula flutuante (18px, margem 10px) ou barra contínua de 40px, ancorada na borda inferior/superior/esquerda/direita e recalculada em monitors-changed\\n• Exibição apenas no monitor principal ou em todos os monitores, com uma instância por monitor\\n• Ocultação Sempre visível / Inteligente / Auto-ocultar, como no dde-dock\\n• Menu de aplicativos em dois modos: Deepin Tela Cheia (dde-launcher) e Deepin Janela Compacta 610×480 (dde-launchpad), com categorias GMenu e grade paginada\\n• Busca unificada (dde-grand-search) em Aplicativos, Arquivos recentes, Configurações, Cálculos e Web\\n• Pré-visualização rápida (dde-file-manager) com miniatura, trecho e metadados\\n• Monitor de sistema (deepin-system-monitor) com barras de CPU/RAM e processos encerráveis\\n• Área de transferência (dde-clipboard), calendário (dde-calendar), lixeira, teclado, bateria UPower e notificações\\n• Overlay de energia (dde-session-ui) com desligar, reiniciar, suspender, bloquear e encerrar sessão\\n• Visual Deepin original: vidro rgba(240,242,245,.80) / rgba(30,32,38,.80), borda rgba(255,255,255,.22), acento #0081ff\\n\\nBaseado em dde-dock, dde-launcher, dde-launchpad, deepin-system-monitor, dde-grand-search, dde-session-ui, dde-clipboard, dde-file-manager, dde-calendar e dde-network-core (GPL-3.0).",
   "uuid": "pad2ps-dock@rbtswift",
   "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
   "shell-version": [
@@ -13,6 +13,6 @@
     "51"
   ],
   "url": "https://github.com/RbtSwift/Pad2PS-Dock",
-  "version-name": "2.1.1",
-  "version": 18
+  "version-name": "3.0.0",
+  "version": 19
 }

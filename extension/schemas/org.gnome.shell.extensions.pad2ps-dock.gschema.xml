@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.pad2ps-dock" path="/org/gnome/shell/extensions/pad2ps-dock/">
 
-    <key name="settings-version" type="s">
-      <default>''</default>
-      <summary>Versão da migração de configurações</summary>
-      <description>Interno. Guarda a versão que já resetou as chaves para os padrões novos, para que valores herdados da base antiga não voltem a sobrescrever o layout reconstruído.</description>
+  <!-- ===================================================== dock (dde-dock) -->
+  <schema id="org.gnome.shell.extensions.pad2ps-dock" path="/org/gnome/shell/extensions/pad2ps-dock/">
+    <key name="settings-version" type="i">
+      <default>3</default>
+      <summary>Internal settings version</summary>
+      <description>Usada apenas para migrações internas.</description>
     </key>
 
     <key name="dock-mode" type="s">
@@ -14,210 +15,214 @@
         <choice value="efficient"/>
       </choices>
       <default>'fashion'</default>
-      <summary>Modo da dock</summary>
-      <description>fashion: cápsula flutuante com cantos arredondados (Deepin Fashion). efficient: barra contínua de ponta a ponta (Deepin Efficient).</description>
+      <summary>Dock display mode</summary>
+      <description>Fashion (floating capsule, like the Deepin dock) or Efficient (full-width bar).</description>
     </key>
 
-    <key name="icon-size" type="i">
-      <range min="24" max="96"/>
-      <default>44</default>
-      <summary>Tamanho dos ícones</summary>
-      <description>Lado do ícone do aplicativo na dock, em pixels.</description>
-    </key>
-
-    <key name="icon-spacing" type="i">
-      <range min="0" max="32"/>
-      <default>8</default>
-      <summary>Espaçamento entre ícones</summary>
-    </key>
-
-    <key name="dock-margin" type="i">
-      <range min="0" max="64"/>
-      <default>10</default>
-      <summary>Margem da borda</summary>
-      <description>Distância entre a cápsula flutuante e a borda inferior da tela. Ignorada no modo Efficient.</description>
-    </key>
-
-    <key name="border-radius" type="i">
-      <range min="0" max="40"/>
-      <default>14</default>
-      <summary>Raio dos cantos</summary>
-      <description>Raio da cápsula no modo Fashion. O modo Efficient usa sempre 0.</description>
-    </key>
-
-    <key name="background-color" type="s">
-      <default>'#14141e'</default>
-      <summary>Cor de fundo</summary>
-    </key>
-
-    <key name="background-opacity" type="i">
-      <range min="20" max="100"/>
-      <default>96</default>
-      <summary>Opacidade do fundo</summary>
-    </key>
-
-    <key name="accent-color" type="s">
-      <default>'#f86999'</default>
-      <summary>Cor de destaque</summary>
-      <description>Cor dos indicadores de janela, brilhos de foco e realces.</description>
-    </key>
-
-    <key name="hover-zoom" type="b">
-      <default>true</default>
-      <summary>Ampliar ícones ao passar o mouse</summary>
-    </key>
-
-    <key name="hover-zoom-factor" type="d">
-      <range min="1.0" max="2.0"/>
-      <default>1.35</default>
-      <summary>Fator de ampliação</summary>
-    </key>
-
-    <key name="indicator-style" type="s">
+    <key name="dock-position" type="s">
       <choices>
-        <choice value="dot"/>
-        <choice value="dash"/>
-        <choice value="line"/>
-        <choice value="none"/>
+        <choice value="bottom"/>
+        <choice value="top"/>
+        <choice value="left"/>
+        <choice value="right"/>
       </choices>
-      <default>'dash'</default>
-      <summary>Estilo do indicador de janela aberta</summary>
+      <default>'bottom'</default>
+      <summary>Screen edge</summary>
+      <description>Borda da tela onde a dock é ancorada.</description>
     </key>
 
-    <key name="show-pinned-running-separator" type="b">
-      <default>true</default>
-      <summary>Separador entre fixados e abertos</summary>
-    </key>
-
-    <key name="show-clock" type="b">
-      <default>true</default>
-      <summary>Mostrar relógio</summary>
-    </key>
-
-    <key name="show-workspace-pill" type="b">
-      <default>true</default>
-      <summary>Mostrar pílula de áreas de trabalho</summary>
-      <description>Exibida apenas no modo Efficient, à esquerda dos aplicativos.</description>
-    </key>
-
-    <key name="show-tray" type="b">
-      <default>true</default>
-      <summary>Mostrar bandeja do sistema</summary>
-      <description>Botão que abre as Configurações Rápidas do GNOME.</description>
-    </key>
-
-    <key name="show-desktop-button" type="b">
-      <default>true</default>
-      <summary>Mostrar botão de área de trabalho</summary>
-      <description>Minimiza todas as janelas (ou restaura, se já estiverem minimizadas) no canto da dock.</description>
-    </key>
-
-    <key name="show-apps-label" type="b">
-      <default>false</default>
-      <summary>Mostrar o rótulo "Aplicativos"</summary>
-      <description>Desligado por padrão: a dock mostra apenas a logo no botão do menu de aplicativos.</description>
-    </key>
-
-    <key name="launcher-icon-size" type="i">
-      <range min="16" max="64"/>
-      <default>28</default>
-      <summary>Tamanho da logo do menu</summary>
-      <description>Aplicado em tempo real ao botão do menu de aplicativos.</description>
-    </key>
-
-    <key name="app-menu-style" type="s">
+    <key name="dock-monitors" type="s">
       <choices>
-        <choice value="launchpad"/>
-        <choice value="fullscreen"/>
-        <choice value="windows7"/>
+        <choice value="primary"/>
+        <choice value="all"/>
       </choices>
-      <default>'launchpad'</default>
-      <summary>Estilo do menu de aplicativos</summary>
-      <description>launchpad: janela compacta com busca no topo e categorias. fullscreen: grade translúcida em tela cheia. windows7: duas colunas com perfil, pastas e energia.</description>
+      <default>'primary'</default>
+      <summary>Monitor selection</summary>
+      <description>Apenas no monitor principal ou em todos os monitores conectados.</description>
     </key>
 
-    <key name="app-menu-icon-size" type="i">
-      <range min="32" max="96"/>
-      <default>48</default>
-      <summary>Tamanho dos ícones do menu</summary>
-    </key>
-
-    <key name="show-running-apps" type="b">
-      <default>true</default>
-      <summary>Mostrar aplicativos abertos não fixados</summary>
-    </key>
-
-    <key name="show-system-monitor" type="b">
-      <default>false</default>
-      <summary>Mostrar monitor do sistema</summary>
-      <description>Indicador compacto de CPU e RAM na dock. Ao clicar, abre um popover com barras de CPU, memória e rede, além dos processos mais ativos com opção de encerrar.</description>
-    </key>
-
-    <key name="monitor-interval" type="i">
-      <range min="1000" max="5000"/>
-      <default>2000</default>
-      <summary>Intervalo de amostragem do monitor</summary>
-      <description>Milissegundos entre as leituras assíncronas de /proc/stat e /proc/meminfo.</description>
-    </key>
-
-    <key name="show-battery" type="b">
-      <default>true</default>
-      <summary>Mostrar indicador de bateria</summary>
-      <description>Percentual e estado lidos do UPower. Some sozinho em máquinas sem bateria.</description>
-    </key>
-
-    <key name="show-keyboard-layout" type="b">
-      <default>false</default>
-      <summary>Mostrar layout de teclado</summary>
-      <description>Alterna o layout ativo ao clicar, respeitando org.gnome.desktop.input-sources.</description>
-    </key>
-
-    <key name="show-notifications" type="b">
-      <default>false</default>
-      <summary>Mostrar contador de notificações</summary>
-      <description>Conta as notificações pendentes na bandeja do GNOME.</description>
-    </key>
-
-    <key name="show-trash" type="b">
-      <default>false</default>
-      <summary>Mostrar ícone da lixeira</summary>
-      <description>Exibe a contagem de itens; o botão direito oferece esvaziar a lixeira.</description>
-    </key>
-
-    <key name="show-power-button" type="b">
-      <default>true</default>
-      <summary>Mostrar botão de energia</summary>
-      <description>Abre o overlay de energia no estilo do dde-session-ui.</description>
-    </key>
-
-    <key name="intellihide-mode" type="s">
+    <key name="dock-hide-mode" type="s">
       <choices>
         <choice value="always"/>
-        <choice value="intelligent"/>
+        <choice value="intellihide"/>
         <choice value="autohide"/>
       </choices>
       <default>'always'</default>
-      <summary>Ocultação da dock</summary>
-      <description>always: sempre visível. intelligent: esconde quando a janela em foco cobre a dock. autohide: esconde e reaparece quando o ponteiro chega à borda inferior.</description>
+      <summary>Hide behaviour</summary>
+      <description>Sempre visível, ocultação inteligente (só esconde quando uma janela cobre a dock) ou auto-ocultar.</description>
+    </key>
+
+    <key name="dock-icon-size" type="i">
+      <range min="16" max="64"/>
+      <default>32</default>
+      <summary>Application icon size</summary>
+      <description>Tamanho dos ícones de aplicativos na dock, em pixels lógicos.</description>
+    </key>
+
+    <key name="hide-gnome-panel" type="b">
+      <default>true</default>
+      <summary>Hide the GNOME top bar</summary>
+      <description>Oculta a barra superior do GNOME enquanto a dock está ativa, para a experiência Deepin pura.</description>
+    </key>
+
+    <!-- ========================================= launcher (dde-launcher / launchpad) -->
+    <key name="launcher-mode" type="s">
+      <choices>
+        <choice value="fullscreen"/>
+        <choice value="windowed"/>
+      </choices>
+      <default>'fullscreen'</default>
+      <summary>Launcher style</summary>
+      <description>Deepin Tela Cheia (dde-launcher) ou Deepin Janela Compacta (dde-launchpad).</description>
+    </key>
+
+    <key name="launcher-columns" type="i">
+      <range min="4" max="10"/>
+      <default>7</default>
+      <summary>Grid columns</summary>
+      <description>Colunas da grade do launcher. O dde-launcher usa DEFAULT_COLUMNS = 7.</description>
+    </key>
+
+    <key name="launcher-icon-size" type="i">
+      <range min="32" max="96"/>
+      <default>64</default>
+      <summary>Launcher icon size</summary>
+      <description>Tamanho dos ícones do menu de aplicativos.</description>
+    </key>
+
+    <key name="search-enabled" type="b">
+      <default>true</default>
+      <summary>Unified search</summary>
+      <description>Ativa a busca unificada (dde-grand-search) no launcher.</description>
     </key>
 
     <key name="search-recent-files" type="b">
       <default>true</default>
-      <summary>Buscar em arquivos recentes</summary>
-      <description>Inclui os arquivos de ~/.local/share/recently-used.xbel nos resultados da busca unificada.</description>
+      <summary>Search recent files</summary>
+      <description>Inclui arquivos recentes nos resultados da busca.</description>
     </key>
 
     <key name="search-settings" type="b">
       <default>true</default>
-      <summary>Buscar em configurações do sistema</summary>
-      <description>Inclui os painéis do gnome-control-center nos resultados da busca unificada.</description>
+      <summary>Search settings panels</summary>
+      <description>Inclui painéis de configurações do GNOME nos resultados.</description>
     </key>
 
     <key name="search-web" type="b">
       <default>true</default>
-      <summary>Oferecer pesquisa na web</summary>
-      <description>Mostra a opção de pesquisar o texto digitado no navegador.</description>
+      <summary>Search the web</summary>
+      <description>Oferece a pesquisa na web quando nada local corresponde.</description>
     </key>
 
+    <key name="preview-enabled" type="b">
+      <default>true</default>
+      <summary>Quick look preview</summary>
+      <description>Pré-visualização rápida (dde-file-manager) de arquivos recentes.</description>
+    </key>
+
+    <!-- ============================================================ appearance -->
+    <key name="theme" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Deepin theme</summary>
+      <description>Seguir o sistema ou forçar Deepin Claro / Deepin Escuro.</description>
+    </key>
+
+    <key name="dock-opacity" type="d">
+      <range min="0.30" max="1.0"/>
+      <default>0.8</default>
+      <summary>Dock transparency</summary>
+      <description>Opacidade do fundo translúcido da dock.</description>
+    </key>
+
+    <key name="dock-blur" type="b">
+      <default>true</default>
+      <summary>Dock blur</summary>
+      <description>Desfoque de fundo (vidro fosco) atrás da dock.</description>
+    </key>
+
+    <!-- ================================================================ plugins -->
+    <key name="pinned-apps" type="as">
+      <default>['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop']</default>
+      <summary>Pinned applications</summary>
+      <description>Ordem dos aplicativos fixados na dock.</description>
+    </key>
+
+    <key name="show-system-monitor" type="b">
+      <default>false</default>
+      <summary>System monitor plugin</summary>
+      <description>Indicador compacto de CPU/RAM com popover de processos.</description>
+    </key>
+
+    <key name="monitor-interval" type="i">
+      <range min="1" max="10"/>
+      <default>2</default>
+      <summary>Sampling interval</summary>
+      <description>Intervalo em segundos entre as amostras de /proc.</description>
+    </key>
+
+    <key name="show-clipboard" type="b">
+      <default>true</default>
+      <summary>Clipboard plugin</summary>
+      <description>Histórico visual da área de transferência.</description>
+    </key>
+
+    <key name="show-multitask" type="b">
+      <default>true</default>
+      <summary>Multitasking button</summary>
+      <description>Botão de visão geral / multitarefa ao lado do launcher.</description>
+    </key>
+
+    <key name="show-keyboard-layout" type="b">
+      <default>false</default>
+      <summary>Keyboard layout indicator</summary>
+      <description>Layout de teclado atual, com alternância no clique.</description>
+    </key>
+
+    <key name="show-battery" type="b">
+      <default>true</default>
+      <summary>Battery indicator</summary>
+      <description>Bateria via UPower, oculta quando não há bateria.</description>
+    </key>
+
+    <key name="show-notifications" type="b">
+      <default>true</default>
+      <summary>Notification counter</summary>
+      <description>Contador de notificações da bandeja do GNOME.</description>
+    </key>
+
+    <key name="show-trash" type="b">
+      <default>false</default>
+      <summary>Trash indicator</summary>
+      <description>Lixeira com contagem e ação de esvaziar.</description>
+    </key>
+
+    <key name="show-clock" type="b">
+      <default>true</default>
+      <summary>Clock and calendar</summary>
+      <description>Relógio HH:mm com popover de calendário.</description>
+    </key>
+
+    <key name="show-power-button" type="b">
+      <default>true</default>
+      <summary>Power button</summary>
+      <description>Botão de energia que abre o overlay de sessão do Deepin.</description>
+    </key>
+
+    <key name="show-desktop" type="b">
+      <default>true</default>
+      <summary>Show desktop</summary>
+      <description>Filete lateral no canto extremo da dock que mostra a área de trabalho.</description>
+    </key>
+
+    <key name="quick-toggles" type="b">
+      <default>true</default>
+      <summary>Network, volume and power toggles</summary>
+      <description>Ícones simbólicos de rede, volume e energia abrindo o painel rápido do GNOME.</description>
+    </key>
   </schema>
 </schemalist>

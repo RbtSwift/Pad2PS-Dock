@@ -1,173 +1,193 @@
-/*
- * Pad2PS Dock — ocultação inteligente.
- *
- * Três modos, como no dde-dock:
- *  · always      → sempre visível;
- *  · intelligent → some enquanto uma janela em foco cobrir a área da dock;
- *  · autohide    → some também, mas reaparece quando o ponteiro chega na borda.
- *
- * A checagem roda num único timer curto: é mais barato e mais confiável do que
- * reconectar `position-changed` em cada janela do sistema.
- *
- * GPL-3.0-or-later.
- */
+// Ocultação da dock: sempre visível, inteligente (só esconde quando uma janela
+// cobre a dock) e auto-ocultar. Mesma semântica do dde-dock
+// (KeepShowing / SmartHide / KeepHidden).
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
-import Meta from 'gi://Meta';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-
-import { INTELLIHIDE_MODES } from '../core/settings.js';
-
-const POLL_MS = 200;
-const EDGE_PX = 3;
-const OVERLAP_MARGIN = 6;
-const ANIMATION_MS = 170;
+const TIMER_MS = 200;
+const REVEAL_MARGIN = 2;
+const ANIMATION_MS = 180;
 
 export class Intellihide {
-    constructor({ actor, settings, bag }) {
+    constructor({actor, monitorIndex, getGeometry, getPosition}) {
         this._actor = actor;
-        this._settings = settings;
-        this._mode = settings.intellihideMode;
-        this._rect = null;
+        this._monitorIndex = monitorIndex;
+        this._getGeometry = getGeometry;
+        this._getPosition = getPosition;
+        this._mode = 'always';
+        this._timer = 0;
         this._hidden = false;
-        this._animating = false;
+        this._hover = false;
 
-        bag.interval(POLL_MS, () => {
-            this._update();
-            return GLib.SOURCE_CONTINUE;
+        this._enterId = actor.connect('enter-event', () => {
+            this._hover = true;
+            this._show();
+            return Clutter.EVENT_PROPAGATE;
         });
-
-        this._apply();
-    }
-
-    get rect() {
-        return this._rect;
-    }
-
-    /** Área ocupada pela dock, em coordenadas de palco. */
-    updateGeometry(rect) {
-        this._rect = rect;
+        this._leaveId = actor.connect('leave-event', () => {
+            this._hover = false;
+            return Clutter.EVENT_PROPAGATE;
+        });
     }
 
     setMode(mode) {
-        this._mode = INTELLIHIDE_MODES.includes(mode) ? mode : 'always';
-        this._apply();
+        this._mode = mode;
+        if (mode === 'always') {
+            this._stopTimer();
+            this._show(true);
+        } else {
+            this._startTimer();
+        }
     }
 
-    _apply() {
-        if (this._mode === 'always')
-            this._show();
+    setMonitor(index) {
+        this._monitorIndex = index;
     }
 
-    _update() {
-        if (!this._actor || !this._rect)
+    _startTimer() {
+        if (this._timer)
             return;
+        this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, TIMER_MS, () => {
+            this._tick();
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
 
-        if (this._animating)
-            return;
-
-        if (this._mode === 'always') {
-            if (this._hidden)
-                this._show();
-            return;
+    _stopTimer() {
+        if (this._timer) {
+            GLib.source_remove(this._timer);
+            this._timer = 0;
         }
+    }
 
-        if (this._mode === 'autohide' && this._pointerAtEdge()) {
+    _tick() {
+        if (!this._actor?.get_stage())
+            return;
+
+        if (this._hover || this._pointerNearEdge()) {
             this._show();
             return;
         }
 
-        if (this._actor.hover) {
-            this._show();
-            return;
-        }
-
-        if (this._windowOverlaps())
+        if (this._mode === 'autohide') {
             this._hide();
-        else
-            this._show();
+            return;
+        }
+
+        if (this._mode === 'intellihide')
+            this._windowCovers() ? this._hide() : this._show();
     }
 
-    _monitor() {
-        return Main.layoutManager.primaryMonitor;
+    _pointerNearEdge() {
+        const [x, y] = global.get_pointer();
+        const rect = this._getGeometry();
+        if (!rect)
+            return false;
+        const expanded = {
+            x: rect.x - REVEAL_MARGIN,
+            y: rect.y - REVEAL_MARGIN,
+            width: rect.width + REVEAL_MARGIN * 2,
+            height: rect.height + REVEAL_MARGIN * 2,
+        };
+        return x >= expanded.x && x <= expanded.x + expanded.width &&
+            y >= expanded.y && y <= expanded.y + expanded.height;
     }
 
-    _pointerAtEdge() {
-        const monitor = this._monitor();
+    _windowCovers() {
+        const rect = this._getGeometry();
+        if (!rect)
+            return false;
+        const monitor = Main.layoutManager.monitors[this._monitorIndex];
         if (!monitor)
             return false;
 
-        const [, pointerY] = global.get_pointer();
-        const bottom = monitor.y + monitor.height;
-        return pointerY >= bottom - EDGE_PX;
-    }
-
-    _windowOverlaps() {
-        const window = global.display.focus_window;
-        if (!window)
-            return false;
-
-        try {
-            if (window.is_skip_taskbar() || window.minimized)
-                return false;
-            if (window.get_window_type() !== Meta.WindowType.NORMAL)
-                return false;
-        } catch {
-            return false;
+        for (const actor of global.get_window_actors()) {
+            const window = actor.meta_window;
+            if (!window || window.minimized || !window.showing_on_its_workspace())
+                continue;
+            if (window.get_monitor() !== this._monitorIndex)
+                continue;
+            const frame = window.get_frame_rect();
+            const overlapsX = frame.x < rect.x + rect.width && frame.x + frame.width > rect.x;
+            const overlapsY = frame.y < rect.y + rect.height && frame.y + frame.height > rect.y;
+            if (overlapsX && overlapsY)
+                return true;
         }
-
-        let frame;
-        try {
-            frame = window.get_frame_rect();
-        } catch {
-            return false;
-        }
-
-        const dock = this._rect;
-        return frame.x < dock.x + dock.width + OVERLAP_MARGIN &&
-            frame.x + frame.width > dock.x - OVERLAP_MARGIN &&
-            frame.y < dock.y + dock.height + OVERLAP_MARGIN &&
-            frame.y + frame.height > dock.y - OVERLAP_MARGIN;
-    }
-
-    _show() {
-        if (!this._hidden || !this._actor)
-            return;
-
-        this._hidden = false;
-        this._animating = true;
-        this._actor.show();
-        this._actor.reactive = true;
-        this._actor.ease({
-            translation_y: 0,
-            opacity: 255,
-            duration: ANIMATION_MS,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                this._animating = false;
-            },
-        });
+        return false;
     }
 
     _hide() {
-        if (this._hidden || !this._actor)
+        if (this._hidden)
             return;
-
         this._hidden = true;
-        this._animating = true;
         this._actor.reactive = false;
-        this._actor.ease({
-            translation_y: (this._actor.height || 64) + 12,
-            opacity: 0,
+        this._actor.ease_property('opacity', 0, {
             duration: ANIMATION_MS,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onComplete: () => {
-                this._animating = false;
-                if (this._hidden && this._actor)
-                    this._actor.hide();
-            },
         });
+        const offset = this._offscreenOffset();
+        this._actor.ease_property('translation-y', offset.y, {
+            duration: ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+        this._actor.ease_property('translation-x', offset.x, {
+            duration: ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    _show(immediate = false) {
+        if (!this._hidden && !immediate)
+            return;
+        this._hidden = false;
+        this._actor.reactive = true;
+        if (immediate) {
+            this._actor.opacity = 255;
+            this._actor.translation_x = 0;
+            this._actor.translation_y = 0;
+            return;
+        }
+        this._actor.ease_property('opacity', 255, {
+            duration: ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+        this._actor.ease_property('translation-y', 0, {
+            duration: ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+        this._actor.ease_property('translation-x', 0, {
+            duration: ANIMATION_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    _offscreenOffset() {
+        const rect = this._getGeometry();
+        const monitor = Main.layoutManager.monitors[this._monitorIndex];
+        if (!rect || !monitor)
+            return {x: 0, y: 0};
+        switch (this._getPosition()) {
+        case 'top':
+            return {x: 0, y: -(rect.y - monitor.y + rect.height)};
+        case 'left':
+            return {x: -(rect.x - monitor.x + rect.width), y: 0};
+        case 'right':
+            return {x: monitor.x + monitor.width - rect.x, y: 0};
+        case 'bottom':
+        default:
+            return {x: 0, y: monitor.y + monitor.height - rect.y};
+        }
+    }
+
+    destroy() {
+        this._stopTimer();
+        try {
+            this._actor.disconnect(this._enterId);
+            this._actor.disconnect(this._leaveId);
+        } catch (e) {
+            /* ator destruído */
+        }
+        this._actor = null;
     }
 }
