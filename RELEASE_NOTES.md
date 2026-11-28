@@ -1,3 +1,48 @@
+# Pad2PS Dock 1.1.7
+
+Revisão de estabilidade feita sobre ArcMenu, Gnomenu, Andromeda, Dash to Panel
+e Dash to Dock: navegação por teclado em todos os presets, categorias lidas do
+`applications.menu` com fallback, menu de contexto completo e o perfil de volta
+na rail do Windows 10.
+
+## Menu de apps
+
+- **Setas em todos os presets**: o Windows 11, a busca e o *Todos os apps* não
+  tinham navegação por setas — só o Windows 7/10 tratava as teclas. Agora
+  `←`/`→`/`↑`/`↓` andam pelo foco da view ativa e, com o menu recém-aberto,
+  `↓`/`→` já entram no primeiro item. `Enter` abre e `Esc` fecha (com `Esc`
+  limpando antes a busca e os popups de pasta/contexto).
+- **Foco automático com `global.stage.set_key_focus`**: a busca (Windows 11,
+  GNOME) e o campo do painel (Windows 7/10) recebem o foco assim que o menu
+  abre, inclusive quando o ator só fica mapeado no primeiro idle.
+- **Menu de contexto completo**: clicar com o botão direito em qualquer app
+  abre **Abrir**, **Nova janela**, as ações do desktop file, a opção de GPU,
+  **Fixar/Desafixar no Iniciar**, **Fixar/Desafixar na dock** e, quando o GNOME
+  Software está instalado, **Ver detalhes na loja** (`gnome-software
+  --details=<id>`), como o *App Details* do ArcMenu.
+- **Categorias infalíveis**: a leitura via `GMenu.Tree` agora casa o id do menu
+  **e** o nome traduzido do diretório (`Accessories`/`Acessórios`), ignora
+  diretórios `NoDisplay`, descarta apps com `should_show()` falso e, quando o
+  índice do Shell está desatualizado, monta o `Shell.App` a partir do
+  `Gio.AppInfo` da entrada — o mesmo fallback do `_loadCategory` do ArcMenu.
+- **Cache com prazo e sem vazamento**: a árvore é recarregada a cada 60 s (app
+  instalado aparece sem reiniciar a sessão) e é solta em `StartMenu.destroy()`,
+  então o `disable()` não deixa `GMenu.Tree` viva.
+
+## Windows 10
+
+- A rail ganhou a **foto da conta** acima de Configurações/Energia, como no
+  menu do Windows 10; clicar abre Configurações, **Aparência Pad2PS**,
+  Bloquear e Sair.
+
+## Blindagem de ciclo de vida
+
+- Auditoria de `connect()`, `GLib.timeout_add()` e atores de `enable()`:
+  `StartMenu`, `HomeView`, `PresetHomeView` e o overlay continuam destruindo
+  timers (`TimeoutTracker`), sinais (`connectObject`/`disconnectObject`) e
+  atores no `disable()`; o único estado global que sobrava — o cache da
+  `GMenu.Tree` — passou a ser liberado explicitamente.
+
 # Pad2PS Dock 1.1.6
 
 Refaz o menu Windows 7 em cima da arquitetura do ArcMenu e deixa a categoria

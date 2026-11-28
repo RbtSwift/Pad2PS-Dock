@@ -33,7 +33,7 @@ import { HomeView } from './HomeView.js';
 import { SearchView } from './SearchView.js';
 import { GridReorder } from './GridReorder.js';
 import { AllAppsView } from './AllAppsView.js';
-import { PresetHomeView } from './PresetHomeView.js';
+import { PresetHomeView, resetMenuTreeCache } from './PresetHomeView.js';
 import { BlurPanel } from '../blur/BlurPanel.js';
 import { StartMenuData } from './StartMenuData.js';
 import { isActorAlive } from '../../core/Utils.js';
@@ -413,7 +413,30 @@ export class StartMenu {
         });
 
         items.push(this.dockPinItem(app));
+        const details = this.appDetailsItem(app);
+        if (details) items.push(details);
         return items;
+    }
+
+    /* Caminho para a loja, como o "App Details" do ArcMenu. Só aparece quando
+       o GNOME Software está instalado, senão viraria um item morto. */
+    appDetailsItem(app) {
+        const id = app.get_id();
+        if (!id || !GLib.find_program_in_path('gnome-software')) return null;
+        return {
+            text: _('Ver detalhes na loja'),
+            icon: 'system-software-install-symbolic',
+            run: () => this.showAppDetails(id),
+        };
+    }
+
+    showAppDetails(appId) {
+        this.close();
+        try {
+            Util.spawn(['gnome-software', `--details=${appId}`]);
+        } catch (e) {
+            console.error('[Pad2PS Dock] Could not open the app details:', e.message);
+        }
     }
 
     appActionItems(app) {
@@ -621,6 +644,9 @@ export class StartMenu {
     }
 
     focusSearch() {
+        /* set_key_focus é o caminho do Shell; grab_key_focus fica como reforço
+           para quando o ator ainda não está mapeado no primeiro idle. */
+        global.stage.set_key_focus(this._entry);
         this._entry.grab_key_focus();
         this._entry.clutter_text.set_cursor_position(-1);
     }
@@ -631,10 +657,14 @@ export class StartMenu {
         const view = this._views[this._activeView];
         if (!this._styleSize().search && view && view.focusFirst) {
             view.focusFirst();
-            if (global.stage.key_focus) return;
+            const focus = global.stage.key_focus;
+            if (focus && focus !== global.stage) return;
         }
-        if (!this._entry.is_mapped()) return;
-        this.focusSearch();
+        if (this._entry.is_mapped()) {
+            this.focusSearch();
+            return;
+        }
+        if (view && view.focusFirst) view.focusFirst();
     }
 
     _overlayBox() {
@@ -674,7 +704,25 @@ export class StartMenu {
         if (!overlay) {
             const view = this._views[this._activeView];
             if (view && view.handleNavigation && view.handleNavigation(event)) return Clutter.EVENT_STOP;
-            return Clutter.EVENT_PROPAGATE;
+
+            /* Presets sem handler próprio (Windows 11, busca e Todos os apps):
+               as setas andam dentro da view ativa, como no ArcMenu. Tab fica
+               com o focus manager do Clutter. */
+            const isTab = direction === St.DirectionType.TAB_FORWARD || direction === St.DirectionType.TAB_BACKWARD;
+            if (direction === undefined || isTab) return Clutter.EVENT_PROPAGATE;
+            const actor = view ? view.actor : null;
+            if (!isActorAlive(actor)) return Clutter.EVENT_PROPAGATE;
+            const focus = global.stage.key_focus;
+            if (!focus || !actor.contains(focus)) {
+                const symbol = event.get_key_symbol();
+                if (view.focusFirst && (symbol === Clutter.KEY_Down || symbol === Clutter.KEY_Right)) {
+                    view.focusFirst();
+                    return Clutter.EVENT_STOP;
+                }
+                return Clutter.EVENT_PROPAGATE;
+            }
+            actor.navigate_focus(focus, direction, true);
+            return Clutter.EVENT_STOP;
         }
         if (direction === undefined) return Clutter.EVENT_PROPAGATE;
 
@@ -1113,6 +1161,7 @@ export class StartMenu {
         this._box = null;
         this.data.destroy();
         this.data = null;
+        resetMenuTreeCache();
         this._dockUI = null;
     }
 }

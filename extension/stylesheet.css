@@ -859,6 +859,7 @@
 .pad2ps-win10-rail-btn:hover,
 .pad2ps-win10-rail-btn:focus { background-color: rgba(255, 255, 255, 0.10); }
 .pad2ps-win10-rail-label { font-size: 12px; color: #ffffff; }
+.pad2ps-win10-avatar { border-radius: 13px; }
 .pad2ps-win10-list {
     padding: 8px 6px;
     background-color: #151520;

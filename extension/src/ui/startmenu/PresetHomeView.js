@@ -156,52 +156,80 @@ function appCategories(app) {
 
 /* ArcMenu reads the XDG applications.menu tree, so an app counts for a category
    even when its desktop file leaves Categories empty (common in Flatpaks). */
+/* A árvore é cara de montar, mas precisa acompanhar instalações/remoções de
+   apps, então o cache tem prazo (o ArcMenu recarrega a cada abertura). */
+const MENU_TREE_TTL_US = 60 * 1000000;
 let menuTreeCache = null;
+let menuTreeStamp = 0;
 
 function applicationsMenuTree() {
-    if (menuTreeCache) return menuTreeCache;
+    const now = GLib.get_monotonic_time();
+    if (menuTreeCache && now - menuTreeStamp < MENU_TREE_TTL_US) return menuTreeCache;
+    menuTreeCache = null;
     try {
         const tree = GMenu.Tree.new('applications.menu',
             GMenu.TreeFlags.SORT_DISPLAY_NAME | GMenu.TreeFlags.INCLUDE_EXCLUDED);
         tree.load_sync();
         menuTreeCache = tree;
+        menuTreeStamp = now;
     } catch (_e) {
         menuTreeCache = null;
     }
     return menuTreeCache;
 }
 
-/* GMenu is only partially introspected, so the tree walks with iterators. */
-function collectMenuEntries(directory, ids) {
+/* O StartMenu solta o cache ao ser destruído: sem isso a GMenu.Tree ficava viva
+   depois do disable() da extensão. */
+export function resetMenuTreeCache() {
+    menuTreeCache = null;
+    menuTreeStamp = 0;
+}
+
+/* GMenu is only partially introspected, so the tree walks with iterators. A
+   entrada guarda o Gio.AppInfo: quando o índice do Shell está desatualizado,
+   ele ainda permite montar um Shell.App para o app da categoria. */
+function collectMenuEntries(directory, entries) {
     const iter = directory.iter();
     let type;
     while ((type = iter.next()) !== GMenu.TreeItemType.INVALID) {
         if (type === GMenu.TreeItemType.ENTRY) {
-            ids.add(iter.get_entry().get_desktop_file_id());
+            const entry = iter.get_entry();
+            try {
+                entries.set(entry.get_desktop_file_id(), entry.get_app_info());
+            } catch (_e) {
+                /* entradas quebradas não podem derrubar a lista da categoria */
+            }
         } else if (type === GMenu.TreeItemType.DIRECTORY) {
-            collectMenuEntries(iter.get_directory(), ids);
+            collectMenuEntries(iter.get_directory(), entries);
         }
     }
-    return ids;
+    return entries;
 }
 
-function menuIdsForCategory(names) {
-    const ids = new Set();
-    if (!names || names.length === 0) return ids;
+function menuEntriesForCategory(names) {
+    const entries = new Map();
+    if (!names || names.length === 0) return entries;
     const tree = applicationsMenuTree();
-    if (!tree) return ids;
+    if (!tree) return entries;
 
     const wanted = names.map(name => name.toLocaleLowerCase());
-    const iter = tree.get_root_directory().iter();
+    const root = tree.get_root_directory();
     let type;
+    const iter = root.iter();
     while ((type = iter.next()) !== GMenu.TreeItemType.INVALID) {
         if (type !== GMenu.TreeItemType.DIRECTORY) continue;
         const directory = iter.get_directory();
+        if (typeof directory.get_is_nodisplay === 'function' && directory.get_is_nodisplay()) continue;
         const menuId = (directory.get_menu_id() || '').toLocaleLowerCase();
-        if (wanted.some(name => menuId.includes(name)))
-            collectMenuEntries(directory, ids);
+        /* O id do menu é estável (Accessories), mas o nome exibido pode estar
+           traduzido (Acessórios) — os dois precisam casar. */
+        const display = typeof directory.get_name === 'function'
+            ? (directory.get_name() || '').toLocaleLowerCase()
+            : '';
+        if (wanted.some(name => menuId.includes(name) || (display && display.includes(name))))
+            collectMenuEntries(directory, entries);
     }
-    return ids;
+    return entries;
 }
 
 
@@ -622,7 +650,7 @@ export class PresetHomeView {
     }
 
     _appsForCategory(category) {
-        const menuIds = menuIdsForCategory(category.menus);
+        const menuEntries = menuEntriesForCategory(category.menus);
         const overrides = this._win7CategoryOverrides();
         const appSystem = Shell.AppSystem.get_default();
         const seen = new Set();
@@ -632,6 +660,9 @@ export class PresetHomeView {
             if (!app) return;
             const id = app.get_id();
             if (!id || seen.has(id)) return;
+            const info = app.get_app_info ? app.get_app_info() : null;
+            /* O ArcMenu só lista apps que aparecem em menus (should_show). */
+            if (info && typeof info.should_show === 'function' && !info.should_show()) return;
             seen.add(id);
             apps.push(app);
         };
@@ -642,14 +673,23 @@ export class PresetHomeView {
                 if (override === category.id) add(app);
                 continue;
             }
-            if (appCategories(app).some(name => category.match.includes(name)) || menuIds.has(app.get_id()))
+            if (appCategories(app).some(name => category.match.includes(name)) || menuEntries.has(app.get_id()))
                 add(app);
         }
 
-        /* Entries that only exist in the menu tree still resolve through Shell. */
-        for (const id of menuIds) {
+        /* Entries that only exist in the menu tree still resolve through Shell;
+           when the Shell index is stale the GMenu app info builds the app. */
+        for (const [id, info] of menuEntries) {
             if (overrides[id]) continue;
-            add(appSystem.lookup_app(id));
+            let app = appSystem.lookup_app(id);
+            if (!app && info) {
+                try {
+                    app = new Shell.App({ app_info: info });
+                } catch (_e) {
+                    app = null;
+                }
+            }
+            add(app);
         }
 
         return sortedApps(apps);
@@ -824,6 +864,7 @@ export class PresetHomeView {
             () => this._openSpecial(GLib.UserDirectory.DIRECTORY_DOCUMENTS)));
         this._rail.add_child(this._railButton('folder-pictures-symbolic', _('Imagens'),
             () => this._openSpecial(GLib.UserDirectory.DIRECTORY_PICTURES)));
+        this._rail.add_child(this._railAvatar());
         this._rail.add_child(this._railButton('emblem-system-symbolic', _('Configurações'),
             () => this._menu.launchAppId('org.gnome.Settings.desktop')));
         this._rail.add_child(this._railButton('system-shutdown-symbolic', _('Energia'),
@@ -842,6 +883,31 @@ export class PresetHomeView {
                 height: 44, width: WIN10_RAIL_WIDTH, accessible_name: name, can_focus: true,
             });
         return btn;
+    }
+
+    /* O Windows 10 deixa a foto da conta na rail, junto do botão de energia. */
+    _railAvatar() {
+        const avatar = this._avatar(26, 'pad2ps-win10-avatar');
+        const content = new St.Bin({
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            child: avatar,
+        });
+        const btn = button('pad2ps-win10-rail-btn', content, () => this._showRailUserMenu(btn), this, {
+            height: 44, width: WIN10_RAIL_WIDTH, accessible_name: _('Sua conta'), can_focus: true,
+        });
+        return btn;
+    }
+
+    _showRailUserMenu(actor) {
+        const [x, y] = actor.get_transformed_position();
+        const [width] = actor.get_transformed_size();
+        this._menu.showContextMenu([
+            { text: _('Configurações'), icon: 'emblem-system-symbolic', run: () => this._menu.launchAppId('org.gnome.Settings.desktop') },
+            { text: _('Aparência Pad2PS'), icon: 'preferences-desktop-theme-symbolic', run: () => this._openPreferences() },
+            { text: _('Bloquear'), icon: 'system-lock-screen-symbolic', run: () => this._runAction(() => this._systemActions.activateLockScreen()) },
+            { text: _('Sair'), icon: 'system-log-out-symbolic', run: () => this._runAction(() => this._systemActions.activateLogout()) },
+        ], x + width, y);
     }
 
     _openSpecial(directory) {
