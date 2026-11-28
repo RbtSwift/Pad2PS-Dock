@@ -40,8 +40,10 @@ po/                           fontes de tradução (pad2ps-dock.pot, pt_BR.po)
   (`panelSettings`, `menuSettings`, `panels`).
 - `src/menu/menuSubsystem.js` é o antigo `extension.js` do ArcMenu adaptado: pega os painéis
   de `global.pad2psDock.panels` e cria um `MenuController` por painel.
-- O botão do ArcMenu entra na barra via `panel.addToStatusArea('ArcMenu', ...)`, à esquerda
-  por padrão (`position-in-panel = Left`).
+- O botão do ArcMenu entra na barra via `panel.addToStatusArea('ArcMenu', ...)`, no centro por
+  padrão (`position-in-panel = Center`). A caixa central do painel também fica em
+  `centerMonitor` (`src/panel/panelPositions.js`), então o botão aparece no meio do painel,
+  colado aos ícones dos apps abertos.
 - `src/panel/extension.js` é uma ponte que reexporta as bindings vivas do ciclo de vida
   unificado para o código do Dash to Panel, que continua importando `./extension.js`.
 
@@ -56,6 +58,10 @@ po/                           fontes de tradução (pad2ps-dock.pot, pt_BR.po)
 ## Padrões iniciais (estilo Zorin OS)
 
 - Barra **inferior de 48px**, ícones de aplicativos com indicadores limpos de janela aberta.
+- Ícones dos apps abertos **centralizados**, com o botão do menu de aplicativos no meio
+  deles (`centerMonitor` para a barra e para a caixa central do painel).
+- Um botão do menu em **cada monitor** (`multi-monitor`), junto com um painel por monitor.
+- Ícone do botão do menu com **30 px** (`menu-button-icon-size`).
 - Bandeja do sistema, relógio `HH:mm` + data e botão fino de **Mostrar Área de Trabalho**
   no canto direito extremo.
 - Menu no preset **Redmond** (duas colunas, categorias e busca à esquerda, pastas do usuário,

@@ -33,6 +33,7 @@
         <child>
           <object class="AdwActionRow">
             <property name="title" translatable="yes">Display panels on all monitors</property>
+            <property name="subtitle" translatable="yes">Also shows the app menu button on every monitor</property>
             <child>
               <object class="GtkSwitch" id="multimon_multi_switch">
                 <property name="valign">center</property>

@@ -1,3 +1,39 @@
+# Pad2PS Dock 4.0.3
+
+O botão do menu de aplicativos passa a ficar **no centro do painel, colado aos apps
+abertos**, e a aparecer **em todos os monitores** já na instalação. O ícone do botão
+também ficou maior, e as opções relacionadas nas preferências ganharam textos que
+explicam o que cada uma faz.
+
+## Padrões de instalação
+
+- `src/panel/panelPositions.js`: a barra de tarefas e a caixa central do painel (onde o
+  botão do menu é inserido) usam `centerMonitor`. Os ícones dos apps abertos e o botão do
+  menu formam um único grupo centralizado no painel.
+- Schema do menu: `position-in-panel` passa de `Left` para `Center` e `multi-monitor`
+  passa de `false` para `true`, criando um botão do menu em cada painel (um por monitor).
+- Schema do menu: `menu-button-icon-size` passa de 20 para 30 px — a logo deixa de
+  aparecer minúscula dentro da barra de 48 px.
+
+## Preferências mais claras
+
+- A seção do menu Geral passa a se chamar **Botão do menu no painel**, com descrição
+  "Onde o botão do menu de aplicativos aparece e em quais monitores".
+- **Posição do botão** ganhou o subtítulo "Centro deixa o botão no meio do painel, junto
+  aos apps abertos" e a opção de centro agora se chama **Centro (junto aos apps abertos)**.
+- **Mostrar o botão em todos os monitores** ganhou o subtítulo apontando para
+  "Barra de Tarefas — Posição → Painel", onde os painéis por monitor são ligados.
+- A linha **Exibir painéis em todos os monitores** da página de posição agora avisa que
+  ela também mostra o botão do menu em cada monitor.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51 com **dois monitores virtuais** (1400x900 e 1024x768),
+  lendo os padrões do schema: 2 painéis, 2 controladores de menu, um botão visível por
+  monitor, com o botão e a barra de tarefas no centro do painel.
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.2
 
 As abas das preferências passam a ser uma **barra lateral esquerda**, no estilo das

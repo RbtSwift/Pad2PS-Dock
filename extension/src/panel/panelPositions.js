@@ -39,12 +39,14 @@ export const START = 'START'
 export const MIDDLE = 'MIDDLE'
 export const END = 'END'
 
+// The taskbar and the center box (where the app menu button lives) sit together
+// in the middle of the panel, so the menu button is centered next to the open apps.
 export const defaults = [
   { element: SHOW_APPS_BTN, visible: true, position: STACKED_TL },
   { element: ACTIVITIES_BTN, visible: false, position: STACKED_TL },
   { element: LEFT_BOX, visible: true, position: STACKED_TL },
-  { element: TASKBAR, visible: true, position: STACKED_TL },
-  { element: CENTER_BOX, visible: true, position: STACKED_BR },
+  { element: CENTER_BOX, visible: true, position: CENTERED_MONITOR },
+  { element: TASKBAR, visible: true, position: CENTERED_MONITOR },
   { element: RIGHT_BOX, visible: true, position: STACKED_BR },
   { element: DATE_MENU, visible: true, position: STACKED_BR },
   { element: SYSTEM_MENU, visible: true, position: STACKED_BR },

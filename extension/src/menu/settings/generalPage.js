@@ -39,7 +39,8 @@ class ArcMenuGeneralPage extends Adw.PreferencesPage {
         this._window = window;
 
         const menuDisplayGroup = new Adw.PreferencesGroup({
-            title: _('Panel Display Options'),
+            title: _('Menu Button in the Panel'),
+            description: _('Where the app menu button appears and on which monitors.'),
         });
         this.add(menuDisplayGroup);
 
@@ -62,10 +63,11 @@ class ArcMenuGeneralPage extends Adw.PreferencesPage {
         // Position in Panel Row-------------------------------------------------------------
         const menuPositions = new Gtk.StringList();
         menuPositions.append(_('Left'));
-        menuPositions.append(_('Center'));
+        menuPositions.append(_('Center (with the open apps)'));
         menuPositions.append(_('Right'));
         const menuPositionRow = new Adw.ComboRow({
-            title: _('Position in Panel'),
+            title: _('Button Position'),
+            subtitle: _('Center keeps the button in the middle of the panel, next to the open apps.'),
             model: menuPositions,
             selected: this._settings.get_enum('position-in-panel'),
         });
@@ -113,8 +115,8 @@ class ArcMenuGeneralPage extends Adw.PreferencesPage {
         });
 
         const multiMonitorRow = new Adw.ActionRow({
-            title: _('Display ArcMenu on all Panels'),
-            subtitle: _('Dash to Panel or App Icons Taskbar extension required'),
+            title: _('Show Button on All Monitors'),
+            subtitle: _('Also needs panels on all monitors: Taskbar — Position → Panel.'),
             activatable_widget: multiMonitorSwitch,
         });
         multiMonitorRow.add_suffix(multiMonitorSwitch);

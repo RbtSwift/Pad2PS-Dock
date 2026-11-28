@@ -731,12 +731,12 @@ msgid "Close button and header position"
 msgstr ""
 
 #: extension/ui/BoxWindowPreviewOptions.ui:325
-#: extension/ui/SettingsPosition.ui:115 extension/ui/SettingsStyle.ui:202
+#: extension/ui/SettingsPosition.ui:116 extension/ui/SettingsStyle.ui:202
 msgid "Bottom"
 msgstr ""
 
 #: extension/ui/BoxWindowPreviewOptions.ui:334
-#: extension/ui/SettingsPosition.ui:124 extension/ui/SettingsStyle.ui:210
+#: extension/ui/SettingsPosition.ui:125 extension/ui/SettingsStyle.ui:210
 msgid "Top"
 msgstr ""
 
@@ -1103,75 +1103,79 @@ msgstr ""
 msgid "Display panels on all monitors"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:49
-msgid "Hide and reveal the panel according to preferences"
+#: extension/ui/SettingsPosition.ui:36
+msgid "Also shows the app menu button on every monitor"
 msgstr ""
 
 #: extension/ui/SettingsPosition.ui:50
+msgid "Hide and reveal the panel according to preferences"
+msgstr ""
+
+#: extension/ui/SettingsPosition.ui:51
 msgid "Panel Intellihide"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:76
+#: extension/ui/SettingsPosition.ui:77
 msgid "Order and Position on monitors"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:79
+#: extension/ui/SettingsPosition.ui:80
 msgid "Monitor"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:90
+#: extension/ui/SettingsPosition.ui:91
 msgid "Apply changes to all monitors"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:111
+#: extension/ui/SettingsPosition.ui:112
 msgid "Panel monitor position"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:133 extension/ui/SettingsStyle.ui:218
+#: extension/ui/SettingsPosition.ui:134 extension/ui/SettingsStyle.ui:218
 msgid "Left"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:142 extension/ui/SettingsStyle.ui:226
+#: extension/ui/SettingsPosition.ui:143 extension/ui/SettingsStyle.ui:226
 msgid "Right"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:152
+#: extension/ui/SettingsPosition.ui:153
 msgid "(default is 48)"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:153
+#: extension/ui/SettingsPosition.ui:154
 msgid "Panel thickness"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:168
+#: extension/ui/SettingsPosition.ui:169
 msgid "(default is 100)"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:169
+#: extension/ui/SettingsPosition.ui:170
 msgid "Panel length"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:174
+#: extension/ui/SettingsPosition.ui:175
 msgid "Dynamic"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:192
+#: extension/ui/SettingsPosition.ui:193
 msgid "Anchor"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:197
+#: extension/ui/SettingsPosition.ui:198
 msgid "Start"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:198
+#: extension/ui/SettingsPosition.ui:199
 msgid "Middle"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:199
+#: extension/ui/SettingsPosition.ui:200
 msgid "End"
 msgstr ""
 
-#: extension/ui/SettingsPosition.ui:211
+#: extension/ui/SettingsPosition.ui:212
 msgid "Taskbar Display"
 msgstr ""
 
@@ -3389,7 +3393,7 @@ msgid "Display type for power options"
 msgstr ""
 
 #: extension/schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml:1927
-msgid "Display on all monitors"
+msgid "Display the menu button on all monitors"
 msgstr ""
 
 #: extension/schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml:1931
@@ -3668,19 +3672,7 @@ msgstr ""
 msgid "See what's new"
 msgstr ""
 
-#: extension/prefs.js:46 extension/src/menu/settings/generalPage.js:33
-msgid "General"
-msgstr ""
-
-#: extension/prefs.js:50
-msgid "Layouts and search"
-msgstr ""
-
-#: extension/prefs.js:54 extension/src/core/prefsHost.js:43
-msgid "Start button"
-msgstr ""
-
-#: extension/src/aboutPage.js:36 extension/src/core/prefsHost.js:68
+#: extension/src/aboutPage.js:36
 msgid "About & Credits"
 msgstr ""
 
@@ -3728,27 +3720,7 @@ msgstr ""
 msgid "License"
 msgstr ""
 
-#: extension/src/core/prefsHost.js:38
-msgid "Application menu"
-msgstr ""
-
-#: extension/src/core/prefsHost.js:48 extension/src/panel/prefs.js:192
-msgid "Taskbar — Position"
-msgstr ""
-
-#: extension/src/core/prefsHost.js:53 extension/src/panel/prefs.js:199
-msgid "Taskbar — Style"
-msgstr ""
-
-#: extension/src/core/prefsHost.js:58 extension/src/panel/prefs.js:206
-msgid "Taskbar — Behavior"
-msgstr ""
-
-#: extension/src/core/prefsHost.js:63
-msgid "Taskbar — Actions & Fine Tuning"
-msgstr ""
-
-#: extension/src/core/prefsHost.js:183
+#: extension/src/core/prefsHost.js:100
 msgid "Preferences"
 msgstr ""
 
@@ -3874,7 +3846,7 @@ msgstr ""
 #: extension/src/menu/constants.js:257
 #: extension/src/menu/settings/aboutPage.js:33
 #: extension/src/menu/settings/donatePage.js:17
-#: extension/src/menu/settings/generalPage.js:644
+#: extension/src/menu/settings/generalPage.js:646
 #: extension/src/menu/settings/menuButtonPage.js:212
 msgid "ArcMenu"
 msgstr ""
@@ -3956,7 +3928,7 @@ msgid "GNOME Overview"
 msgstr ""
 
 #: extension/src/menu/constants.js:278
-#: extension/src/menu/settings/generalPage.js:234
+#: extension/src/menu/settings/generalPage.js:236
 msgid "Runner"
 msgstr ""
 
@@ -4198,7 +4170,7 @@ msgstr ""
 #: extension/src/menu/menulayouts/pop.js:1012
 #: extension/src/menu/prefsWidgets.js:94
 #: extension/src/menu/settings/aboutPage.js:404
-#: extension/src/menu/settings/generalPage.js:321
+#: extension/src/menu/settings/generalPage.js:323
 #: extension/src/menu/settings/iconChooserDialog.js:265
 #: extension/src/menu/settings/menuSettings/themingDialog.js:269
 msgid "Cancel"
@@ -4206,7 +4178,7 @@ msgstr ""
 
 #: extension/src/menu/menulayouts/pop.js:1020
 #: extension/src/menu/prefsWidgets.js:82
-#: extension/src/menu/settings/generalPage.js:307
+#: extension/src/menu/settings/generalPage.js:309
 #: extension/src/menu/settings/menuSettings/listPinnedPage.js:580
 msgid "Apply"
 msgstr ""
@@ -4502,70 +4474,85 @@ msgid ""
 "%s going. It is truly appreciated!"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:42
-msgid "Panel Display Options"
+#: extension/src/menu/settings/generalPage.js:33
+msgid "General"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:55
-msgid "Show Activities Button"
+#: extension/src/menu/settings/generalPage.js:42
+msgid "Menu Button in the Panel"
+msgstr ""
+
+#: extension/src/menu/settings/generalPage.js:43
+msgid "Where the app menu button appears and on which monitors."
 msgstr ""
 
 #: extension/src/menu/settings/generalPage.js:56
+msgid "Show Activities Button"
+msgstr ""
+
+#: extension/src/menu/settings/generalPage.js:57
 msgid "Dash to Panel may conflict with this setting"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:65
-#: extension/src/menu/settings/generalPage.js:91
+#: extension/src/menu/settings/generalPage.js:66
+msgid "Center (with the open apps)"
+msgstr ""
+
+#: extension/src/menu/settings/generalPage.js:69
+msgid "Button Position"
+msgstr ""
+
+#: extension/src/menu/settings/generalPage.js:70
+msgid ""
+"Center keeps the button in the middle of the panel, next to the open apps."
+msgstr ""
+
+#: extension/src/menu/settings/generalPage.js:93
 #: extension/src/panel/prefs.js:354
 msgid "Center"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:68
-#: extension/src/menu/settings/menuButtonPage.js:124
-msgid "Position in Panel"
-msgstr ""
-
-#: extension/src/menu/settings/generalPage.js:98
+#: extension/src/menu/settings/generalPage.js:100
 msgid "Menu Alignment"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:116
-msgid "Display ArcMenu on all Panels"
+#: extension/src/menu/settings/generalPage.js:118
+msgid "Show Button on All Monitors"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:117
-msgid "Dash to Panel or App Icons Taskbar extension required"
+#: extension/src/menu/settings/generalPage.js:119
+msgid "Also needs panels on all monitors: Taskbar — Position → Panel."
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:133
+#: extension/src/menu/settings/generalPage.js:135
 msgid "Always Prefer Top Panel"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:134
+#: extension/src/menu/settings/generalPage.js:136
 msgid "Useful with Dash to Panel setting 'Keep original gnome-shell top panel'"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:148
+#: extension/src/menu/settings/generalPage.js:150
 msgid "General Settings"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:152
+#: extension/src/menu/settings/generalPage.js:154
 msgid "ArcMenu Hotkey"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:153
+#: extension/src/menu/settings/generalPage.js:155
 msgid "Standalone Runner Menu"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:166
+#: extension/src/menu/settings/generalPage.js:168
 msgid "Hide Overview on Startup"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:180
+#: extension/src/menu/settings/generalPage.js:182
 msgid "Hide Overview when ArcMenu Opens"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:234
+#: extension/src/menu/settings/generalPage.js:236
 #: extension/src/menu/settings/menuPage.js:51
 #: extension/src/menu/settings/menuPage.js:94
 #: extension/src/menu/settings/menuSettings/layoutTweaksPage.js:28
@@ -4573,49 +4560,49 @@ msgstr ""
 msgid "%s Layout Tweaks"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:248
-#: extension/src/menu/settings/generalPage.js:409
+#: extension/src/menu/settings/generalPage.js:250
+#: extension/src/menu/settings/generalPage.js:411
 msgid "Disabled"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:269
+#: extension/src/menu/settings/generalPage.js:271
 msgid "ArcMenu Hotkeys"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:269
+#: extension/src/menu/settings/generalPage.js:271
 msgid "Standalone Runner Hotkeys"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:342
+#: extension/src/menu/settings/generalPage.js:344
 msgid "Active Hotkeys"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:348
+#: extension/src/menu/settings/generalPage.js:350
 msgid "Hotkey Options"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:361
+#: extension/src/menu/settings/generalPage.js:363
 msgid "Super Hotkeys Override GNOME Overview Hotkey"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:375
+#: extension/src/menu/settings/generalPage.js:377
 msgid "Open on Primary Monitor"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:386
+#: extension/src/menu/settings/generalPage.js:388
 msgid "Type on your keyboard to add a new hotkey."
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:421
+#: extension/src/menu/settings/generalPage.js:423
 msgid "Add Hotkey"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:492
+#: extension/src/menu/settings/generalPage.js:494
 #, javascript-format
 msgid "Conflict with <b>%s</b> hotkey"
 msgstr ""
 
-#: extension/src/menu/settings/generalPage.js:640
+#: extension/src/menu/settings/generalPage.js:642
 msgid "Standlone Runner"
 msgstr ""
 
@@ -4726,6 +4713,10 @@ msgstr ""
 #: extension/src/menu/settings/menuSettings/layoutTweaksPage.js:563
 #, javascript-format
 msgid "%d Default Theme Value"
+msgstr ""
+
+#: extension/src/menu/settings/menuButtonPage.js:124
+msgid "Position in Panel"
 msgstr ""
 
 #: extension/src/menu/settings/menuButtonPage.js:157
@@ -5680,6 +5671,18 @@ msgstr ""
 
 #: extension/src/panel/panel.js:230
 msgid "Top Bar"
+msgstr ""
+
+#: extension/src/panel/prefs.js:192
+msgid "Taskbar — Position"
+msgstr ""
+
+#: extension/src/panel/prefs.js:199
+msgid "Taskbar — Style"
+msgstr ""
+
+#: extension/src/panel/prefs.js:206
+msgid "Taskbar — Behavior"
 msgstr ""
 
 #: extension/src/panel/prefs.js:213

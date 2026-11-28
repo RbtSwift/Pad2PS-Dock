@@ -1923,8 +1923,8 @@
       <summary>Display type for power options</summary>
     </key>
     <key type="b" name="multi-monitor">
-      <default>false</default>
-      <summary>Display on all monitors</summary>
+      <default>true</default>
+      <summary>Display the menu button on all monitors</summary>
     </key>
     <key type="b" name="show-activities-button">
       <default>false</default>
@@ -1955,7 +1955,7 @@
       <summary>Show standalone Runner menu on primary monitor when using hotkey</summary>
     </key>
     <key name="position-in-panel" enum="org.gnome.shell.extensions.pad2ps-dock.menu.menu-position">
-      <default>'Left'</default>
+      <default>'Center'</default>
       <summary>The menu position in the panel</summary>
     </key>
     <key name="runner-position" enum="org.gnome.shell.extensions.pad2ps-dock.menu.runner-position">
@@ -2039,7 +2039,7 @@
       </description>
     </key>
     <key type="i" name="menu-button-icon-size">
-      <default>20</default>
+      <default>30</default>
       <summary>Size of the menu buton icon.</summary>
     </key>
     <key type="i" name="menu-button-padding">
