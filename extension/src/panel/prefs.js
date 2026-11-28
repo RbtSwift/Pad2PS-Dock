@@ -189,27 +189,37 @@ export const Preferences = class {
     // pages
     this._builder.add_from_file(this._path + '/ui/SettingsPosition.ui')
     let pagePosition = this._builder.get_object('position')
-    pagePosition.title = _('Taskbar · Position')
+    pagePosition.title = _('Taskbar — Position')
+    pagePosition.name = 'position'
+    pagePosition.icon_name = 'video-display-symbolic'
     window.add(pagePosition)
 
     this._builder.add_from_file(this._path + '/ui/SettingsStyle.ui')
     let pageStyle = this._builder.get_object('style')
-    pageStyle.title = _('Taskbar · Style')
+    pageStyle.title = _('Taskbar — Style')
+    pageStyle.name = 'style'
+    pageStyle.icon_name = 'applications-graphics-symbolic'
     window.add(pageStyle)
 
     this._builder.add_from_file(this._path + '/ui/SettingsBehavior.ui')
     let pageBehavior = this._builder.get_object('behavior')
-    pageBehavior.title = _('Taskbar · Behavior')
+    pageBehavior.title = _('Taskbar — Behavior')
+    pageBehavior.name = 'behavior'
+    pageBehavior.icon_name = 'input-mouse-symbolic'
     window.add(pageBehavior)
 
     this._builder.add_from_file(this._path + '/ui/SettingsAction.ui')
     let pageAction = this._builder.get_object('action')
-    pageAction.title = _('Taskbar · Actions')
+    pageAction.title = _('Taskbar — Actions')
+    pageAction.name = 'action'
+    pageAction.icon_name = 'preferences-system-symbolic'
     window.add(pageAction)
 
     this._builder.add_from_file(this._path + '/ui/SettingsFineTune.ui')
     let pageFineTune = this._builder.get_object('finetune')
-    pageFineTune.title = _('Taskbar · Fine Tuning')
+    pageFineTune.title = _('Taskbar — Fine Tuning')
+    pageFineTune.name = 'finetune'
+    pageFineTune.icon_name = 'emblem-system-symbolic'
     window.add(pageFineTune)
 
     // Load the about widgets because _bindSettings() updates them, but do not

@@ -20,16 +20,20 @@ echo "→ Pad2PS Dock $VERSION"
 
 # ---------------------------------------------------------------- extension zip
 rm -f extension/schemas/gschemas.compiled
+rm -rf extension/locale
 glib-compile-schemas extension/schemas
 glib-compile-resources --sourcedir=extension/data \
     --target=extension/data/resources.gresource \
     extension/data/resources.gresource.xml
+mkdir -p extension/locale/pt_BR/LC_MESSAGES
+msgfmt --check -o extension/locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo po/pt_BR.po
 gnome-extensions pack extension \
     --schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
     --extra-source=src \
     --extra-source=ui \
     --extra-source=data \
     --extra-source=assets \
+    --extra-source=locale \
     --out-dir="$OUT" \
     --force
 
@@ -55,7 +59,7 @@ install_tree "$STAGE"
 TARBALL="pad2ps-dock-$VERSION.tar.gz"
 SRCDIR="$BUILD/source/pad2ps-dock-$VERSION"
 mkdir -p "$SRCDIR"
-cp -R extension assets scripts packaging LICENSE README.md Makefile "$SRCDIR/"
+cp -R extension assets po scripts packaging LICENSE README.md Makefile "$SRCDIR/"
 tar -czf "$RPMTOP/SOURCES/$TARBALL" -C "$BUILD/source" "pad2ps-dock-$VERSION"
 
 rpmbuild --define "_topdir $RPMTOP" \

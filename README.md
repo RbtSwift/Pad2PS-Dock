@@ -17,7 +17,7 @@ do menu inserido **dentro da barra do Dash to Panel** — não existem dois pain
 ```
 extension/
 ├── extension.js              ciclo de vida único (painel + menu)
-├── prefs.js                  janela única de preferências
+├── prefs.js                  janela única de preferências (barra lateral)
 ├── stylesheet.css            CSS real do Dash to Panel + ArcMenu
 ├── metadata.json             UUID pad2ps-dock@rbtswift, schema raiz
 ├── assets/                   logos oficiais do Pad2PS Dock
@@ -25,10 +25,13 @@ extension/
 ├── data/                     ícones do ArcMenu + resources.gresource
 ├── schemas/
 │   └── org.gnome.shell.extensions.pad2ps-dock.gschema.xml
+├── locale/pt_BR/             catálogo compilado (pad2ps-dock.mo)
 └── src/
     ├── core/schemas.js       ids dos três schemas unificados
+    ├── core/prefsHost.js     janela de preferências com barra lateral de categorias
     ├── panel/                Dash to Panel (panel, taskbar, appIcons, intellihide, ...)
     └── menu/                 ArcMenu (menuButton, menulayouts/, settings/, searchProviders/)
+po/                           fontes de tradução (pad2ps-dock.pot, pt_BR.po)
 ```
 
 ### Integração barra ↔ menu
@@ -68,13 +71,22 @@ extension/
 gnome-extensions prefs pad2ps-dock@rbtswift
 ```
 
-Uma única `Adw.PreferencesWindow` com:
+Uma única `Adw.PreferencesWindow` (`src/core/prefsHost.js`) com **barra lateral esquerda**
+(`Adw.NavigationSplitView` + `Gtk.ListBox`) e ícones simbólicos, sempre com uma
+`Adw.PreferencesPage` ativa:
 
-- **Menu** — exibição no painel, layout, tema, busca, atalhos (páginas reais do ArcMenu).
-- **Menu Button** — aparência, texto, ícone e tamanho do botão Iniciar.
-- **Taskbar · Position / Style / Behavior / Actions / Fine Tuning** — páginas reais do
-  Dash to Panel (posição, tamanho, monitores, estilo dos ícones, ocultação).
-- **About & Credits** — logo oficial do Pad2PS Dock e créditos aos dois projetos.
+| Categoria | Conteúdo |
+| --- | --- |
+| **Menu de Aplicativos** | Layouts (Redmond/Eleven/Windows), grade, busca e comportamento |
+| **Botão Iniciar** | Ícone oficial do Pad2PS Dock, ícones customizados, tamanho e aparência |
+| **Barra de Tarefas — Posição** | Borda da tela, monitores, altura, alinhamento e ocultação inteligente |
+| **Barra de Tarefas — Estilo** | Aparência dos ícones, indicadores de janela, transparência e fonte |
+| **Barra de Tarefas — Comportamento** | Clique, scroll, pré-visualização de janelas e agrupamento |
+| **Barra de Tarefas — Ações & Ajustes Finos** | Atalhos, mostrar área de trabalho, relógio e bandeja |
+| **Sobre & Créditos** | Logo oficial, versão e créditos ao Dash to Panel e ao ArcMenu |
+
+As subpáginas do ArcMenu (Layouts, Tema, Ajustes do layout) e as do Dash to Panel
+continuam empilhando dentro da mesma janela.
 
 ## Instalação
 
@@ -87,8 +99,22 @@ Wayland: saia e entre na sessão (o Shell não recarrega extensões em tempo de 
 ## Pacotes
 
 ```bash
-make packages                  # dist/*.zip, .rpm e .deb
-make check                     # schemas, imports ESM e sintaxe dos 84 módulos
+make packages                  # dist/*.zip, .rpm e .deb (com locale/pt_BR)
+make check                     # schemas, imports ESM e sintaxe dos 85 módulos
+```
+
+## Tradução (pt-BR)
+
+A interface toda é traduzida pelo domínio Gettext `pad2ps-dock`, inicializado em
+`extension.js` e `prefs.js` (`this.initTranslations('pad2ps-dock')`). O catálogo fica em
+`po/pt_BR.po` (1322 mensagens) e é compilado para
+`extension/locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo` por `make locale`,
+`scripts/install-local.sh` e `scripts/build-packages.sh`, de modo que o `.mo` sempre vai
+para o `.zip`, o `.rpm` e o `.deb`.
+
+```bash
+make pot                       # regenera po/pad2ps-dock.pot a partir do código
+msgfmt --check -o /dev/null po/pt_BR.po
 ```
 
 ## Créditos e licença

@@ -8,9 +8,9 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 EXTENSION_DIR="$DATA_HOME/gnome-shell/extensions/$UUID"
 ICON_DIR="$DATA_HOME/icons/hicolor/scalable/apps"
 
-for tool in glib-compile-schemas glib-compile-resources; do
+for tool in glib-compile-schemas glib-compile-resources msgfmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then
-        echo "$tool não encontrado. Instale glib2-devel (Fedora) ou libglib2.0-bin (Debian)." >&2
+        echo "$tool não encontrado. Instale glib2-devel e gettext (Fedora) ou libglib2.0-bin e gettext (Debian)." >&2
         exit 1
     fi
 done
@@ -30,6 +30,12 @@ glib-compile-resources \
     --sourcedir="$RES_DIR" \
     --target="$RES_DIR/resources.gresource" \
     "$RES_DIR/resources.gresource.xml"
+
+# O catálogo pt-BR precisa estar dentro da extensão: initTranslations() vincula
+# o domínio pad2ps-dock ao diretório locale/ da extensão.
+echo "→ Compilando traduções pt_BR"
+mkdir -p "$ROOT/extension/locale/pt_BR/LC_MESSAGES"
+msgfmt --check -o "$ROOT/extension/locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo" "$ROOT/po/pt_BR.po"
 
 echo "→ Instalando Pad2PS Dock em $EXTENSION_DIR"
 rm -rf "$EXTENSION_DIR"

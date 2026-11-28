@@ -1,3 +1,47 @@
+# Pad2PS Dock 4.0.1
+
+Acabamento e localização da 4.0.0: a interface inteira em **português do Brasil** e as
+preferências navegáveis por uma **barra lateral de categorias**.
+
+## Tradução completa para pt-BR
+
+- Novo catálogo Gettext `po/pt_BR.po` com **1322 mensagens** no domínio `pad2ps-dock`
+  (menu de aplicativos, menus de contexto da barra, páginas de preferências, páginas
+  `.ui` herdadas do Dash to Panel, resumos/descrições dos schemas e a página Sobre).
+- Domínio inicializado explicitamente em `extension.js` e `prefs.js`
+  (`this.initTranslations('pad2ps-dock')`), então todo módulo que importa `gettext`
+  — inclusive o código portado dos dois projetos — é traduzido.
+- `pad2ps-dock.mo` é compilado por `make locale`, por `scripts/install-local.sh` e por
+  `scripts/build-packages.sh` para `locale/pt_BR/LC_MESSAGES/` e empacotado no `.zip`,
+  no `.rpm` e no `.deb`.
+- Termos revisados para o Brasil: *Todos os Programas*, *Mostrar Área de Trabalho*,
+  *Desligar*, *Reiniciar*, *Suspender*, *Bloquear*, *Encerrar Sessão*, *Desafixar*,
+  *Fixar na Barra de Tarefas*, *Nova Janela*, *Todas as Janelas*.
+
+## Barra lateral de preferências
+
+- `extension/src/core/prefsHost.js` substitui a lista de páginas padrão (que aparecia
+  cortada em abas no topo/rodapé) por `Adw.NavigationSplitView` + `Gtk.ListBox` com
+  ícones simbólicos, mantendo sempre uma `Adw.PreferencesPage` ativa.
+- Sete categorias: **Menu de Aplicativos**, **Botão Iniciar**, **Barra de Tarefas —
+  Posição**, **— Estilo**, **— Comportamento**, **— Ações & Ajustes Finos** e
+  **Sobre & Créditos**.
+- As subpáginas reais do ArcMenu (Layouts, Tema, Ajustes) e do Dash to Panel continuam
+  funcionando: o host expõe `push_subpage`/`pop_subpage`/`set_visible_page_name`, que o
+  GNOME 51 removeu da `Adw.PreferencesWindow`.
+- A página "Menu de Aplicativos" agrupa as páginas Gerais e de Layouts com um
+  `Adw.ViewSwitcher` interno; os deep links do botão do menu (
+  "Personalizar menu", "Aparência do botão") continuam levando à categoria certa.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51 em `pt_BR.UTF-8`: `gettext` devolvendo *Desligar*,
+  *Todos os Programas*, *Mostrar Área de Trabalho* e *Barra de Tarefas — Posição*.
+- Preferências abrindo com a barra lateral, categorias em pt-BR e a página real de
+  tarefas do Dash to Panel renderizada (sem erro JS no journal).
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.0
 
 Reconstrução total como **fork unificado** das duas extensões oficiais que compõem o

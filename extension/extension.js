@@ -35,7 +35,11 @@ import { MenuSubsystem } from './src/menu/menuSubsystem.js'
 
 const UBUNTU_DOCK_UUID = 'ubuntu-dock@ubuntu.com'
 
-import { MENU_SCHEMA, PANEL_SCHEMA } from './src/core/schemas.js'
+import {
+  GETTEXT_DOMAIN,
+  MENU_SCHEMA,
+  PANEL_SCHEMA,
+} from './src/core/schemas.js'
 
 let panelManager = null
 let startupCompleteHandler = 0
@@ -60,6 +64,10 @@ export let MENU = null
 export default class Pad2PSDockExtension extends Extension {
   constructor(metadata) {
     super(metadata)
+
+    // metadata already declares the domain; this keeps it explicit and binds
+    // locale/ for every module that imports gettext from extension.js.
+    this.initTranslations(GETTEXT_DOMAIN)
 
     this._realHasOverview = Main.sessionMode.hasOverview
 

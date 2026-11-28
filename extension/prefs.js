@@ -1,19 +1,20 @@
 /*
  * Pad2PS Dock — unified preferences window.
  *
- * One Adw.PreferencesWindow built from the real preferences of both projects:
- * the ArcMenu pages (menu layouts, button, search, theme) and the Dash to Panel
- * pages (position, style, behaviour, actions, fine tuning), plus a single
- * Pad2PS Dock "About & Credits" page with the official logo.
+ * One window with a left sidebar (src/core/prefsHost.js) that groups the real
+ * preferences of both projects: the application menu of ArcMenu, the start
+ * button of ArcMenu, the four taskbar pages of Dash to Panel and one Pad2PS
+ * Dock "About & Credits" page with the official logo.
  */
 
-import Adw from 'gi://Adw'
 import GLib from 'gi://GLib'
 
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'
 
-import { MENU_SCHEMA, PANEL_SCHEMA } from './src/core/schemas.js'
+import { GETTEXT_DOMAIN, MENU_SCHEMA, PANEL_SCHEMA } from './src/core/schemas.js'
 import { AboutPage } from './src/aboutPage.js'
+import { PreferencesHost } from './src/core/prefsHost.js'
+import * as Constants from './src/menu/constants.js'
 import ArcMenuPrefs from './src/menu/prefs.js'
 import { GeneralPage } from './src/menu/settings/generalPage.js'
 import { MenuButtonPage } from './src/menu/settings/menuButtonPage.js'
@@ -21,32 +22,50 @@ import { MenuPage } from './src/menu/settings/menuPage.js'
 import { Preferences as PanelPreferences } from './src/panel/prefs.js'
 
 export default class Pad2PSDockPreferences extends ArcMenuPrefs {
+  constructor(metadata) {
+    super(metadata)
+
+    // metadata already declares the domain; this keeps it explicit and binds
+    // locale/ in the preferences process as well.
+    this.initTranslations(GETTEXT_DOMAIN)
+  }
+
   fillPreferencesWindow(window) {
     const menuSettings = this.getSettings(MENU_SCHEMA)
     const panelSettings = this.getSettings(PANEL_SCHEMA)
 
-    window.set_search_enabled(true)
-    window.set_default_size(1020, 840)
+    window.title = 'Pad2PS Dock'
+    window.set_default_size(1120, 860)
+    window.set_search_enabled(false)
 
-    // --- ArcMenu: the application menu -------------------------------
-    const generalPage = new GeneralPage(this, menuSettings, window)
-    generalPage.title = _('Menu')
-    window.add(generalPage)
+    const host = new PreferencesHost(window)
+    this._prefsHost = host
 
-    window.add(new MenuPage(this, menuSettings, window))
-    window.add(new MenuButtonPage(this, menuSettings))
+    // --- ArcMenu: the application menu and the start button ------------
+    const generalPage = new GeneralPage(this, menuSettings, host)
+    generalPage.title = _('General')
+    host.add(generalPage)
 
-    // --- Dash to Panel: the taskbar ----------------------------------
-    // Its pages arrive already titled "Taskbar · ..." from src/panel/prefs.js
-    new PanelPreferences(window, panelSettings, this.path)
+    const menuPage = new MenuPage(this, menuSettings, host)
+    menuPage.title = _('Layouts and search')
+    host.add(menuPage)
 
-    // --- Pad2PS Dock: about and credits ------------------------------
-    window.add(new AboutPage(this.metadata, this.path))
+    const menuButtonPage = new MenuButtonPage(this, menuSettings)
+    menuButtonPage.title = _('Start button')
+    host.add(menuButtonPage)
+
+    // --- Dash to Panel: the taskbar ------------------------------------
+    // Its pages are named position/style/behavior/action/finetune so the
+    // sidebar can route them to their category.
+    new PanelPreferences(host, panelSettings, this.path)
+
+    // --- Pad2PS Dock: about and credits --------------------------------
+    host.add(new AboutPage(this.metadata, this.path))
 
     // Deep links from the menu button page ("Customize menu", "Button
     // appearance", ...) request a page through this key.
     let pageChangedId = menuSettings.connect('changed::prefs-visible-page', () =>
-      this._setVisiblePage(window, menuSettings),
+      this._setVisiblePage(host, menuSettings),
     )
 
     window.connect('close-request', () => {
@@ -57,8 +76,32 @@ export default class Pad2PSDockPreferences extends ArcMenuPrefs {
     })
 
     GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-      this._setVisiblePage(window, menuSettings)
+      this._setVisiblePage(host, menuSettings)
       return GLib.SOURCE_REMOVE
     })
+  }
+
+  /** Routes a Constants.SettingsPage request to the sidebar category. */
+  _setVisiblePage(host, settings) {
+    const target = settings.get_int('prefs-visible-page')
+    const page = Constants.SettingsPage
+
+    const subpage = (name, subpageId) => {
+      host.set_visible_page_name(name)
+      host.get_visible_page()?.presentSubpage?.(subpageId)
+    }
+
+    if (target === page.GENERAL || target === page.MAIN)
+      host.set_visible_page_name('GeneralPage')
+    else if (target === page.CUSTOMIZE_MENU) host.set_visible_page_name('MenuPage')
+    else if (target === page.MENU_LAYOUT) subpage('MenuPage', page.MENU_LAYOUT)
+    else if (target === page.MENU_THEME) subpage('MenuPage', page.MENU_THEME)
+    else if (target === page.RUNNER_TWEAKS) subpage('MenuPage', page.RUNNER_TWEAKS)
+    else if (target === page.BUTTON_APPEARANCE)
+      host.set_visible_page_name('MenuButtonPage')
+    else if (target === page.ABOUT || target === page.WHATS_NEW || target === page.DONATE)
+      host.set_visible_page_name('Pad2PSAboutPage')
+
+    settings.set_int('prefs-visible-page', page.MAIN)
   }
 }
