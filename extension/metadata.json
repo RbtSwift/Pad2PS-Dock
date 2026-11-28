@@ -1,10 +1,10 @@
 {
   "name": "Pad2PS Dock",
-  "description": "Porta fiel do Deepin Desktop Environment (DDE) para o GNOME Shell 51 — dock Fashion flutuante e Efficient, menu de aplicativos Deepin, Grand Search, monitor de sistema, clipboard, calendário, overlay de energia e plugin de sessão.\\n\\nRecursos:\\n• Dock dde-dock com cápsula flutuante (cápsula 18px, altura 54px, margem 10px) ou barra contínua de 40px, ancorada na borda inferior/superior/esquerda/direita e recalculada em monitors-changed\\n• Exibição apenas no monitor principal ou em todos os monitores, com uma instância por monitor\\n• Ocultação Sempre visível / Inteligente / Auto-ocultar, como no dde-dock\\n• Menu de aplicativos em dois modos: Deepin Tela Cheia (dde-launcher) e Deepin Janela Compacta 640×500 (dde-launchpad), com categorias em pílulas, grade 5×3 e ícones de 48px\\n• Busca unificada (dde-grand-search) em Aplicativos, Arquivos recentes, Configurações, Cálculos e Web\\n• Pré-visualização rápida (dde-file-manager) com miniatura, trecho e metadados\\n• Monitor de sistema (deepin-system-monitor) com barras de CPU/RAM e processos encerráveis\\n• Área de transferência (dde-clipboard), calendário (dde-calendar), lixeira, teclado, bateria UPower e notificações\\n• Overlay de energia (dde-session-ui) com desligar, reiniciar, suspender, bloquear e encerrar sessão\\n• Visual Deepin original: vidro rgba(242,244,248,.78) / rgba(30,33,40,.78), borda rgba(255,255,255,.30), acento #0081ff\\n\\nBaseado em dde-dock, dde-launcher, dde-launchpad, deepin-system-monitor, dde-grand-search, dde-session-ui, dde-clipboard, dde-file-manager, dde-calendar e dde-network-core (GPL-3.0).",
+  "description": "Fork unificado das duas extensões oficiais que compõem o desktop do Zorin OS, para GNOME Shell 51: a barra de tarefas real do Dash to Panel e o menu de aplicativos real do ArcMenu, em um único ciclo de vida.\\n\\nArquitetura:\\n• src/panel/ — código real do Dash to Panel: gerenciamento de monitores, ícones agrupados/separados, bandeja do sistema, relógio, botão Mostrar Área de Trabalho, ocultação inteligente e pré-visualizações de janela\\n• src/menu/ — código real do ArcMenu: todos os layouts nativos (Redmond estilo Zorin/Windows 7, Eleven estilo Windows 11, Windows estilo Windows 10, entre outros), leitura real via GMenu.Tree, busca, favoritos, pastas e botões de energia\\n• O botão Iniciar do ArcMenu é inserido dentro da barra do Dash to Panel, não em um segundo painel\\n• Schemas unificados: org.gnome.shell.extensions.pad2ps-dock, .panel e .menu\\n• Janela de preferências única: Menu de Apps, Barra de Tarefas e Sobre & Créditos\\n\\nPadrões iniciais: barra inferior de 48px, ícones com indicadores limpos, bandeja e relógio 24h à direita, botão fino de Mostrar Área de Trabalho no canto direito extremo e menu Redmond (Zorin OS / Windows 7).\\n\\nBaseado em Dash to Panel (GPL-2.0-or-later, Jason DeRose e Charles Gagnon) e ArcMenu (GPL-2.0-or-later, ArcMenu contributors).",
   "uuid": "pad2ps-dock@rbtswift",
   "settings-schema": "org.gnome.shell.extensions.pad2ps-dock",
+  "gettext-domain": "pad2ps-dock",
   "shell-version": [
-    "45",
     "46",
     "47",
     "48",
@@ -13,6 +13,6 @@
     "51"
   ],
   "url": "https://github.com/RbtSwift/Pad2PS-Dock",
-  "version-name": "3.0.1",
-  "version": 20
+  "version-name": "4.0.0",
+  "version": 21
 }

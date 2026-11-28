@@ -4,5 +4,6 @@ dist/
 *.rpm
 *.deb
 extension/schemas/gschemas.compiled
+extension/data/resources.gresource
 node_modules/
 .DS_Store

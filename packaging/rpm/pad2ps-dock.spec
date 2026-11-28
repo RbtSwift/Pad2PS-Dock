@@ -4,28 +4,30 @@
 Name:           pad2ps-dock
 Version:        %{pad2ps_version}
 Release:        1%{?dist}
-Summary:        Faithful Deepin DDE port for GNOME Shell (dock, launcher, overlays)
+Summary:        Unified Dash to Panel + ArcMenu desktop for GNOME Shell
 License:        GPL-3.0-or-later
 URL:            https://pad2ps.com.br/dock
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
-Requires:       gnome-shell >= 45
+Requires:       gnome-shell >= 46
 Requires:       glib2 >= 2.76
+BuildRequires:  glib2-devel
 
 %description
-Faithful port of the Deepin Desktop Environment (DDE) to GNOME Shell 45-51:
-the dde-dock Fashion capsule and Efficient bar anchored to the screen edge,
-multi-monitor support, the dde-launcher fullscreen and dde-launchpad compact
-app menus with GMenu categories, dde-grand-search unified search, the
-wide preview of dde-file-manager, the deepin-system-monitor indicator,
-dde-clipboard history, dde-calendar popover and the dde-session-ui power
-overlay, all with the original Deepin glass colours.
+Unified fork of the two official extensions that make up the Zorin OS
+desktop, for GNOME Shell 46-51: the real Dash to Panel taskbar (multi-monitor,
+grouped icons, system tray, clock, show desktop, intellihide) and the real
+ArcMenu application menu (Redmond/Zorin 7 two-column, Eleven, Windows and every
+other native layout, GMenu categories, search, pinned apps and power options)
+running under a single extension lifecycle, with the Pad2PS identity and one
+unified preferences window.
 
 %prep
 %setup -q
 
 %build
 glib-compile-schemas extension/schemas
+glib-compile-resources --sourcedir=extension/data --target=extension/data/resources.gresource extension/data/resources.gresource.xml
 
 %install
 mkdir -p %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}
@@ -50,6 +52,19 @@ glib-compile-schemas %{_datadir}/gnome-shell/extensions/%{uuid}/schemas || :
 %{_datadir}/icons/hicolor/scalable/apps/pad2ps-dock-symbolic.svg
 
 %changelog
+* Sat Nov 28 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 4.0.0-1
+- Complete rebuild as a unified fork: the previous Deepin-derived sources were
+  removed and the real Dash to Panel (src/panel/) and ArcMenu (src/menu/)
+  code bases were ported under one extension.js/prefs.js lifecycle.
+- Unified GSettings namespaces: pad2ps-dock, pad2ps-dock.panel (247 keys) and
+  pad2ps-dock.menu (148 keys), compiled into one gschemas.compiled.
+- ArcMenu button inserted inside the Dash to Panel panel (left by default) and
+  the official Pad2PS logo used as the start icon and in the preferences.
+- Zorin-style defaults: bottom 48px panel, tray/clock/show-desktop on the far
+  right, Redmond (Zorin/Windows 7) menu preset, switchable to Eleven/Windows.
+- Single Adw preferences window: Menu, Menu Button, Taskbar pages and an
+  About & Credits page with the Pad2PS logo.
+
 * Sat Nov 28 2026 Pad2PS (Ravi Rosa) <pad2ps@eusolravi.com.br> - 3.0.0-1
 - Complete rebuild from the official Deepin sources: dde-dock, dde-launcher,
   dde-launchpad, deepin-system-monitor, dde-grand-search, dde-session-ui,

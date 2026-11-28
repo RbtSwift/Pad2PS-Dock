@@ -1,131 +1,100 @@
-# Pad2PS Dock 3.0.1 — Deepin Edition
+# Pad2PS Dock
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-3.0.1-0081ff)
-![GNOME Shell](https://img.shields.io/badge/GNOME_Shell-45--51-4a86cf)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-green)
+Fork unificado das duas extensões oficiais que compõem o desktop do **Zorin OS**, para
+**GNOME Shell 46–51** (Fedora 45 / Wayland):
 
-Porta fiel do **Deepin Desktop Environment (DDE)** para o **GNOME Shell 51**
-(Fedora 45 / Wayland), escrita em GJS puro e sem dependências externas.
-
-A 3.0.0 é uma reconstrução completa: o código, os estilos e o schema anteriores
-foram descartados e a arquitetura foi refeita a partir dos repositórios oficiais
-do Deepin — sem paletas customizadas, mantendo apenas o vidro translúcido,
-as proporções e as cores nativas do DDE.
-
-## O que é porta de quê
-
-| Módulo | Origem oficial | O que foi portado |
+| Projeto | O que fornece | Código |
 | --- | --- | --- |
-| Dock | [`dde-dock`](https://github.com/linuxdeepin/dde-dock) | Modos *Fashion* e *Efficient*, posições, multi-monitor, bandeja, relógio, área de trabalho e ocultação |
-| Menu de apps | [`dde-launcher`](https://github.com/linuxdeepin/dde-launcher), [`dde-launchpad`](https://github.com/linuxdeepin/dde-launchpad) | Tela cheia com grade/categorias e janela compacta 640×500 (grade 5×3) |
-| Monitor | [`deepin-system-monitor`](https://github.com/linuxdeepin/deepin-system-monitor) | CPU/RAM na dock e popover de processos |
-| Busca | [`dde-grand-search`](https://github.com/linuxdeepin/dde-grand-search) | Busca agrupada por seções |
-| Energia | [`dde-session-ui`](https://github.com/linuxdeepin/dde-session-ui) | Overlay de sessão com cinco ações |
-| Clipboard | [`dde-clipboard`](https://github.com/linuxdeepin/dde-clipboard) | Histórico visual com fixar, copiar e limpar |
-| Quick Look | [`dde-file-manager`](https://github.com/linuxdeepin/dde-file-manager) | Pré-visualização de recentes |
-| Calendário | [`dde-calendar`](https://github.com/linuxdeepin/dde-calendar) | Popover mensal no relógio |
-| Rede/volume | [`dde-network-core`](https://github.com/linuxdeepin/dde-network-core) | Toggles rápidos na bandeja |
+| [Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel) | Barra de tarefas: monitores, ícones agrupados/separados, bandeja, relógio, Mostrar Área de Trabalho, ocultação inteligente | `extension/src/panel/` |
+| [ArcMenu](https://gitlab.com/arcmenu/ArcMenu) | Menu Iniciar: layouts nativos, `GMenu.Tree`, busca, favoritos, pastas, botões de energia | `extension/src/menu/` |
+
+Não é uma reimplementação visual: os arquivos reais dos dois projetos foram portados e
+passaram a rodar sob **um único ciclo de vida** (`extension.js` / `prefs.js`), com o botão
+do menu inserido **dentro da barra do Dash to Panel** — não existem dois painéis.
 
 ## Arquitetura
 
-```text
+```
 extension/
-├── extension.js                  # Extension: cria/destrói o DockManager
-├── prefs.js                      # Adw.PreferencesWindow (4 páginas)
-├── prefs.css
-├── stylesheet.css                # vidro Deepin claro/escuro + launcher + overlay
-├── metadata.json                 # 3.0.1 (20)
-├── assets/                       # ícones da extensão
-├── schemas/                      # 31 chaves GSettings
+├── extension.js              ciclo de vida único (painel + menu)
+├── prefs.js                  janela única de preferências
+├── stylesheet.css            CSS real do Dash to Panel + ArcMenu
+├── metadata.json             UUID pad2ps-dock@rbtswift, schema raiz
+├── assets/                   logos oficiais do Pad2PS Dock
+├── ui/                       diálogos .ui reais das preferências do Dash to Panel
+├── data/                     ícones do ArcMenu + resources.gresource
+├── schemas/
+│   └── org.gnome.shell.extensions.pad2ps-dock.gschema.xml
 └── src/
-    ├── core/
-    │   ├── settings.js           # getSettings() nativo + fallback schemas/
-    │   ├── theme.js              # claro/escuro nativo do Deepin
-    │   ├── catalog.js            # GMenu applications.menu + recentes
-    │   ├── search.js             # Grand Search + avaliador aritmético
-    │   ├── preview.js            # Quick Look (dde-file-manager)
-    │   └── actions.js            # apps, arquivos, lixeira, logind
-    ├── dock/
-    │   ├── manager.js            # docks por monitor, painel do GNOME
-    │   ├── dock.js               # Fashion/Efficient + ancoragem na borda
-    │   ├── appItem.js            # ícone, indicador, menu, DND
-    │   ├── indicators.js         # teclado, bateria, notificações, lixeira, toggles
-    │   ├── systemMonitor.js      # CPU/RAM + processos
-    │   ├── clipboard.js          # histórico da área de transferência
-    │   ├── clock.js              # relógio + calendário
-    │   ├── intellihide.js        # Sempre / Inteligente / Auto-ocultar
-    │   ├── powerOverlay.js       # overlay de sessão
-    │   └── metrics.js            # /proc assíncrono
-    ├── launcher/
-    │   └── launcher.js           # tela cheia + janela compacta + busca
-    └── prefs/
-        └── widgets.js            # ComboRow / SwitchRow / SpinRow ligados ao schema
+    ├── core/schemas.js       ids dos três schemas unificados
+    ├── panel/                Dash to Panel (panel, taskbar, appIcons, intellihide, ...)
+    └── menu/                 ArcMenu (menuButton, menulayouts/, settings/, searchProviders/)
 ```
 
-### Posicionamento (regra de ouro)
+### Integração barra ↔ menu
 
-Cada dock é registrada com `Main.layoutManager.addChrome(actor, {affectsStruts, trackFullscreen})`
-e a posição é **calculada explicitamente** após cada mudança de tamanho:
+- `extension.js` cria o `PanelManager` do Dash to Panel e publica `global.pad2psDock`
+  (`panelSettings`, `menuSettings`, `panels`).
+- `src/menu/menuSubsystem.js` é o antigo `extension.js` do ArcMenu adaptado: pega os painéis
+  de `global.pad2psDock.panels` e cria um `MenuController` por painel.
+- O botão do ArcMenu entra na barra via `panel.addToStatusArea('ArcMenu', ...)`, à esquerda
+  por padrão (`position-in-panel = Left`).
+- `src/panel/extension.js` é uma ponte que reexporta as bindings vivas do ciclo de vida
+  unificado para o código do Dash to Panel, que continua importando `./extension.js`.
 
-- `notify::width` e `notify::height` do ator;
-- reconstrução dos módulos;
-- `monitors-changed` do `LayoutManager`;
-- mudança de modo/posição nas preferências.
+### Schemas unificados
 
-Coordenadas usadas:
+| Schema | Conteúdo |
+| --- | --- |
+| `org.gnome.shell.extensions.pad2ps-dock` | identidade/versão da extensão |
+| `org.gnome.shell.extensions.pad2ps-dock.panel` | todas as chaves do Dash to Panel (247) |
+| `org.gnome.shell.extensions.pad2ps-dock.menu` | todas as chaves do ArcMenu (148) |
 
-| Modo | Tamanho | Posição |
-| --- | --- | --- |
-| Fashion | cápsula com `border-radius: 18px` e espessura `ícone + 16px` | centralizada na borda, margem de `10px` |
-| Efficient | barra contínua, `40px` de espessura | de ponta a ponta, encostada na borda (`border-radius: 0`) |
+## Padrões iniciais (estilo Zorin OS)
 
-A dock nunca nasce no centro da tela: a posição é derivada do retângulo do monitor
-(`monitor.x/y/width/height`) e limitada a ele.
+- Barra **inferior de 48px**, ícones de aplicativos com indicadores limpos de janela aberta.
+- Bandeja do sistema, relógio `HH:mm` + data e botão fino de **Mostrar Área de Trabalho**
+  no canto direito extremo.
+- Menu no preset **Redmond** (duas colunas, categorias e busca à esquerda, pastas do usuário,
+  Configurações e energia à direita). Nas preferências é possível trocar para **Eleven**
+  (Windows 11), **Windows** (Windows 10) ou qualquer outro layout nativo do ArcMenu.
+- Ícone do botão Iniciar: logo oficial do Pad2PS Dock
+  (`resource:///org/gnome/shell/extensions/pad2ps-dock/icons/pad2ps-dock.svg`), trocável
+  na aba do botão.
 
-## Recursos
+## Preferências
 
-- **Dock DDE**: Fashion flutuante ou Efficient, quatro bordas, `Sempre visível`,
-  `Ocultação inteligente` (só esconde quando uma janela cobre a dock) e `Auto-ocultar`.
-- **Multi-monitor**: apenas o monitor principal ou uma instância por monitor.
-- **Barra do GNOME** oculta por padrão (restaurada no `disable()`).
-- **Launcher**: grade paginada com 7×4 por padrão (`DEFAULT_COLUMNS = 7` no
-  dde-launcher), categorias vindas do `GMenu`, tela cheia ou janela 640×500.
-- **Grand Search**: Aplicativos, Arquivos recentes, Configurações, Cálculo e Web.
-- **Quick Look**: imagem, trecho de texto, metadados, *Abrir* e *Abrir Pasta*.
-- **Monitor**: CPU/RAM de `/proc` (assíncrono), barras, load average e até 6 processos
-  com botão de encerrar.
-- **Plugins**: clipboard, multitarefa, teclado (`mru-sources`), bateria (UPower),
-  notificações, lixeira, relógio 24h com calendário, energia, área de trabalho e
-  toggles de rede/volume.
-- **Visual**: `rgba(242, 244, 248, 0.78)` no claro, `rgba(30, 33, 40, 0.78)` no escuro,
-  borda `1px rgba(255, 255, 255, 0.30)`, sombra `0 8px 24px rgba(0,0,0,.28)` e acento Deepin `#0081ff`.
+```bash
+gnome-extensions prefs pad2ps-dock@rbtswift
+```
+
+Uma única `Adw.PreferencesWindow` com:
+
+- **Menu** — exibição no painel, layout, tema, busca, atalhos (páginas reais do ArcMenu).
+- **Menu Button** — aparência, texto, ícone e tamanho do botão Iniciar.
+- **Taskbar · Position / Style / Behavior / Actions / Fine Tuning** — páginas reais do
+  Dash to Panel (posição, tamanho, monitores, estilo dos ícones, ocultação).
+- **About & Credits** — logo oficial do Pad2PS Dock e créditos aos dois projetos.
 
 ## Instalação
 
 ```bash
-./scripts/install-local.sh          # compila o schema, instala e habilita
-gnome-extensions prefs pad2ps-dock@rbtswift
+./scripts/install-local.sh     # compila schemas + resources e instala em ~/.local/share
 ```
 
-No Wayland é necessário sair e entrar da sessão para o Shell carregar a nova versão.
+Wayland: saia e entre na sessão (o Shell não recarrega extensões em tempo de execução).
 
-## Empacotamento
+## Pacotes
 
 ```bash
-make check        # glib-compile-schemas --strict + cobertura das preferências
-make packages     # zip, rpm e deb em dist/
+make packages                  # dist/*.zip, .rpm e .deb
+make check                     # schemas, imports ESM e sintaxe dos 84 módulos
 ```
 
-O zip inclui `src/`, `schemas/gschemas.compiled`, `assets/` e `prefs.css`.
+## Créditos e licença
 
-## Compatibilidade
-
-- GNOME Shell **45–51** (validado em 51.1 / Fedora 45).
-- Somente `orientation: Clutter.Orientation.VERTICAL|HORIZONTAL` (a propriedade
-  `vertical` foi removida no Shell 51).
-- `add_child` / `remove_child` / `remove_all_children` (nada de `add_actor`).
-- `this.getSettings()` nativo, com fallback para `schemas/` local.
-
-## Licença
-
-GPL-3.0-or-later. As referências do Deepin pertencem à UnionTech e são GPL-3.0.
+- **Dash to Panel** — © 2016 Jason DeRose (jderose9) e Charles Gagnon (charlesg99),
+  GPL-2.0-or-later.
+- **ArcMenu** — © ArcMenu contributors, GPL-2.0-or-later.
+- **Pad2PS Dock** — modificações e integração © Pad2PS (Ravi Rosa),
+  GPL-3.0-or-later (ver `LICENSE`).

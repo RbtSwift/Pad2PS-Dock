@@ -1,3 +1,48 @@
+# Pad2PS Dock 4.0.0
+
+Reconstrução total como **fork unificado** das duas extensões oficiais que compõem o
+desktop do Zorin OS. Todo o código, CSS e schema anteriores foram apagados; sobraram
+apenas `.git/`, `metadata.json`, `LICENSE` e os scripts de build/release/CI.
+
+## Código real, não uma imitação
+
+- Clonados `home-sweet-gnome/dash-to-panel` e `arcmenu/ArcMenu` em `/tmp/zorin-fork-base`.
+- O código real do Dash to Panel foi portado para `extension/src/panel/` (barra,
+  `panelManager`, `taskbar`, `appIcons`, `intellihide`, bandeja, relógio, Mostrar Área de
+  Trabalho, monitores) e o do ArcMenu para `extension/src/menu/` (menuButton,
+  `menulayouts/redmond.js`, `eleven.js`, `windows.js`, busca, favoritos, energia).
+- `src/panel/extension.js` é uma ponte que reexporta as bindings vivas do ciclo de vida
+  unificado, então nenhum arquivo do Dash to Panel precisou ser reescrito.
+
+## Um único ciclo de vida
+
+- `extension.js` cria o `PanelManager` do Dash to Panel e publica `global.pad2psDock`.
+- `src/menu/menuSubsystem.js` (antigo `extension.js` do ArcMenu) pega esses painéis e
+  insere o botão do menu **dentro da barra**, via `addToStatusArea`, sem segundo painel.
+- Schemas unificados: `org.gnome.shell.extensions.pad2ps-dock`,
+  `.panel` (247 chaves) e `.menu` (148 chaves), compilados em `schemas/gschemas.compiled`.
+
+## Padrões Zorin OS
+
+- Barra inferior de 48px, bandeja, relógio `HH:mm` + data e botão fino de Mostrar Área de
+  Trabalho no canto direito extremo.
+- Menu no preset `Redmond` (duas colunas), alternável para `Eleven`, `Windows` ou qualquer
+  outro layout nativo nas preferências.
+- Logo oficial do Pad2PS Dock como ícone do botão Iniciar
+  (`resource:///org/gnome/shell/extensions/pad2ps-dock/icons/pad2ps-dock.svg`).
+
+## Preferências unificadas
+
+Uma `Adw.PreferencesWindow` com as páginas reais do ArcMenu (Menu, Menu Button), as páginas
+reais do Dash to Panel (Taskbar · Position/Style/Behavior/Actions/Fine Tuning) e uma página
+**About & Credits** com a logo oficial.
+
+## Verificado
+
+- `make check`: 3 schemas, 84 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51: barra em `y=752` com 48px, bandeja, relógio, Mostrar Área
+  de Trabalho, botão do menu em `x=64` com a logo Pad2PS, menu Redmond abrindo (646×614).
+- `gnome-extensions prefs pad2ps-dock@rbtswift`: janela "Pad2PS Dock" aberta sem erros JS.
 # Pad2PS Dock 3.0.0
 
 Reconstrução completa: porta fiel do Deepin Desktop Environment para o GNOME Shell 51.

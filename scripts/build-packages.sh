@@ -21,11 +21,15 @@ echo "→ Pad2PS Dock $VERSION"
 # ---------------------------------------------------------------- extension zip
 rm -f extension/schemas/gschemas.compiled
 glib-compile-schemas extension/schemas
+glib-compile-resources --sourcedir=extension/data \
+    --target=extension/data/resources.gresource \
+    extension/data/resources.gresource.xml
 gnome-extensions pack extension \
     --schema=schemas/org.gnome.shell.extensions.pad2ps-dock.gschema.xml \
     --extra-source=src \
+    --extra-source=ui \
+    --extra-source=data \
     --extra-source=assets \
-    --extra-source=prefs.css \
     --out-dir="$OUT" \
     --force
 
@@ -78,10 +82,11 @@ Installed-Size: $INSTALLED_SIZE
 Maintainer: $MAINTAINER
 Homepage: https://pad2ps.com.br/dock
 Description: Pad2PS Dock for GNOME Shell
- Dock rebuilt from scratch after the Deepin DDE model: floating capsule
- (Fashion) and full bar (Efficient) modes, three applications-menu styles
- (Deepin Launchpad, Deepin Fullscreen and Windows 7 two-column), real GMenu
- categories, instant search and a clock synchronised with the system.
+ Unified fork of Dash to Panel (taskbar) and ArcMenu (application menu), the
+ two extensions that make up the Zorin OS desktop. One panel, one lifecycle:
+ monitor-aware taskbar, grouped icons, system tray, clock and show-desktop
+ button, plus the full ArcMenu engine (Redmond/Zorin 7 two-column, Eleven,
+ Windows and every other native layout) with real GMenu categories and search.
 EOF
 
 cat > "$DEBROOT/DEBIAN/postinst" <<'EOF'
