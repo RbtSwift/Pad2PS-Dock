@@ -19,7 +19,8 @@
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
-import { _ } from '../../i18n.js';
+import GLib from 'gi://GLib';
+import { _, ngettext } from '../../i18n.js';
 
 import { onSettingChanged } from '../SettingsSignals.js';
 import {
@@ -206,6 +207,38 @@ function buildButtonSection(page, settings, window) {
         showWhen(row, settings, ['hybrid-panel-mode', 'independent-dock', 'start-menu'], available);
 }
 
+/* O mapa app → categoria é editado pelo botão direito no menu; aqui só
+   mostramos quantos apps foram classificados à mão e oferecemos o reset. */
+function buildCategorySection(page, settings) {
+    const group = addGroup(page, _('Categorias do menu Windows 7'),
+        _('Clique com o botão direito num app do menu para escolher a categoria dele'));
+
+    const readOverrides = () => {
+        const map = settings.get_value('win7-app-categories').deepUnpack();
+        return map && typeof map === 'object' ? map : {};
+    };
+
+    const row = new Adw.ActionRow({ title: _('Categorias escolhidas à mão') });
+    const reset = new Gtk.Button({ label: _('Restaurar'), valign: Gtk.Align.CENTER });
+    reset.connect('clicked', () =>
+        settings.set_value('win7-app-categories', new GLib.Variant('a{ss}', {})));
+    row.add_suffix(reset);
+    group.add(row);
+
+    const sync = () => {
+        const total = Object.keys(readOverrides()).length;
+        row.subtitle = total === 0
+            ? _('Todos os apps seguem a categoria do desktop file')
+            : ngettext('%d app com categoria escolhida à mão', '%d apps com categoria escolhida à mão', total).format(total);
+        reset.set_visible(total > 0);
+    };
+    onSettingChanged(settings, 'win7-app-categories', sync);
+    sync();
+
+    showWhen(group, settings, ['start-menu-style'],
+        () => settings.get_string('start-menu-style') === 'windows7');
+}
+
 function buildContentSection(page, settings) {
     const group = addGroup(page, _('Conteúdo'), _('O que o menu mostra além da lista de apps'));
 
@@ -246,6 +279,7 @@ function buildSearchSection(page, settings) {
 
 export function buildMenuPage(_prefs, window, settings, page) {
     buildStyleSection(page, settings);
+    buildCategorySection(page, settings);
     buildButtonSection(page, settings, window);
     buildContentSection(page, settings);
     buildSearchSection(page, settings);

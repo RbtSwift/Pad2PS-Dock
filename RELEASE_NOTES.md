@@ -1,6 +1,16 @@
 # Pad2PS Dock 1.1.6
 
-Refaz o menu Windows 7 em cima da arquitetura do ArcMenu.
+Refaz o menu Windows 7 em cima da arquitetura do ArcMenu e deixa a categoria
+de cada app editável.
+
+## Categorias por app (Windows 7)
+
+- Botão direito num app → **Categoria no menu** abre as oito categorias com um
+  ✓ na atual. A escolha fica em `win7-app-categories` (app → categoria) e manda
+  mais que o desktop file: o app aparece só na categoria escolhida.
+  **Categoria automática** desfaz a escolha.
+- Preferências → Menu ganhou a seção **Categorias do menu Windows 7**, que
+  mostra quantos apps estão classificados à mão e restaura tudo de uma vez.
 
 ## Menu Windows 7
 

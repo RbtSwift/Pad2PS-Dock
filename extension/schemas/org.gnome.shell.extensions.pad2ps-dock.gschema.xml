@@ -761,6 +761,12 @@
       <description>Layout of the applications menu: Windows 7 (two columns), Windows 10 (list and tiles), Windows 11 (pinned and recommended) or GNOME (paginated drawer with category pills).</description>
     </key>
 
+    <key name="win7-app-categories" type="a{ss}">
+      <default>{}</default>
+      <summary>Windows 7 menu categories</summary>
+      <description>Manual category for each app in the Windows 7 start menu, as desktop id to category id. Apps outside the map keep the category from their desktop file.</description>
+    </key>
+
     <key name="start-menu" type="b">
       <default>true</default>
       <summary>Start menu</summary>

@@ -277,7 +277,7 @@ export class PresetHomeView {
         const row = button('pad2ps-win7-row', content, () => this._menu.launchApp(app), this, {
             x_expand: true, x_align: Clutter.ActorAlign.FILL, height: WIN7_ROW_HEIGHT,
         });
-        onSecondaryClick(row, (x, y) => this._menu.showContextMenu(this._menu.appMenuItems(app), x, y), this);
+        onSecondaryClick(row, (x, y) => this._win7AppMenu(app, x, y), this);
         return row;
     }
 
@@ -515,8 +515,64 @@ export class PresetHomeView {
         return list;
     }
 
+    /* A categoria escolhida à mão manda mais que a do desktop file e que a
+       árvore de menus: o app aparece só na categoria que o usuário pediu. */
+    _win7CategoryOverrides() {
+        try {
+            const map = this._menu.settings.get_value('win7-app-categories').deepUnpack();
+            return map && typeof map === 'object' ? map : {};
+        } catch (_e) {
+            return {};
+        }
+    }
+
+    _win7SetAppCategory(app, categoryId) {
+        const id = app.get_id();
+        if (!id) return;
+
+        const overrides = this._win7CategoryOverrides();
+        if (categoryId) overrides[id] = categoryId;
+        else delete overrides[id];
+        this._menu.settings.set_value('win7-app-categories', new GLib.Variant('a{ss}', overrides));
+
+        this._win7FillList();
+        this._syncWin7Toggle();
+    }
+
+    _win7AppMenu(app, x, y) {
+        const items = this._menu.appMenuItems(app);
+        if (app.get_id()) {
+            items.push({
+                text: _('Categoria no menu'),
+                icon: 'view-list-symbolic',
+                run: () => this._win7CategoryPicker(app, x, y),
+            });
+        }
+        this._menu.showContextMenu(items, x, y);
+    }
+
+    _win7CategoryPicker(app, x, y) {
+        const current = this._win7CategoryOverrides()[app.get_id()] || null;
+
+        const items = [{
+            text: current ? `   ${_('Categoria automática')}` : `✓ ${_('Categoria automática')}`,
+            icon: 'emblem-default-symbolic',
+            run: () => this._win7SetAppCategory(app, null),
+        }];
+        for (const category of WIN7_CATEGORIES) {
+            const isCurrent = current === category.id;
+            items.push({
+                text: isCurrent ? `✓ ${_(category.name)}` : `   ${_(category.name)}`,
+                icon: category.icon,
+                run: () => this._win7SetAppCategory(app, category.id),
+            });
+        }
+        this._menu.showContextMenu(items, x, y);
+    }
+
     _appsForCategory(category) {
         const menuIds = menuIdsForCategory(category.menus);
+        const overrides = this._win7CategoryOverrides();
         const appSystem = Shell.AppSystem.get_default();
         const seen = new Set();
         const apps = [];
@@ -530,13 +586,20 @@ export class PresetHomeView {
         };
 
         for (const app of this._apps) {
+            const override = overrides[app.get_id()];
+            if (override) {
+                if (override === category.id) add(app);
+                continue;
+            }
             if (appCategories(app).some(name => category.match.includes(name)) || menuIds.has(app.get_id()))
                 add(app);
         }
 
         /* Entries that only exist in the menu tree still resolve through Shell. */
-        for (const id of menuIds)
+        for (const id of menuIds) {
+            if (overrides[id]) continue;
             add(appSystem.lookup_app(id));
+        }
 
         return sortedApps(apps);
     }
