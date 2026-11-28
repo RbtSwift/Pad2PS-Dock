@@ -1,15 +1,14 @@
 /*
  * Pad2PS Dock — unified preferences window.
  *
- * One window with a left sidebar (src/core/prefsHost.js) that groups the real
- * preferences of both projects: the application menu of ArcMenu, the start
- * button of ArcMenu, the four taskbar pages of Dash to Panel and one Pad2PS
- * Dock "About & Credits" page with the official logo.
+ * One window with a left sidebar (src/core/prefsHost.js): every existing page
+ * of both projects becomes exactly one sidebar entry, in the same order and
+ * with the same title — the ArcMenu pages (General, Menu, Menu Button), the
+ * five taskbar pages of Dash to Panel and the Pad2PS Dock "About & Credits"
+ * page with the official logo. No page is merged or renamed.
  */
 
 import GLib from 'gi://GLib'
-
-import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'
 
 import { GETTEXT_DOMAIN, MENU_SCHEMA, PANEL_SCHEMA } from './src/core/schemas.js'
 import { AboutPage } from './src/aboutPage.js'
@@ -42,21 +41,14 @@ export default class Pad2PSDockPreferences extends ArcMenuPrefs {
     this._prefsHost = host
 
     // --- ArcMenu: the application menu and the start button ------------
-    const generalPage = new GeneralPage(this, menuSettings, host)
-    generalPage.title = _('General')
-    host.add(generalPage)
-
-    const menuPage = new MenuPage(this, menuSettings, host)
-    menuPage.title = _('Layouts and search')
-    host.add(menuPage)
-
-    const menuButtonPage = new MenuButtonPage(this, menuSettings)
-    menuButtonPage.title = _('Start button')
-    host.add(menuButtonPage)
+    // One sidebar entry per existing page, with its own title.
+    host.add(new GeneralPage(this, menuSettings, host))
+    host.add(new MenuPage(this, menuSettings, host))
+    host.add(new MenuButtonPage(this, menuSettings))
 
     // --- Dash to Panel: the taskbar ------------------------------------
-    // Its pages are named position/style/behavior/action/finetune so the
-    // sidebar can route them to their category.
+    // Its pages are named position/style/behavior/action/finetune, one
+    // sidebar entry for each.
     new PanelPreferences(host, panelSettings, this.path)
 
     // --- Pad2PS Dock: about and credits --------------------------------

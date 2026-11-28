@@ -1,3 +1,24 @@
+# Pad2PS Dock 4.0.2
+
+As abas das preferências passam a ser uma **barra lateral esquerda**, no estilo das
+Configurações do GNOME, sem mudar nenhuma categoria.
+
+- `Adw.NavigationSplitView` com `Gtk.ListBox` (`src/core/prefsHost.js`) e ícones
+  simbólicos; a página escolhida aparece à direita em uma `Adw.PreferencesPage` real.
+- **Uma entrada por página existente**, na mesma ordem e com o mesmo título: Geral, Menu,
+  Botão do Menu, Barra de Tarefas — Posição, — Estilo, — Comportamento, — Ações,
+  — Ajustes Finos e Sobre & Créditos. Nada é fundido nem renomeado.
+- As subpáginas do ArcMenu (Layouts, Tema, Ajustes do layout) e do Dash to Panel
+  continuam empilhando na mesma janela: o host expõe `push_subpage`/`pop_subpage`/
+  `set_visible_page_name`, que o GNOME 51 removeu da `Adw.PreferencesWindow`.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51 em `pt_BR.UTF-8`: a janela abre com a barra lateral e as
+  nove entradas em português, com a página "Geral" ativa, sem erro JS no journal.
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.1
 
 Acabamento e localização da 4.0.0: a interface inteira em **português do Brasil** e as

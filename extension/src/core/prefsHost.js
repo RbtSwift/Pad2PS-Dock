@@ -3,14 +3,15 @@
  *
  * Adw.PreferencesWindow no longer renders a page list by itself (libadwaita
  * shows a horizontal switcher that overflows), so the unified window is built
- * here: sidebar navigation on the left with symbolic icons, and an
- * Adw.PreferencesPage per category on the right, kept inside a real
- * Adw.NavigationView so that ArcMenu and Dash to Panel subpages keep working.
+ * here: a left sidebar in the style of GNOME Settings with one entry per
+ * existing preferences page, and that page on the right.
  *
- * The ported preference code talks to this host object instead of the window:
- * it exposes add(), set_visible_page_name(), get_visible_page(),
- * push_subpage() and pop_subpage(), the same calls the two upstream projects
- * make on an Adw.PreferencesWindow.
+ * Nothing is regrouped: the pages arrive from the ArcMenu and Dash to Panel
+ * code and each one becomes exactly one sidebar entry, in the order it is
+ * added. The ported code talks to this host object instead of the window: it
+ * exposes add(), set_visible_page_name(), get_visible_page(), push_subpage()
+ * and pop_subpage(), the same calls the two upstream projects make on an
+ * Adw.PreferencesWindow.
  */
 
 import Adw from 'gi://Adw'
@@ -18,57 +19,17 @@ import Gtk from 'gi://Gtk'
 
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'
 
-/* Page name (Adw.PreferencesPage.name) → sidebar category. */
-const PAGE_CATEGORY = {
-  GeneralPage: 'menu',
-  MenuPage: 'menu',
-  MenuButtonPage: 'button',
-  position: 'position',
-  style: 'style',
-  behavior: 'behavior',
-  action: 'actions',
-  finetune: 'actions',
-  Pad2PSAboutPage: 'about',
-}
-
-function categoryDefinitions() {
-  return [
-    {
-      id: 'menu',
-      title: _('Application menu'),
-      icon: 'view-app-grid-symbolic',
-    },
-    {
-      id: 'button',
-      title: _('Start button'),
-      icon: 'go-home-symbolic',
-    },
-    {
-      id: 'position',
-      title: _('Taskbar — Position'),
-      icon: 'video-display-symbolic',
-    },
-    {
-      id: 'style',
-      title: _('Taskbar — Style'),
-      icon: 'applications-graphics-symbolic',
-    },
-    {
-      id: 'behavior',
-      title: _('Taskbar — Behavior'),
-      icon: 'input-mouse-symbolic',
-    },
-    {
-      id: 'actions',
-      title: _('Taskbar — Actions & Fine Tuning'),
-      icon: 'preferences-other-symbolic',
-    },
-    {
-      id: 'about',
-      title: _('About & Credits'),
-      icon: 'help-about-symbolic',
-    },
-  ]
+/* Symbolic icon per page name, all from the stock Adwaita icon theme. */
+const PAGE_ICONS = {
+  GeneralPage: 'go-home-symbolic',
+  MenuPage: 'view-app-grid-symbolic',
+  MenuButtonPage: 'applications-system-symbolic',
+  position: 'video-display-symbolic',
+  style: 'applications-graphics-symbolic',
+  behavior: 'input-mouse-symbolic',
+  action: 'preferences-system-symbolic',
+  finetune: 'emblem-system-symbolic',
+  Pad2PSAboutPage: 'help-about-symbolic',
 }
 
 function sidebarRow(iconName, label) {
@@ -91,8 +52,10 @@ export class PreferencesHost {
   constructor(window) {
     this._window = window
     this._pages = new Map()
-    this._categories = new Map()
+    this._rows = new Map()
+    this._containers = new Map()
     this._currentPage = null
+    this._current = null
     this._building = false
 
     this._build()
@@ -101,63 +64,17 @@ export class PreferencesHost {
   /* ------------------------------------------------------------- layout */
 
   _build() {
-    const sidebarList = new Gtk.ListBox({
+    this._list = new Gtk.ListBox({
       css_classes: ['navigation-sidebar'],
       selection_mode: Gtk.SelectionMode.SINGLE,
       activate_on_single_click: true,
     })
-
-    this._list = sidebarList
 
     this._stack = new Gtk.Stack({
       transition_type: Gtk.StackTransitionType.CROSSFADE,
       hexpand: true,
       vexpand: true,
     })
-
-    for (const definition of categoryDefinitions()) {
-      const container = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        hexpand: true,
-        vexpand: true,
-      })
-
-      if (definition.id === 'menu') {
-        // Two ArcMenu pages live in this category: the general behaviour and
-        // the layout/grid/search options.
-        this._menuStack = new Adw.ViewStack({
-          hexpand: true,
-          vexpand: true,
-          vhomogeneous: false,
-        })
-
-        const switcherBox = new Gtk.Box({
-          halign: Gtk.Align.CENTER,
-          margin_top: 12,
-          margin_bottom: 0,
-        })
-
-        switcherBox.append(
-          new Adw.ViewSwitcher({
-            policy: Adw.ViewSwitcherPolicy.NARROW,
-            stack: this._menuStack,
-            halign: Gtk.Align.CENTER,
-          }),
-        )
-
-        container.append(switcherBox)
-        container.append(this._menuStack)
-      }
-
-      const row = new Gtk.ListBoxRow({
-        child: sidebarRow(definition.icon, definition.title),
-        activatable: true,
-      })
-
-      sidebarList.append(row)
-      this._stack.add_named(container, definition.id)
-      this._categories.set(definition.id, { ...definition, row, container })
-    }
 
     this._title = new Adw.WindowTitle({ title: 'Pad2PS Dock' })
 
@@ -173,7 +90,7 @@ export class PreferencesHost {
       hscrollbar_policy: Gtk.PolicyType.NEVER,
       vexpand: true,
     })
-    sidebarScrolled.set_child(sidebarList)
+    sidebarScrolled.set_child(this._list)
 
     const sidebarView = new Adw.ToolbarView({ content: sidebarScrolled })
     sidebarView.add_top_bar(
@@ -204,34 +121,33 @@ export class PreferencesHost {
     })
     this._window.add(this._anchor)
 
-    sidebarList.connect('row-selected', (_list, row) => {
+    this._list.connect('row-selected', (_list, row) => {
       if (!row || this._building) return
 
-      for (const [id, category] of this._categories) {
-        if (category.row === row) {
-          this._select(id)
+      for (const [name, candidate] of this._rows) {
+        if (candidate === row) {
+          this._select(name)
           break
         }
       }
     })
-
-    this._select('menu')
   }
 
-  _select(id) {
-    const category = this._categories.get(id)
-    if (!category) return
+  _select(name) {
+    const row = this._rows.get(name)
+    if (!row) return
 
-    this._current = id
+    this._current = name
 
     this._building = true
-    this._list.select_row(category.row)
+    this._list.select_row(row)
     this._building = false
 
-    this._stack.set_visible_child_name(id)
-    this._title.title = category.title
+    this._stack.set_visible_child_name(name)
+    this._title.title = this._pages.get(name)?.title ?? 'Pad2PS Dock'
+    this._currentPage = this._pages.get(name) ?? this._currentPage
 
-    // a category change always returns to the category root
+    // a page change always returns to the page root
     while (this._nav.get_navigation_stack().length > 1) this._nav.pop()
   }
 
@@ -239,31 +155,52 @@ export class PreferencesHost {
 
   add(page) {
     const name = page.name || page.title || `page-${this._pages.size}`
+
+    const container = new Gtk.Box({
+      orientation: Gtk.Orientation.VERTICAL,
+      hexpand: true,
+      vexpand: true,
+    })
+
+    container.append(page)
+
+    const row = new Gtk.ListBoxRow({
+      child: sidebarRow(
+        PAGE_ICONS[name] ?? page.icon_name ?? 'emblem-none-symbolic',
+        page.title ?? name,
+      ),
+      activatable: true,
+    })
+
+    this._list.append(row)
+    this._stack.add_named(container, name)
+
     this._pages.set(name, page)
+    this._rows.set(name, row)
+    this._containers.set(name, container)
 
-    const categoryId = PAGE_CATEGORY[name] ?? 'actions'
-    const category = this._categories.get(categoryId)
-
-    if (categoryId === 'menu' && category) {
-      this._menuStack.add_titled(page, name, page.title ?? name)
-
-      if (this._menuPageCount() === 1)
-        this._menuStack.set_visible_child_name(name)
-    } else if (category) {
-      category.container.append(page)
-    }
-
-    this._currentPage = page
+    if (this._rows.size === 1) this._select(name)
 
     return page
   }
 
   remove(page) {
-    if (page.get_parent()) page.unparent()
-
     for (const [name, candidate] of this._pages) {
-      if (candidate === page) this._pages.delete(name)
+      if (candidate !== page) continue
+
+      const row = this._rows.get(name)
+      const container = this._containers.get(name)
+
+      if (row) this._list.remove(row)
+      if (container) this._stack.remove(container)
+
+      this._pages.delete(name)
+      this._rows.delete(name)
+      this._containers.delete(name)
     }
+
+    if (this._current === null && this._rows.size > 0)
+      this._select(this._rows.keys().next().value)
   }
 
   get pages() {
@@ -271,16 +208,9 @@ export class PreferencesHost {
   }
 
   set_visible_page_name(name) {
-    const categoryId = PAGE_CATEGORY[name]
+    if (!this._rows.has(name)) return false
 
-    if (!categoryId) return false
-
-    this._select(categoryId)
-
-    if (categoryId === 'menu' && this._hasMenuPage(name))
-      this._menuStack.set_visible_child_name(name)
-
-    this._currentPage = this._pages.get(name) ?? this._currentPage
+    this._select(name)
 
     return true
   }
@@ -334,21 +264,5 @@ export class PreferencesHost {
 
   disconnect(...args) {
     return this._window.disconnect(...args)
-  }
-
-  _menuPageCount() {
-    try {
-      return this._menuStack.get_pages().get_n_items()
-    } catch {
-      return this._menuStack.get_children().length
-    }
-  }
-
-  _hasMenuPage(name) {
-    try {
-      return this._menuStack.get_page(name) !== null
-    } catch {
-      return this._pages.has(name)
-    }
   }
 }

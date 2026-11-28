@@ -4901,7 +4901,7 @@ msgstr "Filtro"
 
 #: extension/src/menu/settings/menuButtonPage.js:16
 msgid "Menu Button"
-msgstr "Botão do menu"
+msgstr "Botão do Menu"
 
 #: extension/src/menu/settings/menuButtonPage.js:27
 #: extension/src/menu/settings/menuSettings/subPage.js:45

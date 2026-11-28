@@ -72,18 +72,21 @@ gnome-extensions prefs pad2ps-dock@rbtswift
 ```
 
 Uma única `Adw.PreferencesWindow` (`src/core/prefsHost.js`) com **barra lateral esquerda**
-(`Adw.NavigationSplitView` + `Gtk.ListBox`) e ícones simbólicos, sempre com uma
-`Adw.PreferencesPage` ativa:
+(`Adw.NavigationSplitView` + `Gtk.ListBox`) e ícones simbólicos, no estilo das
+Configurações do GNOME. Cada página existente dos dois projetos é exatamente uma entrada
+da barra lateral, na mesma ordem e com o mesmo título — nada é fundido nem renomeado:
 
-| Categoria | Conteúdo |
+| Entrada | Origem |
 | --- | --- |
-| **Menu de Aplicativos** | Layouts (Redmond/Eleven/Windows), grade, busca e comportamento |
-| **Botão Iniciar** | Ícone oficial do Pad2PS Dock, ícones customizados, tamanho e aparência |
-| **Barra de Tarefas — Posição** | Borda da tela, monitores, altura, alinhamento e ocultação inteligente |
-| **Barra de Tarefas — Estilo** | Aparência dos ícones, indicadores de janela, transparência e fonte |
-| **Barra de Tarefas — Comportamento** | Clique, scroll, pré-visualização de janelas e agrupamento |
-| **Barra de Tarefas — Ações & Ajustes Finos** | Atalhos, mostrar área de trabalho, relógio e bandeja |
-| **Sobre & Créditos** | Logo oficial, versão e créditos ao Dash to Panel e ao ArcMenu |
+| **Geral** | ArcMenu `GeneralPage` |
+| **Menu** | ArcMenu `MenuPage` (layouts Redmond/Eleven/Windows, grade, busca) |
+| **Botão do Menu** | ArcMenu `MenuButtonPage` (ícone oficial, tamanho, aparência) |
+| **Barra de Tarefas — Posição** | Dash to Panel (borda, monitores, altura, ocultação) |
+| **Barra de Tarefas — Estilo** | Dash to Panel (ícones, indicadores, transparência, fonte) |
+| **Barra de Tarefas — Comportamento** | Dash to Panel (clique, scroll, pré-visualizações, agrupamento) |
+| **Barra de Tarefas — Ações** | Dash to Panel (atalhos, mostrar área de trabalho, relógio) |
+| **Barra de Tarefas — Ajustes Finos** | Dash to Panel (bandeja, paddings, animações) |
+| **Sobre & Créditos** | Pad2PS Dock (logo oficial, versão e créditos) |
 
 As subpáginas do ArcMenu (Layouts, Tema, Ajustes do layout) e as do Dash to Panel
 continuam empilhando dentro da mesma janela.
