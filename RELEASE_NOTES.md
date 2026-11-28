@@ -1,3 +1,25 @@
+# Pad2PS Dock 4.0.4
+
+A logo do botão do menu fica maior e passa a ocupar todo o espaço do ícone.
+
+- `assets/pad2ps-dock.svg` e `data/icons/pad2ps-dock.svg`: o `viewBox` foi recortado de
+  `0 0 512 512` para `32 32 448 448`, removendo a margem transparente de 12,5% que o
+  desenho tinha em volta do quadrado arredondado. O traço da borda e o brilho continuam
+  inteiros.
+- `menu-button-icon-size` passa de 30 para 36 px: a logo desenhada agora mede ~36 px, um
+  pouco mais que os ícones dos apps abertos (~34 px), em vez dos ~22 px que apareciam na
+  captura anterior.
+- O valor também foi aplicado ao perfil atual, então a mudança aparece no próximo login.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- SVG recortado renderizado localmente: a arte opaca cobre 100% da área do ícone (antes
+  sobrava margem transparente em toda a volta).
+- Sessão aninhada GNOME Shell 51: o ícone do botão é desenhado com 36 px de largura dentro
+  da barra de 48 px, e o botão continua centrado (x=526 de 1400 px).
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.3
 
 O botão do menu de aplicativos passa a ficar **no centro do painel, colado aos apps
