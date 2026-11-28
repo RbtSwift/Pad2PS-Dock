@@ -134,9 +134,9 @@
 
     <key name="dock-opacity" type="d">
       <range min="0.30" max="1.0"/>
-      <default>0.8</default>
+      <default>0.78</default>
       <summary>Dock transparency</summary>
-      <description>Opacidade do fundo translúcido da dock.</description>
+      <description>Opacidade do vidro fosco da dock. O DDE usa 0.78 sobre rgba(242,244,248) no claro e rgba(30,33,40) no escuro.</description>
     </key>
 
     <key name="dock-blur" type="b">

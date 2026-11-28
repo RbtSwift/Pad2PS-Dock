@@ -334,9 +334,9 @@ export const TrashIndicator = GObject.registerClass(class TrashIndicator extends
     }
 });
 
-/* ------------------------------------------- rede / volume / energia */
+/* ------------------------------------------- rede / volume (1 energia só) */
 export const QuickToggles = GObject.registerClass(class QuickToggles extends St.BoxLayout {
-    constructor(settings, {onPower}) {
+    constructor(settings) {
         super({
             orientation: Clutter.Orientation.HORIZONTAL,
             style_class: 'pad2ps-quick-toggles',
@@ -357,13 +357,7 @@ export const QuickToggles = GObject.registerClass(class QuickToggles extends St.
         this._volume.connect('clicked', () => this._openQuickSettings());
         this.add_child(this._volume);
 
-        this._power = makeButton('pad2ps-power-toggle', new St.Icon({
-            icon_name: 'system-shutdown-symbolic',
-            icon_size: 16,
-        }));
-        this._power.connect('clicked', () => onPower?.());
-        this.add_child(this._power);
-
+        // O botão de energia é único e vive na bandeja, à esquerda do relógio.
         this._monitor = Gio.NetworkMonitor.get_default();
         this._networkId = this._monitor.connect('network-changed', () => this._updateNetwork());
         this._updateNetwork();

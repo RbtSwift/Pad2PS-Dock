@@ -99,6 +99,7 @@ export class Launcher {
         this._content = null;
         this._footer = null;
         this._dots = null;
+        this._pills = null;
         this._quickLook = null;
         this._rows = [];
         this._selected = 0;
@@ -128,7 +129,7 @@ export class Launcher {
             y_align: Clutter.ActorAlign.FILL,
         });
 
-        column.add_child(this._buildSearchBar());
+        column.add_child(this._buildSearchBar({compact: false}));
         this._content = new St.BoxLayout({
             orientation: Clutter.Orientation.HORIZONTAL,
             style_class: 'pad2ps-launcher-content',
@@ -181,7 +182,8 @@ export class Launcher {
         });
         this._theme.apply(card);
 
-        card.add_child(this._buildSearchBar());
+        card.add_child(this._buildSearchBar({compact: true}));
+        card.add_child(this._buildPills());
         this._content = new St.BoxLayout({
             orientation: Clutter.Orientation.HORIZONTAL,
             style_class: 'pad2ps-launcher-content',
@@ -210,12 +212,16 @@ export class Launcher {
     }
 
     /* ------------------------------------------------------------- parts */
-    _buildSearchBar() {
+    _buildSearchBar({compact = false} = {}) {
         const bar = new St.BoxLayout({
             orientation: Clutter.Orientation.HORIZONTAL,
             style_class: 'pad2ps-launcher-searchbar',
             x_align: Clutter.ActorAlign.CENTER,
+            x_expand: compact,
         });
+        // Tela cheia: pílula de busca curta e centralizada, como no dde-launcher.
+        if (!compact)
+            bar.set_width(560);
         this._entry = new St.Entry({
             hint_text: SEARCH_HINT,
             style_class: 'pad2ps-launcher-search',
@@ -231,6 +237,41 @@ export class Launcher {
         this._entry.clutter_text.connect('activate', () => this._activateFirst());
         bar.add_child(this._entry);
         return bar;
+    }
+
+    /** Pílulas horizontais de categoria do dde-launchpad. */
+    _buildPills() {
+        this._pills = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'pad2ps-launcher-pills',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._renderPills();
+        return this._pills;
+    }
+
+    _renderPills() {
+        if (!this._pills)
+            return;
+        while (this._pills.get_first_child())
+            this._pills.remove_child(this._pills.get_first_child());
+
+        const names = ['Todos', ...this._catalog.categories.map(category => category.name)];
+        for (const name of names) {
+            const button = new St.Button({
+                style_class: 'pad2ps-launcher-pill',
+                can_focus: true,
+                label: name,
+            });
+            if (name === this._category)
+                button.add_style_class_name('selected');
+            button.connect('clicked', () => {
+                this._category = name;
+                this._page = 0;
+                this._render();
+            });
+            this._pills.add_child(button);
+        }
     }
 
     _buildFooter(fullscreen) {
@@ -321,15 +362,15 @@ export class Launcher {
 
     /* ------------------------------------------------------------ pages */
     _pageSize() {
+        if (this._mode === 'windowed')
+            return DDE.windowedColumns * DDE.windowedRows;
         return Math.max(4, Math.min(10, this._settings.launcherColumns)) * DDE.launcherRows;
     }
 
     _entriesForView() {
-        if (this._view === 'categories') {
-            const category = this._catalog.categories.find(item => item.name === this._category)
-                ?? this._catalog.categories[0];
-            return category ? category.apps : [];
-        }
+        const category = this._catalog.categories.find(item => item.name === this._category);
+        if (category?.apps.length)
+            return category.apps;
         return this._catalog.apps;
     }
 
@@ -352,7 +393,10 @@ export class Launcher {
             return;
         }
 
-        if (this._view === 'categories')
+        const windowed = this._mode === 'windowed';
+        this._renderPills();
+
+        if (!windowed && this._view === 'categories')
             this._renderCategoriesSidebar();
 
         const gridHost = new St.BoxLayout({
@@ -370,10 +414,17 @@ export class Launcher {
         const start = this._page * pageSize;
         const pageEntries = entries.slice(start, start + pageSize);
 
-        const columns = Math.max(4, Math.min(10, this._settings.launcherColumns));
+        const columns = windowed
+            ? DDE.windowedColumns
+            : Math.max(4, Math.min(10, this._settings.launcherColumns));
+        const iconSize = windowed ? DDE.windowedIconSize : this._settings.launcherIconSize;
+        const cellSpacing = windowed ? 8 : 18;
         const grid = new St.Widget({
             style_class: 'pad2ps-launcher-grid',
-            layout_manager: new Clutter.GridLayout({column_spacing: 12, row_spacing: 12}),
+            layout_manager: new Clutter.GridLayout({
+                column_spacing: cellSpacing,
+                row_spacing: cellSpacing,
+            }),
             x_expand: true,
             y_expand: true,
         });
@@ -382,13 +433,13 @@ export class Launcher {
         pageEntries.forEach((entry, index) => {
             const column = index % columns;
             const row = Math.floor(index / columns);
-            layout.attach(this._appTile(entry), column, row, 1, 1);
+            layout.attach(this._appTile(entry, iconSize), column, row, 1, 1);
         });
 
         gridHost.add_child(grid);
 
         if (this._viewButton) {
-            this._viewButton.visible = true;
+            this._viewButton.visible = !windowed;
             const label = this._viewButton.get_child().get_last_child();
             if (label)
                 label.text = this._view === 'apps' ? 'Categorias' : 'Aplicativos';
@@ -396,7 +447,7 @@ export class Launcher {
         this._renderDots(pageCount);
     }
 
-    _appTile(entry) {
+    _appTile(entry, iconSize) {
         const button = new St.Button({
             style_class: 'pad2ps-launcher-tile',
             can_focus: true,
@@ -409,7 +460,7 @@ export class Launcher {
         });
         box.add_child(new St.Icon({
             gicon: entry.icon,
-            icon_size: this._settings.launcherIconSize,
+            icon_size: iconSize,
             style_class: 'pad2ps-launcher-tile-icon',
             fallback_icon_name: 'application-x-executable',
         }));

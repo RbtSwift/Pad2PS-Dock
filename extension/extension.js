@@ -1,4 +1,4 @@
-// Pad2PS Dock 3.0.0 — Deepin Edition
+// Pad2PS Dock 3.0.1 — Deepin Edition
 // Extensão do GNOME Shell 45–51 (Fedora 45 / Wayland).
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';

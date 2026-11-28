@@ -1,5 +1,9 @@
 // Dock principal — porta do dde-dock para o GNOME Shell 51.
 //
+// Composição, como no dde-dock original:
+//   [ launcher | multitarefa | apps fixados/abertos ]  ...espaçador...
+//   [ bandeja compacta | energia | relógio | filete de área de trabalho ]
+//
 // Regra de posicionamento: a dock é sempre ancorada na borda do monitor.
 // A posição é recalculada após cada mudança de tamanho (notify::width /
 // notify::height), após reconstruir os módulos e em monitors-changed.
@@ -28,6 +32,63 @@ import {
 } from './indicators.js';
 import {Intellihide} from './intellihide.js';
 
+/**
+ * Ícone do launcher Deepin: 3×3 pontos circulares, o glifo do dde-launcher.
+ * Substitui a grade genérica view-app-grid-symbolic do GNOME.
+ */
+function buildLauncherGlyph() {
+    const glyph = new St.Widget({
+        style_class: 'pad2ps-launcher-glyph',
+        layout_manager: new Clutter.GridLayout({column_spacing: 2, row_spacing: 2}),
+        width: 16,
+        height: 16,
+        x_align: Clutter.ActorAlign.CENTER,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+
+    const layout = glyph.layout_manager;
+    for (let row = 0; row < 3; row++) {
+        for (let column = 0; column < 3; column++) {
+            layout.attach(new St.Widget({
+                style_class: 'pad2ps-launcher-glyph-dot',
+                width: 4,
+                height: 4,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            }), column, row, 1, 1);
+        }
+    }
+    return glyph;
+}
+
+/** Visão geral: duas janelas sobrepostas, não uma segunda grade de pontos. */
+function buildMultitaskGlyph() {
+    const glyph = new St.Widget({
+        style_class: 'pad2ps-multitask-glyph',
+        layout_manager: new Clutter.BinLayout(),
+        width: 18,
+        height: 16,
+        x_align: Clutter.ActorAlign.CENTER,
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+
+    glyph.add_child(new St.Widget({
+        style_class: 'pad2ps-multitask-window-back',
+        width: 12,
+        height: 9,
+        x_align: Clutter.ActorAlign.START,
+        y_align: Clutter.ActorAlign.START,
+    }));
+    glyph.add_child(new St.Widget({
+        style_class: 'pad2ps-multitask-window-front',
+        width: 12,
+        height: 9,
+        x_align: Clutter.ActorAlign.END,
+        y_align: Clutter.ActorAlign.END,
+    }));
+    return glyph;
+}
+
 export class Dock {
     constructor({settings, theme, catalog, monitorIndex, launcher, powerOverlay}) {
         this._settings = settings;
@@ -38,7 +99,6 @@ export class Dock {
         this._powerOverlay = powerOverlay;
 
         this._apps = new Map();
-        this._buttons = [];
         this._signals = [];
         this._blurEffect = null;
         this._layoutId = 0;
@@ -113,46 +173,95 @@ export class Dock {
             ? 'pad2ps-horizontal'
             : 'pad2ps-vertical');
 
+        const horizontal = this.isHorizontal;
+
+        // Grupo esquerdo (início): launcher, multitarefa e aplicativos.
+        this._leftBox = new St.BoxLayout({
+            name: 'pad2ps-dock-left',
+            style_class: 'pad2ps-dock-left',
+            orientation: this.actor.orientation,
+            x_align: horizontal ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER,
+            y_align: horizontal ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
+        });
+
         this._launcherButton = new St.Button({
             style_class: 'pad2ps-launcher-button',
             can_focus: true,
-            child: new St.Icon({icon_name: 'view-app-grid-symbolic', icon_size: 24}),
+            child: buildLauncherGlyph(),
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
         });
         this._launcherButton.connect('clicked', () => this._launcher?.toggle(this));
-        this.actor.add_child(this._launcherButton);
+        this._leftBox.add_child(this._launcherButton);
 
         if (this._settings.showMultitask) {
             this._multitaskButton = new St.Button({
                 style_class: 'pad2ps-multitask-button',
                 can_focus: true,
-                child: new St.Icon({icon_name: 'view-grid-symbolic', icon_size: 20}),
+                child: buildMultitaskGlyph(),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
             });
             this._multitaskButton.connect('clicked', () => toggleOverview());
-            this.actor.add_child(this._multitaskButton);
+            this._leftBox.add_child(this._multitaskButton);
         }
 
         this._appsBox = new St.BoxLayout({
             orientation: this.actor.orientation,
             style_class: 'pad2ps-apps',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
         });
-        this.actor.add_child(this._appsBox);
+        this._leftBox.add_child(this._appsBox);
         this._syncApps();
+
+        // Espaçador expansível: joga a bandeja para a extrema direita no modo
+        // Efficient e colapsa para 0 no Fashion (largura natural da cápsula).
+        this._spacer = new St.Widget({
+            name: 'pad2ps-dock-spacer',
+            style_class: 'pad2ps-dock-spacer',
+            x_expand: horizontal,
+            y_expand: !horizontal,
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.FILL,
+        });
+
+        // Grupo direito (fim): bandeja, relógio e filete de área de trabalho.
+        this._rightBox = new St.BoxLayout({
+            name: 'pad2ps-dock-right',
+            style_class: 'pad2ps-dock-right',
+            orientation: this.actor.orientation,
+            x_align: horizontal ? Clutter.ActorAlign.END : Clutter.ActorAlign.CENTER,
+            y_align: horizontal ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END,
+        });
 
         this._trayBox = new St.BoxLayout({
             orientation: this.actor.orientation,
             style_class: 'pad2ps-tray',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
         });
-        this.actor.add_child(this._trayBox);
+        this._rightBox.add_child(this._trayBox);
         this._buildTray();
 
         if (this._settings.showDesktop) {
             this._showDesktopButton = new St.Button({
+                name: 'pad2ps-show-desktop',
                 style_class: 'pad2ps-show-desktop',
                 can_focus: true,
+                reactive: true,
+                x_expand: false,
+                y_expand: false,
+                x_align: Clutter.ActorAlign.END,
+                y_align: Clutter.ActorAlign.FILL,
             });
             this._showDesktopButton.connect('clicked', () => showDesktop());
-            this.actor.add_child(this._showDesktopButton);
+            this._rightBox.add_child(this._showDesktopButton);
         }
+
+        this.actor.add_child(this._leftBox);
+        this.actor.add_child(this._spacer);
+        this.actor.add_child(this._rightBox);
     }
 
     _separator() {
@@ -193,18 +302,13 @@ export class Dock {
             this._trayBox.add_child(this._trash);
         }
 
+        // Rede e som: os dois primeiros ícones da bandeja Deepin.
         if (this._settings.quickToggles) {
-            this._quickToggles = new QuickToggles(this._settings, {
-                onPower: () => this._openQuickSettings(),
-            });
+            this._quickToggles = new QuickToggles(this._settings);
             this._trayBox.add_child(this._quickToggles);
         }
 
-        if (this._settings.showClock) {
-            this._clock = new ClockButton(this._settings, {arrowSide});
-            this._trayBox.add_child(this._clock);
-        }
-
+        // Um único botão de energia, à esquerda do relógio.
         if (this._settings.showPowerButton) {
             this._powerButton = new St.Button({
                 style_class: 'pad2ps-indicator pad2ps-power-button',
@@ -214,13 +318,10 @@ export class Dock {
             this._powerButton.connect('clicked', () => this._powerOverlay?.toggle());
             this._trayBox.add_child(this._powerButton);
         }
-    }
 
-    _openQuickSettings() {
-        try {
-            Main.panel.statusArea.quickSettings?.menu?.toggle();
-        } catch (e) {
-            /* quick settings indisponível */
+        if (this._settings.showClock) {
+            this._clock = new ClockButton(this._settings, {arrowSide});
+            this._trayBox.add_child(this._clock);
         }
     }
 
@@ -364,11 +465,11 @@ export class Dock {
 
     /** Vidro fosco original do DDE: cor nativa + opacidade configurada. */
     _applyGlass() {
-        const rgb = this._theme.isDark ? '30, 32, 38' : '240, 242, 245';
+        const rgb = this._theme.isDark ? '30, 33, 40' : '242, 244, 248';
         const alpha = Math.max(0.30, Math.min(1.0, this._settings.dockOpacity));
         this.actor.set_style(
             `background-color: rgba(${rgb}, ${alpha}); ` +
-            'border-width: 1px; border-style: solid; border-color: rgba(255, 255, 255, 0.22);');
+            `border-width: 1px; border-style: solid; border-color: ${DDE.glassBorder};`);
     }
 
     _applyBlur() {
@@ -407,7 +508,7 @@ export class Dock {
             const fashion = this._settings.dockMode === 'fashion';
             const horizontal = this.isHorizontal;
             const thickness = fashion
-                ? this.iconSize + 16
+                ? Math.max(DDE.fashionThickness, this.iconSize + 22)
                 : DDE.effectiveHeight;
             const margin = fashion ? DDE.fashionMargin : 0;
 
@@ -416,7 +517,7 @@ export class Dock {
                 this.actor.set_height(thickness);
                 if (fashion) {
                     const natural = this.actor.get_preferred_width(-1)[1];
-                    this.actor.set_width(Math.max(natural, 60));
+                    this.actor.set_width(Math.max(natural, 120));
                 } else {
                     this.actor.set_width(monitor.width);
                 }
@@ -424,7 +525,7 @@ export class Dock {
                 this.actor.set_width(thickness);
                 if (fashion) {
                     const natural = this.actor.get_preferred_height(-1)[1];
-                    this.actor.set_height(Math.max(natural, 60));
+                    this.actor.set_height(Math.max(natural, 120));
                 } else {
                     this.actor.set_height(monitor.height);
                 }
@@ -562,8 +663,38 @@ export class Dock {
         this.actor.add_style_class_name(this.isHorizontal
             ? 'pad2ps-horizontal'
             : 'pad2ps-vertical');
+
         this._appsBox.orientation = this.actor.orientation;
         this._trayBox.orientation = this.actor.orientation;
+
+        this._leftBox.orientation = this.actor.orientation;
+        this._leftBox.x_align = this.isHorizontal
+            ? Clutter.ActorAlign.START
+            : Clutter.ActorAlign.CENTER;
+        this._leftBox.y_align = this.isHorizontal
+            ? Clutter.ActorAlign.CENTER
+            : Clutter.ActorAlign.START;
+
+        this._rightBox.orientation = this.actor.orientation;
+        this._rightBox.x_align = this.isHorizontal
+            ? Clutter.ActorAlign.END
+            : Clutter.ActorAlign.CENTER;
+        this._rightBox.y_align = this.isHorizontal
+            ? Clutter.ActorAlign.CENTER
+            : Clutter.ActorAlign.END;
+
+        this._spacer.x_expand = this.isHorizontal;
+        this._spacer.y_expand = !this.isHorizontal;
+
+        if (this._showDesktopButton) {
+            this._showDesktopButton.y_align = this.isHorizontal
+                ? Clutter.ActorAlign.FILL
+                : Clutter.ActorAlign.END;
+            this._showDesktopButton.x_align = this.isHorizontal
+                ? Clutter.ActorAlign.END
+                : Clutter.ActorAlign.FILL;
+        }
+
         this._scheduleGeometry();
     }
 
@@ -580,6 +711,9 @@ export class Dock {
             child.destroy();
         }
         this._apps.clear();
+        this._leftBox = null;
+        this._rightBox = null;
+        this._spacer = null;
         this._systemMonitor = null;
         this._clipboard = null;
         this._keyboard = null;
@@ -589,8 +723,12 @@ export class Dock {
         this._quickToggles = null;
         this._clock = null;
         this._powerButton = null;
+        this._multitaskButton = null;
+        this._showDesktopButton = null;
         this._build();
         this._addChrome();
+        this._applyGlass();
+        this._applyBlur();
         this._scheduleGeometry();
     }
 

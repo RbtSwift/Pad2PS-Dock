@@ -15,23 +15,30 @@ export const THEMES = ['auto', 'light', 'dark'];
 
 // Proporções originais do DDE (dde-dock / dde-launcher / dde-launchpad).
 export const DDE = Object.freeze({
-    // dde-dock: bestIconSize = 48, barra Efficient compacta.
+    // dde-dock: barra Efficient contínua de 40px.
     effectiveHeight: 40,
+    // dde-dock: cápsula Fashion com 54px de altura e 12px de padding lateral.
+    fashionThickness: 54,
     fashionRadius: 18,
+    fashionPadding: 12,
     fashionMargin: 10,
-    itemSpacing: 6,
+    itemSpacing: 8,
     separatorMargin: 6,
+    traySpacing: 10,
     iconSizeMin: 16,
     iconSizeMax: 64,
-    // dde-launchpad: windowedFrameSize = Qt.size(610, 480).
-    windowedWidth: 610,
-    windowedHeight: 480,
+    // dde-launchpad: card 640×500, grade 5×3 com ícones de 48px.
+    windowedWidth: 640,
+    windowedHeight: 500,
+    windowedColumns: 5,
+    windowedRows: 3,
+    windowedIconSize: 48,
     // dde-launcher: DEFAULT_COLUMNS = 7, quatro linhas visíveis por página.
     launcherRows: 4,
     // Cores nativas do vidro Deepin (sem paleta customizada).
-    glassLight: 'rgba(240, 242, 245, 0.80)',
-    glassDark: 'rgba(30, 32, 38, 0.80)',
-    glassBorder: 'rgba(255, 255, 255, 0.22)',
+    glassLight: 'rgba(242, 244, 248, 0.78)',
+    glassDark: 'rgba(30, 33, 40, 0.78)',
+    glassBorder: 'rgba(255, 255, 255, 0.30)',
     accent: '#0081ff',
     danger: '#e64545',
 });

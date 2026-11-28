@@ -1,6 +1,6 @@
-# Pad2PS Dock 3.0.0 — Deepin Edition
+# Pad2PS Dock 3.0.1 — Deepin Edition
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-3.0.0-0081ff)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-3.0.1-0081ff)
 ![GNOME Shell](https://img.shields.io/badge/GNOME_Shell-45--51-4a86cf)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-green)
 
@@ -17,7 +17,7 @@ as proporções e as cores nativas do DDE.
 | Módulo | Origem oficial | O que foi portado |
 | --- | --- | --- |
 | Dock | [`dde-dock`](https://github.com/linuxdeepin/dde-dock) | Modos *Fashion* e *Efficient*, posições, multi-monitor, bandeja, relógio, área de trabalho e ocultação |
-| Menu de apps | [`dde-launcher`](https://github.com/linuxdeepin/dde-launcher), [`dde-launchpad`](https://github.com/linuxdeepin/dde-launchpad) | Tela cheia com grade/categorias e janela compacta 610×480 |
+| Menu de apps | [`dde-launcher`](https://github.com/linuxdeepin/dde-launcher), [`dde-launchpad`](https://github.com/linuxdeepin/dde-launchpad) | Tela cheia com grade/categorias e janela compacta 640×500 (grade 5×3) |
 | Monitor | [`deepin-system-monitor`](https://github.com/linuxdeepin/deepin-system-monitor) | CPU/RAM na dock e popover de processos |
 | Busca | [`dde-grand-search`](https://github.com/linuxdeepin/dde-grand-search) | Busca agrupada por seções |
 | Energia | [`dde-session-ui`](https://github.com/linuxdeepin/dde-session-ui) | Overlay de sessão com cinco ações |
@@ -34,7 +34,7 @@ extension/
 ├── prefs.js                      # Adw.PreferencesWindow (4 páginas)
 ├── prefs.css
 ├── stylesheet.css                # vidro Deepin claro/escuro + launcher + overlay
-├── metadata.json                 # 3.0.0 (19)
+├── metadata.json                 # 3.0.1 (20)
 ├── assets/                       # ícones da extensão
 ├── schemas/                      # 31 chaves GSettings
 └── src/
@@ -89,7 +89,7 @@ A dock nunca nasce no centro da tela: a posição é derivada do retângulo do m
 - **Multi-monitor**: apenas o monitor principal ou uma instância por monitor.
 - **Barra do GNOME** oculta por padrão (restaurada no `disable()`).
 - **Launcher**: grade paginada com 7×4 por padrão (`DEFAULT_COLUMNS = 7` no
-  dde-launcher), categorias vindas do `GMenu`, tela cheia ou janela 610×480.
+  dde-launcher), categorias vindas do `GMenu`, tela cheia ou janela 640×500.
 - **Grand Search**: Aplicativos, Arquivos recentes, Configurações, Cálculo e Web.
 - **Quick Look**: imagem, trecho de texto, metadados, *Abrir* e *Abrir Pasta*.
 - **Monitor**: CPU/RAM de `/proc` (assíncrono), barras, load average e até 6 processos
@@ -97,8 +97,8 @@ A dock nunca nasce no centro da tela: a posição é derivada do retângulo do m
 - **Plugins**: clipboard, multitarefa, teclado (`mru-sources`), bateria (UPower),
   notificações, lixeira, relógio 24h com calendário, energia, área de trabalho e
   toggles de rede/volume.
-- **Visual**: `rgba(240, 242, 245, 0.80)` no claro, `rgba(30, 32, 38, 0.80)` no escuro,
-  borda `1px rgba(255, 255, 255, 0.22)` e acento Deepin `#0081ff`.
+- **Visual**: `rgba(242, 244, 248, 0.78)` no claro, `rgba(30, 33, 40, 0.78)` no escuro,
+  borda `1px rgba(255, 255, 255, 0.30)`, sombra `0 8px 24px rgba(0,0,0,.28)` e acento Deepin `#0081ff`.
 
 ## Instalação
 

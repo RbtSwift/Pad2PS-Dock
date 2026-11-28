@@ -167,8 +167,24 @@ export const ClockButton = GObject.registerClass(class ClockButton extends St.Bu
         this._arrowSide = arrowSide;
         this._popover = null;
 
-        this._label = new St.Label({style_class: 'pad2ps-clock-label'});
-        this.set_child(this._label);
+        // Duas linhas centralizadas, como no relógio do dde-dock:
+        // HH:mm em 13px negrito e a data em 10px.
+        this._box = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'pad2ps-clock-lines',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._timeLabel = new St.Label({
+            style_class: 'pad2ps-clock-time',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._dateLabel = new St.Label({
+            style_class: 'pad2ps-clock-date',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._box.add_child(this._timeLabel);
+        this._box.add_child(this._dateLabel);
+        this.set_child(this._box);
 
         this._settingsChangedId = settings.connect('clock-format', () => this._update());
         this._ifaceId = settings.connectIface('clock-format', () => this._update());
@@ -196,7 +212,8 @@ export const ClockButton = GObject.registerClass(class ClockButton extends St.Bu
     _update() {
         const now = GLib.DateTime.new_now_local();
         const format = this._settings.clockFormat === '12h' ? '%I:%M %p' : '%H:%M';
-        this._label.text = now.format(format);
+        this._timeLabel.text = now.format(format);
+        this._dateLabel.text = now.format('%d/%m');
     }
 
     destroy() {
