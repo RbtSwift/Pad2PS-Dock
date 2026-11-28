@@ -27,7 +27,7 @@ import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
-import { _ } from '../../i18n.js';
+import { _, ngettext } from '../../i18n.js';
 
 import { HomeView } from './HomeView.js';
 import { SearchView } from './SearchView.js';
@@ -69,6 +69,11 @@ const VIEW_MIN_HEIGHT = 200;
 const BLUR_BASE_PAD = 2;
 const SCREEN_EDGE_MARGIN = 8;
 const CONTEXT_MARGIN = 8;
+/* Prévia das janelas abertas: cartões com a miniatura ao vivo, como no
+   show-window-previews do Zorin Taskbar. */
+const PREVIEW_CARD_WIDTH = 200;
+const PREVIEW_THUMB_MAX = 132;
+const PREVIEW_VISIBLE_CARDS = 3;
 const FOLDER_COLUMNS = 4;
 const FOLDER_CELL_WIDTH = 116;
 const FOLDER_ICON_SIZE = 48;
@@ -148,6 +153,7 @@ export class StartMenu {
         this._switchTracker = {};
         this._recoverIdleId = 0;
         this._contextReturnFocus = null;
+        this._previewReturnFocus = null;
         this._folderReturnFocus = null;
         this._terminal = undefined;
         this._folderKey = null;
@@ -231,6 +237,17 @@ export class StartMenu {
             return Clutter.EVENT_PROPAGATE;
         }
 
+        if (this._previewLayer.visible) {
+            if (!containsActor(this._previewBox, target)) {
+                if (isPress) {
+                    this._dismissedOnPress = true;
+                    this.hidePreviews();
+                }
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }
+
         if (this._folderLayer.visible) {
             if (!containsActor(this._folderBox, target)) {
                 if (isPress) {
@@ -255,6 +272,7 @@ export class StartMenu {
         if (view && view.handleKeyPress && view.handleKeyPress(event)) return Clutter.EVENT_STOP;
         if (event.get_key_symbol() !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
         if (this._contextLayer.visible) this.hideContextMenu();
+        else if (this._previewLayer.visible) this.hidePreviews();
         else if (this._folderLayer.visible) this.hideFolder();
         else this.close();
         return Clutter.EVENT_STOP;
@@ -395,6 +413,14 @@ export class StartMenu {
     appMenuItems(app) {
         const items = [{ text: _('Abrir'), icon: 'media-playback-start-symbolic', run: () => this.launchApp(app) }];
         if (app.can_open_new_window()) items.push({ text: _('Nova janela'), icon: 'window-new-symbolic', run: () => this.launchApp(app, true) });
+        const windows = app.get_windows();
+        if (windows.length > 0) {
+            items.push({
+                text: ngettext('Ver prévia da janela aberta', 'Ver prévias das %d janelas abertas', windows.length).format(windows.length),
+                icon: 'view-reveal-symbolic',
+                run: () => this.showAppPreviews(app),
+            });
+        }
         items.push(...this.appActionItems(app));
         const gpu = getAlternateLaunchGpu(app, global.get_switcheroo_control(), Shell);
         if (gpu !== null) {
@@ -437,6 +463,101 @@ export class StartMenu {
         } catch (e) {
             console.error('[Pad2PS Dock] Could not open the app details:', e.message);
         }
+    }
+
+    /* Miniaturas ao vivo das janelas do app, no mesmo espírito do
+       WindowPreview do Zorin Taskbar: clique ativa a janela, botão do meio
+       fecha e Esc/fora fecha a prévia. */
+    showAppPreviews(app) {
+        if (!isActorAlive(this._previewBox)) return;
+        const windows = app.get_windows();
+        if (windows.length === 0) return;
+
+        this.hideContextMenu();
+        this._previewBox.destroy_all_children();
+
+        const head = hbox('spacing: 10px;', { x_expand: true });
+        const icon = appIcon(app, 24);
+        icon.y_align = Clutter.ActorAlign.CENTER;
+        head.add_child(icon);
+        head.add_child(label(app.get_name(), 'pad2ps-start-title', {
+            x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+        }));
+        head.add_child(label(ngettext('%d janela', '%d janelas', windows.length).format(windows.length),
+            'pad2ps-start-meta', { y_align: Clutter.ActorAlign.CENTER }));
+        this._previewBox.add_child(head);
+
+        const row = hbox('spacing: 10px;');
+        windows.forEach(win => row.add_child(this._previewCard(win)));
+
+        const isScrollable = windows.length > PREVIEW_VISIBLE_CARDS;
+        const maxWidth = PREVIEW_CARD_WIDTH * PREVIEW_VISIBLE_CARDS + 10 * (PREVIEW_VISIBLE_CARDS - 1);
+        const scroll = new St.ScrollView({
+            hscrollbar_policy: isScrollable ? St.PolicyType.AUTOMATIC : St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.NEVER,
+            overlay_scrollbars: true,
+            enable_mouse_scrolling: true,
+            style: isScrollable ? `max-width: ${maxWidth}px;` : '',
+        });
+        scroll.set_child(row);
+        this._previewBox.add_child(scroll);
+        this._previewLayer.show();
+
+        if (isKeyboardEvent()) {
+            this._previewReturnFocus = global.stage.key_focus;
+            this._previewBox.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        }
+    }
+
+    _previewCard(win) {
+        const frame = typeof win.get_frame_rect === 'function' ? win.get_frame_rect() : null;
+        const ratio = frame && frame.width > 0 ? frame.height / frame.width : 0.62;
+        const thumbHeight = Math.max(72, Math.min(PREVIEW_THUMB_MAX, Math.round(PREVIEW_CARD_WIDTH * ratio)));
+
+        const thumb = new St.Bin({
+            style_class: 'pad2ps-start-preview-thumb',
+            width: PREVIEW_CARD_WIDTH,
+            height: thumbHeight,
+            clip_to_allocation: true,
+        });
+        const comp = win.get_compositor_private();
+        if (comp) {
+            const clone = new Clutter.Clone({ source: comp, reactive: false });
+            clone.set_size(PREVIEW_CARD_WIDTH, thumbHeight);
+            thumb.set_child(clone);
+        }
+
+        const content = vbox('spacing: 8px;', { x_expand: true });
+        content.add_child(thumb);
+        content.add_child(label(win.get_title() || _('Janela'), 'pad2ps-start-preview-title', {
+            x_align: Clutter.ActorAlign.START,
+        }));
+
+        const card = button('pad2ps-start-preview-card', content, () => this._activateWindow(win), this,
+            { width: PREVIEW_CARD_WIDTH });
+        card.connectObject('button-release-event', (_actor, event) => {
+            if (event.get_button() !== 2) return Clutter.EVENT_PROPAGATE;
+            win.delete(global.get_current_time());
+            this.hidePreviews();
+            return Clutter.EVENT_STOP;
+        }, this);
+        return card;
+    }
+
+    _activateWindow(win) {
+        const time = global.get_current_time();
+        this.hidePreviews();
+        this.close();
+        win.activate(time);
+        Main.activateWindow(win);
+    }
+
+    hidePreviews() {
+        if (!isActorAlive(this._previewLayer)) return;
+        this._previewLayer.hide();
+        this._previewBox.destroy_all_children();
+        this._restoreFocus(this._previewReturnFocus);
+        this._previewReturnFocus = null;
     }
 
     appActionItems(app) {
@@ -669,6 +790,7 @@ export class StartMenu {
 
     _overlayBox() {
         if (this._contextLayer.visible) return this._contextBox;
+        if (this._previewLayer.visible) return this._previewBox;
         if (this._folderLayer.visible) return this._folderBox;
         return null;
     }
@@ -865,6 +987,7 @@ export class StartMenu {
 
     _onClosed() {
         this.hideContextMenu();
+        this.hidePreviews();
         this.hideFolder();
         this.tooltip.hide();
         setMagnifierPauseState(this._dockUI.actor, PAUSE_KEY, false);
@@ -1058,6 +1181,7 @@ export class StartMenu {
                 }
                 if (symbol !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
                 if (this._contextLayer.visible) this.hideContextMenu();
+                else if (this._previewLayer.visible) this.hidePreviews();
                 else if (this._folderLayer.visible) this.hideFolder();
                 else if (this._entry.text) this._entry.text = '';
                 else this.close();
@@ -1127,8 +1251,27 @@ export class StartMenu {
         });
         this._surface.add_child(this._content);
 
+        this._previewBox = vbox('spacing: 12px;', {
+            style_class: 'pad2ps-start-folder-popup pad2ps-start-preview',
+            reactive: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._previewLayer = new St.Widget({
+            style_class: 'pad2ps-start-folder-layer',
+            layout_manager: new Clutter.BinLayout(),
+            reactive: true,
+            visible: false,
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.FILL,
+            y_align: Clutter.ActorAlign.FILL,
+        });
+        this._previewLayer.add_child(this._previewBox);
+
         this._root = new St.Widget({ layout_manager: new Clutter.BinLayout(), x_expand: true });
         this._root.add_child(this._surface);
+        this._root.add_child(this._previewLayer);
         this._root.add_child(this._folderLayer);
         this._root.add_child(this._contextLayer);
         this._root.connectObject('key-press-event', (_actor, event) => this._onRootKeyPress(event), this);

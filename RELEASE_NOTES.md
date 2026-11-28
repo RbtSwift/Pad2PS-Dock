@@ -1,3 +1,20 @@
+# Pad2PS Dock 1.1.8
+
+Fecha o que faltava no menu de contexto: prévia das janelas dos apps abertos,
+no espírito do `show-window-previews` do Zorin Taskbar.
+
+## Prévia dos apps abertos
+
+- Qualquer app com janelas abertas ganhou **Ver prévias das N janelas abertas**
+  no menu de contexto (Windows 7/10/11, GNOME e busca). Um clique abre um
+  painel com a **miniatura ao vivo** de cada janela, o título e a contagem.
+- Clique na miniatura ativa a janela e fecha o menu; **botão do meio** fecha a
+  janela (como no WindowPreview do Zorin Taskbar); `Esc` ou clique fora volta
+  ao menu; com três ou mais janelas a fileira rola na horizontal.
+- As miniaturas usam `Clutter.Clone` do ator do compositor e caem para um
+  cartão vazio quando a janela não tem ator (minimizada durante a animação),
+  então nunca aparece imagem quebrada.
+
 # Pad2PS Dock 1.1.7
 
 Revisão de estabilidade feita sobre ArcMenu, Gnomenu, Andromeda, Dash to Panel
