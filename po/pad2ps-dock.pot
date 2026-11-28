@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 17:06-0300\n"
+"POT-Creation-Date: 2026-11-28 18:50-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3847,7 +3847,7 @@ msgstr ""
 #: extension/src/menu/settings/aboutPage.js:33
 #: extension/src/menu/settings/donatePage.js:17
 #: extension/src/menu/settings/generalPage.js:646
-#: extension/src/menu/settings/menuButtonPage.js:212
+#: extension/src/menu/settings/menuButtonPage.js:213
 msgid "ArcMenu"
 msgstr ""
 
@@ -4733,79 +4733,83 @@ msgstr ""
 msgid "Icon Size"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:207
+#: extension/src/menu/settings/menuButtonPage.js:195
+msgid "Same size as the app icons: 40 px on a 48 px bar."
+msgstr ""
+
+#: extension/src/menu/settings/menuButtonPage.js:208
 msgid "Click Options"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:213
+#: extension/src/menu/settings/menuButtonPage.js:214
 msgid "Context Menu"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:214
+#: extension/src/menu/settings/menuButtonPage.js:215
 msgid "None"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:217
+#: extension/src/menu/settings/menuButtonPage.js:218
 msgid "Left Click"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:227
+#: extension/src/menu/settings/menuButtonPage.js:228
 msgid "Right Click"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:237
+#: extension/src/menu/settings/menuButtonPage.js:238
 msgid "Middle Click"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:249
+#: extension/src/menu/settings/menuButtonPage.js:250
 msgid "Styling"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:250
+#: extension/src/menu/settings/menuButtonPage.js:251
 #: extension/src/menu/settings/menuSettings/themePage.js:40
 msgid "Results may vary with third party themes"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:254
-#: extension/src/menu/settings/menuButtonPage.js:263
-#: extension/src/menu/settings/menuButtonPage.js:269
+#: extension/src/menu/settings/menuButtonPage.js:255
+#: extension/src/menu/settings/menuButtonPage.js:264
+#: extension/src/menu/settings/menuButtonPage.js:270
 #: extension/src/menu/settings/menuSettings/themePage.js:185
 #: extension/src/menu/settings/menuSettings/themePage.js:211
 #: extension/src/menu/settings/menuSettings/themePage.js:217
 msgid "Foreground Color"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:257
-#: extension/src/menu/settings/menuButtonPage.js:260
-#: extension/src/menu/settings/menuButtonPage.js:266
+#: extension/src/menu/settings/menuButtonPage.js:258
+#: extension/src/menu/settings/menuButtonPage.js:261
+#: extension/src/menu/settings/menuButtonPage.js:267
 #: extension/src/menu/settings/menuSettings/themePage.js:182
 #: extension/src/menu/settings/menuSettings/themePage.js:208
 #: extension/src/menu/settings/menuSettings/themePage.js:214
 msgid "Background Color"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:266
-#: extension/src/menu/settings/menuButtonPage.js:269
+#: extension/src/menu/settings/menuButtonPage.js:267
+#: extension/src/menu/settings/menuButtonPage.js:270
 #: extension/src/menu/settings/menuSettings/themePage.js:214
 #: extension/src/menu/settings/menuSettings/themePage.js:217
 msgid "Active"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:272
+#: extension/src/menu/settings/menuButtonPage.js:273
 #: extension/src/menu/settings/menuSettings/themePage.js:194
 msgid "Border Radius"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:276
+#: extension/src/menu/settings/menuButtonPage.js:277
 #: extension/src/menu/settings/menuSettings/themePage.js:191
 msgid "Border Width"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:277
+#: extension/src/menu/settings/menuButtonPage.js:278
 msgid "Background colors required if set to 0"
 msgstr ""
 
-#: extension/src/menu/settings/menuButtonPage.js:280
+#: extension/src/menu/settings/menuButtonPage.js:281
 #: extension/src/menu/settings/menuSettings/themePage.js:188
 msgid "Border Color"
 msgstr ""

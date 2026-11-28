@@ -2039,7 +2039,7 @@
       </description>
     </key>
     <key type="i" name="menu-button-icon-size">
-      <default>36</default>
+      <default>40</default>
       <summary>Size of the menu buton icon.</summary>
     </key>
     <key type="i" name="menu-button-padding">

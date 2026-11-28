@@ -1,3 +1,21 @@
+# Pad2PS Dock 4.0.6
+
+O botão do menu passa a ter o mesmo tamanho dos ícones dos apps abertos.
+
+- `menu-button-icon-size` padrão de 36 para 40 px. Medido na sessão: os ícones dos apps
+  abertos são criados com 40 px numa barra de 48 px (`taskbar.iconSize`), então 40 é o
+  valor que faz o botão parecer do mesmo peso visual — com 36 ele ficava menor.
+- A linha "Tamanho do Ícone" das preferências ganhou o subtítulo "Mesmo tamanho dos ícones
+  dos apps: 40 px numa barra de 48 px", para não ser preciso adivinhar o número.
+- A arte da 4.0.5 continua valendo: sem margem transparente, a logo ocupa 100% do quadro.
+
+## Verificado
+
+- `make check`: 3 schemas, 85 módulos ESM, imports resolvidos, `glib-compile-schemas --strict`.
+- Sessão aninhada GNOME Shell 51 com o padrão novo: `iconSize=40`, área do ícone `40x48`,
+  sem padding no pai, botão de `64x48` dentro da barra de 48 px.
+- `make packages` gerando `.zip`, `.rpm` e `.deb` com `locale/pt_BR/LC_MESSAGES/pad2ps-dock.mo`.
+
 # Pad2PS Dock 4.0.5
 
 Sincroniza a arte da logo com a identidade final do ecossistema (sem margem transparente).

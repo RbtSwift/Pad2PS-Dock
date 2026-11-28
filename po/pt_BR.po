@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Pad2PS Dock 4.0.3\n"
+"Project-Id-Version: Pad2PS Dock 4.0.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:46-0300\n"
-"PO-Revision-Date: 2026-11-28 18:50-0300\n"
+"POT-Creation-Date: 2026-11-28 19:13-0300\n"
+"PO-Revision-Date: 2026-11-28 19:13-0300\n"
 "Last-Translator: Ravi Rosa <pad2ps@eusolravi.com.br>\n"
 "Language-Team: Brazilian Portuguese <pad2ps@eusolravi.com.br>\n"
 "Language: pt_BR\n"
@@ -4073,7 +4073,7 @@ msgstr "Alternativo"
 #: extension/src/menu/settings/aboutPage.js:33
 #: extension/src/menu/settings/donatePage.js:17
 #: extension/src/menu/settings/generalPage.js:646
-#: extension/src/menu/settings/menuButtonPage.js:212
+#: extension/src/menu/settings/menuButtonPage.js:213
 msgid "ArcMenu"
 msgstr "ArcMenu"
 
@@ -4752,7 +4752,9 @@ msgstr "Mostrar o botão em todos os monitores"
 
 #: extension/src/menu/settings/generalPage.js:119
 msgid "Also needs panels on all monitors: Taskbar — Position → Panel."
-msgstr "Também requer painéis em todos os monitores: Barra de Tarefas — Posição → Painel."
+msgstr ""
+"Também requer painéis em todos os monitores: Barra de Tarefas — Posição → "
+"Painel."
 
 #: extension/src/menu/settings/generalPage.js:135
 msgid "Always Prefer Top Panel"
@@ -4965,79 +4967,83 @@ msgstr "Escolha um novo ícone"
 msgid "Icon Size"
 msgstr "Tamanho do ícone"
 
-#: extension/src/menu/settings/menuButtonPage.js:207
+#: extension/src/menu/settings/menuButtonPage.js:195
+msgid "Same size as the app icons: 40 px on a 48 px bar."
+msgstr "Mesmo tamanho dos ícones dos apps: 40 px numa barra de 48 px."
+
+#: extension/src/menu/settings/menuButtonPage.js:208
 msgid "Click Options"
 msgstr "Opções de clique"
 
-#: extension/src/menu/settings/menuButtonPage.js:213
+#: extension/src/menu/settings/menuButtonPage.js:214
 msgid "Context Menu"
 msgstr "Menu de contexto"
 
-#: extension/src/menu/settings/menuButtonPage.js:214
+#: extension/src/menu/settings/menuButtonPage.js:215
 msgid "None"
 msgstr "Nenhuma"
 
-#: extension/src/menu/settings/menuButtonPage.js:217
+#: extension/src/menu/settings/menuButtonPage.js:218
 msgid "Left Click"
 msgstr "Clique esquerdo"
 
-#: extension/src/menu/settings/menuButtonPage.js:227
+#: extension/src/menu/settings/menuButtonPage.js:228
 msgid "Right Click"
 msgstr "Clique direito"
 
-#: extension/src/menu/settings/menuButtonPage.js:237
+#: extension/src/menu/settings/menuButtonPage.js:238
 msgid "Middle Click"
 msgstr "Clique do meio"
 
-#: extension/src/menu/settings/menuButtonPage.js:249
+#: extension/src/menu/settings/menuButtonPage.js:250
 msgid "Styling"
 msgstr "Aparência"
 
-#: extension/src/menu/settings/menuButtonPage.js:250
+#: extension/src/menu/settings/menuButtonPage.js:251
 #: extension/src/menu/settings/menuSettings/themePage.js:40
 msgid "Results may vary with third party themes"
 msgstr "Resultador podem váriar com temas de terceiros"
 
-#: extension/src/menu/settings/menuButtonPage.js:254
-#: extension/src/menu/settings/menuButtonPage.js:263
-#: extension/src/menu/settings/menuButtonPage.js:269
+#: extension/src/menu/settings/menuButtonPage.js:255
+#: extension/src/menu/settings/menuButtonPage.js:264
+#: extension/src/menu/settings/menuButtonPage.js:270
 #: extension/src/menu/settings/menuSettings/themePage.js:185
 #: extension/src/menu/settings/menuSettings/themePage.js:211
 #: extension/src/menu/settings/menuSettings/themePage.js:217
 msgid "Foreground Color"
 msgstr "Cor de primeiro plano"
 
-#: extension/src/menu/settings/menuButtonPage.js:257
-#: extension/src/menu/settings/menuButtonPage.js:260
-#: extension/src/menu/settings/menuButtonPage.js:266
+#: extension/src/menu/settings/menuButtonPage.js:258
+#: extension/src/menu/settings/menuButtonPage.js:261
+#: extension/src/menu/settings/menuButtonPage.js:267
 #: extension/src/menu/settings/menuSettings/themePage.js:182
 #: extension/src/menu/settings/menuSettings/themePage.js:208
 #: extension/src/menu/settings/menuSettings/themePage.js:214
 msgid "Background Color"
 msgstr "Cor de fundo"
 
-#: extension/src/menu/settings/menuButtonPage.js:266
-#: extension/src/menu/settings/menuButtonPage.js:269
+#: extension/src/menu/settings/menuButtonPage.js:267
+#: extension/src/menu/settings/menuButtonPage.js:270
 #: extension/src/menu/settings/menuSettings/themePage.js:214
 #: extension/src/menu/settings/menuSettings/themePage.js:217
 msgid "Active"
 msgstr "Ativo"
 
-#: extension/src/menu/settings/menuButtonPage.js:272
+#: extension/src/menu/settings/menuButtonPage.js:273
 #: extension/src/menu/settings/menuSettings/themePage.js:194
 msgid "Border Radius"
 msgstr "Raio dos cantos"
 
-#: extension/src/menu/settings/menuButtonPage.js:276
+#: extension/src/menu/settings/menuButtonPage.js:277
 #: extension/src/menu/settings/menuSettings/themePage.js:191
 msgid "Border Width"
 msgstr "Largura da borda"
 
-#: extension/src/menu/settings/menuButtonPage.js:277
+#: extension/src/menu/settings/menuButtonPage.js:278
 msgid "Background colors required if set to 0"
 msgstr "A cor de fundo é necessária se setado para 0"
 
-#: extension/src/menu/settings/menuButtonPage.js:280
+#: extension/src/menu/settings/menuButtonPage.js:281
 #: extension/src/menu/settings/menuSettings/themePage.js:188
 msgid "Border Color"
 msgstr "Cor da borda"
@@ -6190,7 +6196,6 @@ msgstr "Mover ao espaço de trabalho atual"
 #~ msgid "Advanced Options"
 #~ msgstr "Opções avançadas"
 
-#, fuzzy
 #~ msgid "System monitor"
 #~ msgstr "Menu do sistema"
 

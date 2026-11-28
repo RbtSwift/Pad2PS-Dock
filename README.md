@@ -61,7 +61,7 @@ po/                           fontes de tradução (pad2ps-dock.pot, pt_BR.po)
 - Ícones dos apps abertos **centralizados**, com o botão do menu de aplicativos no meio
   deles (`centerMonitor` para a barra e para a caixa central do painel).
 - Um botão do menu em **cada monitor** (`multi-monitor`), junto com um painel por monitor.
-- Ícone do botão do menu com **36 px** (`menu-button-icon-size`), com a arte da logo ocupando todo o quadro do ícone.
+- Ícone do botão do menu com **40 px**, o mesmo tamanho dos ícones dos apps (`menu-button-icon-size`), com a arte da logo ocupando todo o quadro do ícone.
 - Bandeja do sistema, relógio `HH:mm` + data e botão fino de **Mostrar Área de Trabalho**
   no canto direito extremo.
 - Menu no preset **Redmond** (duas colunas, categorias e busca à esquerda, pastas do usuário,

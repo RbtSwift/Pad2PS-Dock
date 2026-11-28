@@ -192,6 +192,7 @@ class ArcMenuMenuButtonPage extends Adw.PreferencesPage {
         });
         const menuButtonIconSizeRow = new Adw.ActionRow({
             title: _('Icon Size'),
+            subtitle: _('Same size as the app icons: 40 px on a 48 px bar.'),
             activatable_widget: menuButtonIconSizeScale,
         });
         menuButtonIconSizeRow.add_suffix(menuButtonIconSizeScale);
