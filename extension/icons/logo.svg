@@ -1,46 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-labelledby="pad2ps-dock-title">
-  <title id="pad2ps-dock-title">Pad2PS Dock</title>
-
-  <defs>
-    <linearGradient id="pad2ps-dock-ring" x1="72" y1="36" x2="440" y2="476" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#EC4899"/>
-      <stop offset="0.55" stop-color="#C026D3"/>
-      <stop offset="1" stop-color="#A855F7"/>
-    </linearGradient>
-
-    <linearGradient id="pad2ps-dock-plate" x1="84" y1="60" x2="428" y2="452" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1B1B24"/>
-      <stop offset="0.55" stop-color="#121218"/>
-      <stop offset="1" stop-color="#0B0B10"/>
-    </linearGradient>
-
-    <linearGradient id="pad2ps-dock-light" x1="140" y1="140" x2="244" y2="244" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#E3E3EA"/>
-    </linearGradient>
-
-    <linearGradient id="pad2ps-dock-accent" x1="268" y1="268" x2="372" y2="372" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F472B6"/>
-      <stop offset="1" stop-color="#DB2777"/>
-    </linearGradient>
-
-    <filter id="pad2ps-dock-glow" x="-45%" y="-45%" width="190%" height="190%">
-      <feGaussianBlur stdDeviation="20"/>
-    </filter>
-  </defs>
-
-  <!-- Squircle base with gradient rim -->
-  <rect x="20" y="20" width="472" height="472" rx="136" fill="url(#pad2ps-dock-ring)"/>
-  <rect x="36" y="36" width="440" height="440" rx="122" fill="url(#pad2ps-dock-plate)"/>
-  <rect x="37.5" y="37.5" width="437" height="437" rx="120.5" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="3"/>
-
-  <!-- Active dock module glow -->
-  <rect x="268" y="268" width="104" height="104" rx="30" fill="#EC4899" opacity="0.5" filter="url(#pad2ps-dock-glow)"/>
-
-  <!-- Four modular blocks: three light, one active magenta -->
-  <rect x="140" y="140" width="104" height="104" rx="30" fill="url(#pad2ps-dock-light)"/>
-  <rect x="268" y="140" width="104" height="104" rx="30" fill="#FAFAFC"/>
-  <rect x="140" y="268" width="104" height="104" rx="30" fill="#E6E6EE"/>
-  <rect x="268" y="268" width="104" height="104" rx="30" fill="url(#pad2ps-dock-accent)"/>
-  <rect x="270" y="270" width="100" height="100" rx="28" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+<linearGradient id="bg" x1="256" y1="32" x2="256" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+<linearGradient id="white" x1="150" y1="140" x2="360" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#eeeaff"/></linearGradient>
+<linearGradient id="sub" x1="180" y1="380" x2="320" y2="405" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".38"/></linearGradient>
+<linearGradient id="accent" x1="210" y1="260" x2="300" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="32" x2="0" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".17"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="tile"><rect x="32" y="32" width="448" height="448" rx="112"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect x="32" y="32" width="448" height="448" rx="112" fill="url(#bg)"/>
+<!-- compact house symbol on a floating dock plinth -->
+<path d="M137 249 256 149l119 100v105q0 20-20 20H157q-20 0-20-20z" fill="#382078" opacity=".3" transform="translate(0 11)"/>
+<path d="m137 239 119-100 119 100v105q0 20-20 20H157q-20 0-20-20z" fill="url(#white)"/>
+<path d="m119 241 137-116 137 116" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M211 364v-81q0-18 18-18h54q18 0 18 18v81z" fill="url(#accent)"/>
+<path d="M221 364v-78q0-12 12-12h46q12 0 12 12v78" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7"/>
+<rect x="178" y="385" width="156" height="23" rx="11.5" fill="url(#sub)"/>
+<path d="M201 389h110" stroke="#fff" stroke-opacity=".78" stroke-width="5" stroke-linecap="round"/>
+<path d="M376 162c3 13 7 17 20 20-13 3-17 7-20 20-3-13-7-17-20-20 13-3 17-7 20-20z" fill="#fff"/>
+<rect x="32" y="32" width="448" height="448" fill="url(#glass)"/><rect x="33.5" y="33.5" width="445" height="445" rx="110.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/></g></svg>
