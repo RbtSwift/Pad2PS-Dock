@@ -47,7 +47,13 @@ export function buildAppGridModule(dockUI, iconSize, actualMaxZoom) {
 
     const moduleFile = Gio.File.new_for_uri(import.meta.url);
     const rootDir = moduleFile.get_parent().get_parent().get_parent().get_parent();
-    const logoPath = rootDir.get_child('icons').get_child('logo.svg').get_path();
+    const iconsDir = rootDir.get_child('icons');
+    /* The new Pad2PS Dock house logo, resolved to an absolute path inside the
+       installed extension so the dock button never falls back to a stale copy. */
+    const logoPath = ['pad2ps-dock.svg', 'logo.svg']
+        .map(name => iconsDir.get_child(name).get_path())
+        .find(candidate => GLib.file_test(candidate, GLib.FileTest.EXISTS)) ??
+        iconsDir.get_child('pad2ps-dock.svg').get_path();
     const hasLogo = GLib.file_test(logoPath, GLib.FileTest.EXISTS);
 
     let scaleMultiplier;

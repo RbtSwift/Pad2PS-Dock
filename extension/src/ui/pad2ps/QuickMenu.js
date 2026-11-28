@@ -41,14 +41,17 @@ const PAD2PS_APPS = [
 
 
 function logoFile() {
-    const file = Gio.File.new_for_uri(import.meta.url)
+    const iconsDir = Gio.File.new_for_uri(import.meta.url)
         .get_parent()
         .get_parent()
         .get_parent()
         .get_parent()
-        .get_child('icons')
-        .get_child('logo.svg');
-    return file.query_exists(null) ? file : null;
+        .get_child('icons');
+    for (const name of ['pad2ps-dock.svg', 'logo.svg']) {
+        const file = iconsDir.get_child(name);
+        if (file.query_exists(null)) return file;
+    }
+    return null;
 }
 
 

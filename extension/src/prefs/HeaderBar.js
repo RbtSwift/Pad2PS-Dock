@@ -56,8 +56,8 @@ function restoreDefaults(window, settings) {
     dialog.present();
 }
 
-export function setupHeaderBar(prefs, window, settings) {
-    const headerBar = findTopHeaderBar(window);
+export function setupHeaderBar(prefs, window, settings, targetHeaderBar = null) {
+    const headerBar = targetHeaderBar ?? findTopHeaderBar(window);
     if (!headerBar) return;
 
     const resetButton = new Gtk.Button({

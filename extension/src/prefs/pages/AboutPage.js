@@ -21,6 +21,7 @@ import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
 import { _ } from '../../i18n.js';
 
+import { buildLogoPicture } from '../../logos.js';
 import { onSettingChanged } from '../SettingsSignals.js';
 import { addGroup } from '../PrefsWidgets.js';
 import { exportConfig, importConfig, confirmResetAll } from '../Backup.js';
@@ -54,9 +55,9 @@ function buildHero(prefs, page) {
         margin_bottom: 12,
     });
 
-    const logo = Gtk.Image.new_from_file(`${prefs.path}/icons/logo.svg`);
-    logo.set_pixel_size(112);
-    box.append(logo);
+    /* The new Pad2PS Dock house logo, straight from the installed extension. */
+    const logo = buildLogoPicture(prefs.path, 112);
+    if (logo) box.append(logo);
 
     box.append(new Gtk.Label({
         label: '<span size="xx-large" weight="bold">Pad2PS Dock</span>',

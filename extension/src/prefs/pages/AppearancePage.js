@@ -144,12 +144,16 @@ function addPhotoRow(parent, settings, window) {
     onSettingChanged(settings, 'blur-custom-photo', () => {
         row.subtitle = current() || _('Nenhuma foto escolhida');
     });
-    parent.add(row);
+    /* The row goes into a group, or into an expander row when nested. */
+    if (parent.add_row) parent.add_row(row);
+    else parent.add(row);
     return row;
 }
 
 function buildBlurSection(page, settings, window) {
-    const expander = addToggleExpander(page, settings, 'blur-enabled', _('Desfoque (vidro)'),
+    /* An expander row lives inside a group, never straight on the page. */
+    const expanderGroup = addGroup(page, null);
+    const expander = addToggleExpander(expanderGroup, settings, 'blur-enabled', _('Desfoque (vidro)'),
         _('Vidro fosco atrás da dock, dos menus e dos painéis'));
 
     addComboRow(expander, settings, 'blur-mode', _('Modo'), null, BLUR_MODES());
@@ -188,7 +192,7 @@ function buildBlurSection(page, settings, window) {
             settings.reset(key);
     });
     restore.add_suffix(restoreButton);
-    expander.add(restore);
+    expander.add_row(restore);
 }
 
 function addSeparatorRows(expander, settings, keys) {

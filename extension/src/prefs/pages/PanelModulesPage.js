@@ -365,7 +365,9 @@ function buildFoldersSection(page, settings, window) {
 }
 
 function buildSeparatorSection(page, settings) {
-    const expander = addToggleExpander(page, settings, 'show-panel-separator', _('Separador do painel'),
+    /* An expander row lives inside a group, never straight on the page. */
+    const expanderGroup = addGroup(page, null);
+    const expander = addToggleExpander(expanderGroup, settings, 'show-panel-separator', _('Separador do painel'),
         _('Entre a área de apps e a bandeja'));
 
     const [width, height, color, opacity] = PANEL_SEPARATOR_KEYS;

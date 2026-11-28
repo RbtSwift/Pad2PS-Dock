@@ -32,8 +32,8 @@ if command -v msgfmt >/dev/null 2>&1; then
 fi
 
 echo "→ Instalando ícones em $ICON_DIR"
-install -Dm644 "$ROOT/assets/logo.svg" "$ICON_DIR/pad2ps-dock.svg"
-install -Dm644 "$ROOT/assets/logo-symbolic.svg" "$ICON_DIR/pad2ps-dock-symbolic.svg"
+install -Dm644 "$ROOT/assets/pad2ps-dock.svg" "$ICON_DIR/pad2ps-dock.svg"
+install -Dm644 "$ROOT/assets/pad2ps-dock-symbolic.svg" "$ICON_DIR/pad2ps-dock-symbolic.svg"
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -f -t "$DATA_HOME/icons/hicolor" >/dev/null 2>&1 || true
 fi

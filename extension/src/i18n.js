@@ -21,6 +21,33 @@ import GLib from 'gi://GLib';
 import ENGLISH from './i18n/dictionary.js';
 
 
+/* gjs 1.90 dropped the String.format() helper, and every translated string in
+   the UI ("%s", "%d") still relies on it. Restoring it here keeps the dock and
+   the preferences window rendering instead of throwing while building labels. */
+if (typeof String.prototype.format !== 'function') {
+    String.prototype.format = function (...args) {
+        let index = 0;
+        return String(this).replace(/%(%|(?:\.\d+)?[sdifoxX])/g, (match, spec) => {
+            if (spec === '%') return '%';
+            if (index >= args.length) return match;
+
+            const value = args[index++];
+            const precision = spec.match(/\.(\d+)/);
+            const digits = precision ? Number(precision[1]) : 6;
+
+            switch (spec.slice(-1)) {
+            case 'd':
+            case 'i': return String(Math.trunc(Number(value)));
+            case 'f': return Number(value).toFixed(digits);
+            case 'x': return Math.trunc(Number(value)).toString(16);
+            case 'X': return Math.trunc(Number(value)).toString(16).toUpperCase();
+            case 'o': return Math.trunc(Number(value)).toString(8);
+            default: return String(value);
+            }
+        });
+    };
+}
+
 export const LANGUAGE_KEY = 'ui-language';
 export const SYSTEM_LANGUAGE = 'auto';
 export const PORTUGUESE = 'pt_BR';
